@@ -43,9 +43,10 @@ def _hmr_client() -> str:
     return _hmr_template().replace("/_nexy/hmr", public_url("/_nexy/hmr"))
 
 
-# In development the stylesheet reaches the page through JavaScript, after the first paint. The
-# page stays hidden until main.ts has run (its styles are in by then); the timer is the way out if
-# it never does, so a broken client cannot leave a blank page.
+# The stylesheet needs to block the first paint in dev too, so the page is styled as soon as it is
+# visible. Vite serves a CSS request with an Accept of text/css as CSS, and the JS import in main.ts
+# keeps CSS hot reload working.
+_DEV_STYLESHEET = "/src/globale.css"
 BOOT_GATE_ID = "nexy-boot"
 _BOOT_GATE = (
     f'<style id="{BOOT_GATE_ID}">html{{visibility:hidden}}</style>'
@@ -54,9 +55,17 @@ _BOOT_GATE = (
 )
 
 
+def _needs_gate() -> bool:
+    """UnoCSS utilities only exist as a virtual module, so they still need the gate."""
+    return Path("uno.config.ts").is_file()
+
+
 def _development_tags() -> str:
+    stylesheet = public_url(_DEV_STYLESHEET)
+    gate = _BOOT_GATE if _needs_gate() else ""
     return f"""
-    {_BOOT_GATE}
+    <link rel="stylesheet" href="{stylesheet}" />
+    {gate}
     {_hmr_client()}
     <script type="module" src="{public_url("/@vite/client")}"></script>
     <script type="module" src="{public_url("/__nexy__/main.ts")}"></script>
