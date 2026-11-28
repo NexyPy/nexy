@@ -47,6 +47,27 @@ def test_dev_mode_serves_hmr_script() -> None:
     assert "/@vite/client" in Vite()
 
 
+@pytest.mark.usefixtures("vite_project")
+def test_dev_mode_links_the_project_stylesheet() -> None:
+    assert '<link rel="stylesheet" href="/src/globale.css" />' in Vite()
+
+
+@pytest.mark.usefixtures("vite_project")
+def test_dev_mode_links_the_stylesheet_before_the_scripts() -> None:
+    markup = Vite()
+    assert markup.index("<link") < markup.index("<script")
+
+
+@pytest.mark.usefixtures("vite_project")
+def test_dev_mode_does_not_hide_the_page() -> None:
+    assert "visibility:hidden" not in Vite()
+
+
+def test_dev_mode_keeps_the_gate_when_unocss_is_used(vite_project: Path) -> None:
+    (vite_project / "uno.config.ts").write_text("", encoding="utf-8")
+    assert "nexy-boot" in Vite()
+
+
 def test_prod_mode_requires_manifest(vite_project: Path) -> None:
     (vite_project / "__nexy__" / "nexy.prod").parent.mkdir()
     (vite_project / "__nexy__" / "nexy.prod").write_text("", encoding="utf-8")
