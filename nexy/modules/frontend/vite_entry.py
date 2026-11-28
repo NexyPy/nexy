@@ -40,15 +40,19 @@ def write_base_file(src_dir: Path) -> None:
 
 
 def write_mode_file(dest_dir: Path, ff_list: list[Any]) -> None:
-    """Tell the Node side whether routes are client-routed and with which framework."""
+    """Tell the Node side which routes are client-routed and with which framework."""
     from nexy.core.config import Config
+    from nexy.modules.frontend.csr_groups import csr_groups
     from nexy.modules.routers.base_path import normalize_base_path
 
     framework = getattr(ff_list[0], "name", "").lower() if ff_list else ""
+    groups = csr_groups()
     mode = {
         "csr": bool(Config.useCSR),
         "framework": framework,
         "basePath": normalize_base_path(Config().useBasePath),
+        "csrRoutes": list(groups.routes),
+        "csrLayouts": list(groups.layouts),
     }
     PathUtil.write_if_changed(dest_dir / "mode.auto.json", json.dumps(mode) + "\n")
 
