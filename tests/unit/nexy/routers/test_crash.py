@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import sqlite3
+import traceback
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from nexy.helpers.common import source_map
 from nexy.helpers.server.dev_mode import DEV_ENV_VAR
+from nexy.modules.routers import crash
 from nexy.modules.routers.crash import handle_crash, inspect_crash, missing_table
 
 SECRET = "database password is hunter2"
@@ -109,6 +112,28 @@ def test_inspect_crash_gives_each_crash_its_own_reference():
     first = inspect_crash(ValueError("a"))
     second = inspect_crash(ValueError("a"))
     assert first.reference != second.reference
+
+
+def test_a_generated_template_frame_uses_the_nexy_source(tmp_path, monkeypatch):
+    source = tmp_path / "src" / "components" / "Header.nexy"
+    source.parent.mkdir(parents=True)
+    source.write_text(
+        "---\nfrom './Logo.nexy' import Logo\n---\n<header>\n  <Logo />\n</header>\n",
+        encoding="utf-8",
+    )
+    generated = "__nexy__/src/components/Header.html"
+    html = "<header>\n  {{ Logo() }}\n</header>"
+
+    class _VFS:
+        def read(self, _path: str) -> str:
+            return html
+
+    monkeypatch.setattr(source_map, "VFS", lambda: _VFS())
+    entry = traceback.FrameSummary(
+        str(tmp_path / generated), 2, "top-level template code", line="{{ Logo() }}"
+    )
+    frame = crash._frame(entry, tmp_path)
+    assert (frame.location, frame.line) == ("src/components/Header.nexy", 5)
 
 
 def test_a_crash_on_the_last_line_of_a_file_still_has_its_code(tmp_path):

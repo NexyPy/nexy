@@ -22,6 +22,7 @@ from starlette.requests import Request
 from starlette.responses import HTMLResponse, Response
 
 from nexy.errors import InternalServerError
+from nexy.helpers.common import source_map
 from nexy.helpers.common.code_frame import print_frame, rows_of_file
 from nexy.helpers.common.console import console
 from nexy.helpers.common.messages import hint
@@ -79,6 +80,10 @@ def is_dev() -> bool:
 
 def _frame(entry: traceback.FrameSummary, root: Path) -> Frame:
     inside = project_path(entry.filename, root)
+    mapped = source_map.nexy_source(inside, entry.lineno or 0, root) if inside else None
+    if mapped is not None:
+        location, line = mapped
+        return Frame(location, entry.name, line, rows_of_file(str(root / location), line))
     code = rows_of_file(entry.filename, entry.lineno or 0) if inside else ()
     return Frame(inside or entry.filename, entry.name, entry.lineno or 0, code)
 
