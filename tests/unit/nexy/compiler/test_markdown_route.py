@@ -60,6 +60,23 @@ def test_meta_records_markdown_kind(tmp_path, monkeypatch) -> None:
     assert meta["kind"] == "markdown"
 
 
+def test_meta_records_server_mode_by_default(tmp_path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    _compile(tmp_path, "src/routes/hello.md", MD)
+    meta = json.loads(VFS().read("__nexy__/src/routes/hello.meta.json"))
+    assert meta["csr"] is False
+
+
+def test_meta_records_every_route_as_csr_in_a_client_project(
+    tmp_path, monkeypatch, nexy_project
+) -> None:
+    nexy_project("useCSR = True\nuseFF = react()", imports="from nexy.frontend import react")
+    monkeypatch.chdir(tmp_path)
+    _compile(tmp_path, "src/routes/hello.md", MD)
+    meta = json.loads(VFS().read("__nexy__/src/routes/hello.meta.json"))
+    assert meta["csr"] is True
+
+
 def test_unsupported_extension_raises(tmp_path, monkeypatch) -> None:
     monkeypatch.chdir(tmp_path)
     src = tmp_path / "src" / "routes" / "page.txt"
