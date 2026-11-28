@@ -39,6 +39,7 @@ Dois fatos explicam a maioria das surpresas.
 
 O modo cliente ainda envia um documento real: Nexy o renderiza no Node para a primeira resposta, então o navegador assume a navegação. Uma página CSR não é uma página em branco aguardando um pacote.
 
+<!-- router:fbr -->
 ## Uma rota CSR em um projeto de servidor
 
 Um projeto de servidor pode entregar um grupo de rotas ao navegador enquanto suas outras páginas permanecem renderizadas pelo servidor. Marque a página, mantenha `useCSR = False` e o Nexy inicializa o roteador do cliente apenas nessa rota.
@@ -62,6 +63,7 @@ export default function Dashboard() {
 ```
 
 O primeiro HTML de uma rota marcada é um conteúdo real, não um documento vazio. No modo servidor, um layout de estrutura no grupo de rotas possui o documento, enquanto a raiz `layout.nexy` ainda possui todas as páginas do servidor não marcadas. Nexy escreve uma entrada de cliente para cada grupo de rotas marcado e mantém ações, links e `useBasePath` consistentes através da fronteira.
+<!-- /router -->
 
 ## Quando usar
 
@@ -107,9 +109,9 @@ A visualização é SSR e o gráfico é uma ilha que se hidrata quando aparece.
 ## Limitações
 
 - **Não há modo SSG.** Nexy pré-renderiza HTML em tempo de construção (componente HTML, documentos do cliente), mas sempre o lê de volta através do servidor: nenhum comando de exportação, nenhuma pasta independente para hospedar estaticamente. Para conteúdo congelado, use ISR com uma janela longa.
-- **ISR não é um CDN.** O cache reside no processo que renderiza a página; vários trabalhadores mantêm vários caches. Veja [ISR](isr.md).
+- **ISR não é um CDN.** O cache reside no processo que renderiza a página; vários trabalhadores mantêm vários caches. Consulte [ISR](isr.md).
 - **CSR é o padrão do projeto, com uma exceção em nível de rota.** No modo servidor, uma rota pode optar por CSR com `csr = True` ou `@nexy csr`; o resto do projeto permanece renderizado pelo servidor. Consulte [modo servidor e modo cliente](../routing/fbr/modes.md).
-- **As ilhas hidratam a ilha, não a página.** Uma página cujas ilhas dependem umas das outras é uma página de RSE disfarçada.
+- **As ilhas hidratam a ilha, não a página.** Uma página cujas ilhas dependem umas das outras é uma página de RSC disfarçada.
 
 ## Próximas etapas
 

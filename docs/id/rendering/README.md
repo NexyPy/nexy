@@ -39,6 +39,7 @@ Dua fakta menjelaskan sebagian besar kejutan.
 
 Mode klien masih mengirimkan dokumen nyata: Nexy merendernya di Node untuk respons pertama, lalu browser mengambil alih navigasi. Halaman CSR bukanlah halaman kosong yang menunggu bundel.
 
+<!-- router:fbr -->
 ## Satu rute CSR dalam proyek server
 
 Sebuah proyek server dapat menyerahkan satu grup rute ke browser sementara halaman lainnya tetap dirender di server. Tandai halamannya, simpan `useCSR = False`, dan Nexy mem-boot router klien pada rute itu saja.
@@ -61,7 +62,8 @@ export default function Dashboard() {
 }
 ```
 
-HTML pertama dari rute yang ditandai adalah konten sebenarnya, bukan dokumen kosong. Dalam mode server, tata letak kerangka kerja di grup rute memiliki dokumen tersebut, sedangkan root `layout.nexy` masih memiliki setiap halaman server yang tidak ditandai. Nexy menulis satu entri klien untuk setiap grup rute yang ditandai dan menjaga Tindakan, tautan, dan `useBasePath` tetap konsisten melintasi batas.
+HTML pertama dari rute yang ditandai adalah konten sebenarnya, bukan dokumen kosong. Dalam mode server, tata letak kerangka kerja di grup rute memiliki dokumen, sedangkan root `layout.nexy` masih memiliki setiap halaman server yang tidak ditandai. Nexy menulis satu entri klien untuk setiap grup rute yang ditandai dan menjaga Tindakan, tautan, dan `useBasePath` tetap konsisten melintasi batas.
+<!-- /router -->
 
 ## Kapan harus digunakan
 

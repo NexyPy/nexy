@@ -39,6 +39,7 @@ Deux faits expliquent la plupart des surprises.
 
 Le mode client envoie toujours un vrai document : Nexy le restitue dans Node pour la première réponse, puis le navigateur reprend la navigation. Une page RSE n’est pas une page blanche en attente d’un bundle.
 
+<!-- router:fbr -->
 ## Une route CSR dans un projet de serveur
 
 Un projet de serveur peut transmettre un groupe de routes au navigateur tandis que ses autres pages restent rendues par le serveur. Marquez la page, conservez `useCSR = False` et Nexy démarre le routeur client sur cette route uniquement.
@@ -62,6 +63,7 @@ export default function Dashboard() {
 ```
 
 Le premier HTML d'un itinéraire balisé est un contenu réel, pas un document vide. En mode serveur, une disposition de structure dans le groupe de routage est propriétaire du document, tandis que la racine `layout.nexy` possède toujours chaque page de serveur non marquée. Nexy écrit une entrée client pour chaque groupe d'itinéraires marqué et maintient les actions, les liens et `useBasePath` cohérents à travers la frontière.
+<!-- /router -->
 
 ## Quand utiliser
 

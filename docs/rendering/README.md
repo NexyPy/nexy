@@ -46,6 +46,7 @@ Two facts explain most surprises.
 Client mode still sends a real document: Nexy renders it in Node for the first response, then the
 browser takes over navigation. A CSR page is not a blank page waiting for a bundle.
 
+<!-- router:fbr -->
 ## One CSR route in a server project
 
 A server project can hand one route group to the browser while its other pages stay server-rendered.
@@ -73,6 +74,7 @@ The first HTML of a marked route is real content, not an empty document. In serv
 layout in the route group owns the document, while the root `layout.nexy` still owns every unmarked
 server page. Nexy writes one client entry for each marked route group and keeps Actions, links and
 `useBasePath` consistent across the boundary.
+<!-- /router -->
 
 ## When to use
 

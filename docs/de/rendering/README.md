@@ -39,6 +39,7 @@ Zwei Fakten erklären die meisten Überraschungen.
 
 Im Client-Modus wird immer noch ein echtes Dokument gesendet: Nexy rendert es in Node für die erste Antwort, dann übernimmt der Browser die Navigation. Eine CSR-Seite ist keine leere Seite, die auf ein Paket wartet.
 
+<!-- router:fbr -->
 ## Eine CSR-Route in einem Serverprojekt
 
 Ein Serverprojekt kann eine Routengruppe an den Browser übergeben, während die anderen Seiten vom Server gerendert bleiben. Markieren Sie die Seite, behalten Sie `useCSR = False` bei und Nexy startet den Client-Router nur auf dieser Route.
@@ -62,6 +63,7 @@ export default function Dashboard() {
 ```
 
 Der erste HTML-Code einer markierten Route ist echter Inhalt, kein leeres Dokument. Im Servermodus besitzt ein Framework-Layout in der Route-Gruppe das Dokument, während das Stammverzeichnis `layout.nexy` weiterhin jede nicht markierte Serverseite besitzt. Nexy schreibt einen Client-Eintrag für jede markierte Routengruppe und hält Aktionen, Links und `useBasePath` über die Grenze hinweg konsistent.
+<!-- /router -->
 
 ## Wann zu verwenden
 

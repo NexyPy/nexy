@@ -20,7 +20,7 @@ Islands   request ──► server renders the page ──► one widget hydrate
 
 ## Los cuatro modos
 
-| | RSS | ISR | RSE | islas |
+| | RSS | ISR | RSE | Islas |
 |---|---|---|---|---|
 | Se leen los datos | en cada solicitud | en cada regeneración | en el navegador | en cada solicitud |
 | El HTML proviene de | el servidor | el servidor, luego un caché | el servidor para el primer documento, el navegador después | el servidor |
@@ -39,6 +39,7 @@ Dos hechos explican la mayoría de las sorpresas.
 
 El modo cliente aún envía un documento real: Nexy lo representa en Node para la primera respuesta, luego el navegador se hace cargo de la navegación. Una página de CSR no es una página en blanco esperando un paquete.
 
+<!-- router:fbr -->
 ## Una ruta CSR en un proyecto de servidor
 
 Un proyecto de servidor puede entregar un grupo de rutas al navegador mientras sus otras páginas permanecen representadas en el servidor. Marque la página, mantenga `useCSR = False` y Nexy iniciará el enrutador del cliente solo en esa ruta.
@@ -62,12 +63,13 @@ export default function Dashboard() {
 ```
 
 El primer HTML de una ruta marcada es contenido real, no un documento vacío. En el modo de servidor, un diseño de marco en el grupo de rutas es propietario del documento, mientras que la raíz `layout.nexy` aún posee todas las páginas del servidor sin marcar. Nexy escribe una entrada de cliente para cada grupo de rutas marcado y mantiene acciones, enlaces y `useBasePath` consistentes en todos los límites.
+<!-- /router -->
 
 ## cuando usar
 
 - **Contenido, marketing, documentación**: SSR, más ISR cuando el contenido rara vez cambia.
-- **Una página mayormente estática con un widget interactivo**: SSR con una isla.
-- **Paneles, editores, navegación tipo aplicación**: RSE.
+- **Una página mayoritariamente estática con un widget interactivo**: SSR con una isla.
+- **Paneles de control, editores, navegación tipo aplicación**: RSE.
 - **Una página leída constantemente y rara vez cambiada**: ISR.
 
 ## Configuración
@@ -77,7 +79,7 @@ El primer HTML de una ruta marcada es contenido real, no un documento vacío. En
 | RSS | en ninguna parte: es el valor predeterminado |
 | ISR | `revalidate = 60` en la portada de una página `.nexy` |
 | RSE | `useCSR = True` en `nexyconfig.py` con `useFF` configurado, o `csr = True` / `// @nexy csr` en una ruta en un proyecto de servidor |
-| islas | `directive="client:visible"` en la etiqueta del componente |
+| Islas | `directive="client:visible"` en la etiqueta del componente |
 
 ## Ejemplo
 
@@ -106,7 +108,7 @@ La vista es SSR y el gráfico es una isla que se hidrata cuando aparece en la vi
 
 ## Limitaciones
 
-- **No hay modo SSG.** Nexy preprocesa HTML en el momento de la compilación (componente HTML, documentos del cliente), pero siempre lo lee a través del servidor: sin comando de exportación, sin carpeta independiente para alojar estáticamente. Para contenido congelado, utilice ISR con una ventana larga.
+- **No hay modo SSG.** Nexy preprocesa HTML en el momento de la compilación (componentes HTML, documentos del cliente), pero siempre lo lee a través del servidor: sin comando de exportación, sin carpeta independiente para alojar estáticamente. Para contenido congelado, utilice ISR con una ventana larga.
 - **ISR no es una CDN.** El caché reside en el proceso que representa la página; varios trabajadores mantienen varios cachés. Véase [ISR](isr.md).
 - **CSR es el valor predeterminado del proyecto, con una excepción a nivel de ruta.** En modo servidor, una ruta puede optar por CSR con `csr = True` o `@nexy csr`; el resto del proyecto permanece renderizado en el servidor. Consulte [modo servidor y modo cliente](../routing/fbr/modes.md).
 - **Las islas hidratan la isla, no la página.** Una página cuyas islas dependen unas de otras es una página de RSC disfrazada.
