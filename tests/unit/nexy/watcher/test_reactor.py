@@ -267,12 +267,124 @@ class TestCompiledModules:
         def __init__(self, modules: dict):
             self.modules = modules
 
+    class _FakeVFS:
+        def __init__(self, files: dict):
+            self.files = files
+
+        def list_files(self):
+            return list(self.files)
+
+        def read(self, path):
+            return self.files[path]
+
     @pytest.mark.parametrize("path", ["src/routes/index.nexy", "src/routes/index.md"])
     def test_the_compiled_module_of_a_page_is_forgotten(self, path, monkeypatch):
         fake = self._FakeSys({"__nexy__.src.routes.index": object(), "__nexy__.src": object()})
         monkeypatch.setattr(notify, "sys", fake)
         notify.forget_compiled_page(path)
         assert list(fake.modules) == ["__nexy__.src"]
+
+    def test_a_parent_that_imports_the_changed_component_is_forgotten(self, monkeypatch):
+        vfs = self._FakeVFS(
+            {"__nexy__/src/components/Header.py": "from __nexy__.src.components.Logo import Logo\n"}
+        )
+        monkeypatch.setattr(notify, "VFS", lambda: vfs, raising=False)
+        fake = self._FakeSys(
+            {
+                "__nexy__.src.components.Logo": object(),
+                "__nexy__.src.components.Header": object(),
+                "__nexy__.src.routes.index": object(),
+            }
+        )
+        monkeypatch.setattr(notify, "sys", fake)
+        notify.forget_compiled_page("src/components/Logo.nexy")
+        assert list(fake.modules) == ["__nexy__.src.routes.index"]
+
+    def test_a_grandparent_that_imports_a_parent_is_forgotten(self, monkeypatch):
+        vfs = self._FakeVFS(
+            {
+                "__nexy__/src/components/Header.py": (
+                    "from __nexy__.src.components.Logo import Logo\n"
+                ),
+                "__nexy__/src/routes/layout.py": (
+                    "from __nexy__.src.components.Header import Header\n"
+                ),
+            }
+        )
+        monkeypatch.setattr(notify, "VFS", lambda: vfs)
+        fake = self._FakeSys(
+            {
+                "__nexy__.src.components.Logo": object(),
+                "__nexy__.src.components.Header": object(),
+                "__nexy__.src.routes.layout": object(),
+                "__nexy__.src.routes.index": object(),
+            }
+        )
+        monkeypatch.setattr(notify, "sys", fake)
+        notify.forget_compiled_page("src/components/Logo.nexy")
+        assert list(fake.modules) == ["__nexy__.src.routes.index"]
+
+    def test_a_shared_parent_is_forgotten_once(self, monkeypatch):
+        vfs = self._FakeVFS(
+            {
+                "__nexy__/src/components/Header.py": (
+                    "from __nexy__.src.components.Logo import Logo\n"
+                ),
+                "__nexy__/src/components/Footer.py": (
+                    "from __nexy__.src.components.Logo import Logo\n"
+                ),
+                "__nexy__/src/routes/layout.py": (
+                    "from __nexy__.src.components.Header import Header\n"
+                    "from __nexy__.src.components.Footer import Footer\n"
+                ),
+            }
+        )
+        monkeypatch.setattr(notify, "VFS", lambda: vfs)
+        fake = self._FakeSys(
+            {
+                "__nexy__.src.components.Logo": object(),
+                "__nexy__.src.components.Header": object(),
+                "__nexy__.src.components.Footer": object(),
+                "__nexy__.src.routes.layout": object(),
+                "__nexy__.src.routes.index": object(),
+            }
+        )
+        monkeypatch.setattr(notify, "sys", fake)
+        notify.forget_compiled_page("src/components/Logo.nexy")
+        assert list(fake.modules) == ["__nexy__.src.routes.index"]
+
+    def test_a_non_python_generated_file_is_skipped(self, monkeypatch):
+        vfs = self._FakeVFS(
+            {
+                "__nexy__/src/components/Header.html": "{{ Logo() }}",
+                "__nexy__/src/components/Header.py": (
+                    "from __nexy__.src.components.Logo import Logo\n"
+                ),
+            }
+        )
+        monkeypatch.setattr(notify, "VFS", lambda: vfs)
+        fake = self._FakeSys(
+            {
+                "__nexy__.src.components.Logo": object(),
+                "__nexy__.src.components.Header": object(),
+            }
+        )
+        monkeypatch.setattr(notify, "sys", fake)
+        notify.forget_compiled_page("src/components/Logo.nexy")
+        assert list(fake.modules) == []
+
+    def test_an_external_import_is_not_a_parent(self, monkeypatch):
+        vfs = self._FakeVFS({"__nexy__/src/components/Header.py": "from fastapi import Request\n"})
+        monkeypatch.setattr(notify, "VFS", lambda: vfs)
+        fake = self._FakeSys(
+            {
+                "__nexy__.src.components.Logo": object(),
+                "__nexy__.src.components.Header": object(),
+            }
+        )
+        monkeypatch.setattr(notify, "sys", fake)
+        notify.forget_compiled_page("src/components/Logo.nexy")
+        assert list(fake.modules) == ["__nexy__.src.components.Header"]
 
     def test_a_framework_file_keeps_its_module(self, monkeypatch):
         fake = self._FakeSys({"__nexy__.src.routes.app": object()})

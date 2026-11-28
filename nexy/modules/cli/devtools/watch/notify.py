@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 import sys
 import time
 from typing import Any
@@ -15,21 +16,57 @@ from nexy.core.string import StringTransform
 from nexy.helpers.common import messages
 from nexy.helpers.common.console import console
 from nexy.helpers.common.log_line import tagged
+from nexy.helpers.fs.vfs import VFS
 from nexy.helpers.server.access_log import format_duration
 from nexy.modules.i18n import t
 from nexy.modules.runtime.hmr import HMR_MANAGER
 
 PAGE_SUFFIXES = (".nexy", ".mdx", ".md")
+_IMPORT = re.compile(r"^\s*(?:from\s+([\w.]+)\s+import|import\s+([\w.]+))", re.MULTILINE)
+
+
+def _compiled_module(path: str) -> str:
+    """The Python module a source file compiles into."""
+    mapped = StringTransform.normalize_route_path_for_namespace(path)
+    return f"{Config.NAMESPACE}{mapped}".replace("/", ".").rsplit(".", 1)[0]
+
+
+def _parent_modules() -> dict[str, set[str]]:
+    """Generated modules grouped by the generated module each one imports."""
+    vfs = VFS()
+    namespace = Config.NAMESPACE.strip("/").replace("/", ".")
+    parents: dict[str, set[str]] = {}
+    for path in vfs.list_files():
+        if not path.endswith(".py"):
+            continue
+        parent = path.removesuffix(".py").replace("/", ".")
+        for found in _IMPORT.finditer(vfs.read(path)):
+            imported = found.group(1) or found.group(2)
+            if imported.startswith(namespace):
+                parents.setdefault(imported, set()).add(parent)
+    return parents
+
+
+def _dependent_modules(module: str) -> set[str]:
+    """Every generated module that imports *module*, directly or through another one."""
+    parents = _parent_modules()
+    found: set[str] = set()
+    pending = [module]
+    while pending:
+        for parent in parents.get(pending.pop(), ()):
+            if parent not in found:
+                found.add(parent)
+                pending.append(parent)
+    return found
 
 
 def forget_compiled_page(path: str) -> None:
-    """Drop a page's compiled module so the next request imports the fresh one."""
+    """Drop a compiled module and every module that imports it, so requests reload them."""
     if not path.endswith(PAGE_SUFFIXES):
         return
-    mapped = StringTransform.normalize_route_path_for_namespace(path)
-    module = f"{Config.NAMESPACE}{mapped}".replace("/", ".").rsplit(".", 1)[0]
+    stale = {_compiled_module(path), *_dependent_modules(_compiled_module(path))}
     for name in list(sys.modules):
-        if name == module or name.startswith(module + "."):
+        if any(name == item or name.startswith(item + ".") for item in stale):
             del sys.modules[name]
 
 
