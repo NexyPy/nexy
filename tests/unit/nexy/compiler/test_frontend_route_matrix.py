@@ -153,6 +153,41 @@ def test_meta_records_every_route_as_csr_in_a_client_project(
     assert meta["csr"] is True
 
 
+def _compile_group(tmp_path: Path, marker: str) -> str:
+    layout = "// @nexy csr\n" if marker else ""
+    _write_source(tmp_path, "src/routes/dashboard/layout.tsx", layout + DEFAULT_EXPORT)
+    _write_source(tmp_path, "src/routes/dashboard/index.tsx", marker + DEFAULT_EXPORT)
+    VFS().clear()
+    FrontendRouteCompiler().compile(input="src/routes/dashboard/index.tsx")
+    return VFS().read("__nexy__/src/routes/dashboard/index.py")
+
+
+def test_a_marked_route_owns_its_framework_layout_in_server_mode(
+    tmp_path, monkeypatch, nexy_project
+) -> None:
+    nexy_project("useFF = react()", imports="from nexy.frontend import react")
+    monkeypatch.chdir(tmp_path)
+    assert "__render_document(" in _compile_group(tmp_path, "// @nexy csr\n")
+
+
+def test_an_unmarked_route_keeps_the_server_layout(tmp_path, monkeypatch, nexy_project) -> None:
+    nexy_project("useFF = react()", imports="from nexy.frontend import react")
+    monkeypatch.chdir(tmp_path)
+    assert "__render_document(" not in _compile_group(tmp_path, "")
+
+
+def test_a_marked_route_without_a_framework_layout_keeps_the_server_document(
+    tmp_path, monkeypatch, nexy_project
+) -> None:
+    nexy_project("useFF = react()", imports="from nexy.frontend import react")
+    monkeypatch.chdir(tmp_path)
+    _write_source(tmp_path, "src/routes/dashboard/index.tsx", "// @nexy csr\n" + DEFAULT_EXPORT)
+    VFS().clear()
+    FrontendRouteCompiler().compile(input="src/routes/dashboard/index.tsx")
+    body = VFS().read("__nexy__/src/routes/dashboard/index.py")
+    assert "__render_document(" not in body
+
+
 @pytest.mark.parametrize("case", MATRIX)
 def test_meta_records_component_name(tmp_path, monkeypatch, case) -> None:
     rel_file, content, py_path, _fw, _symbol, component = case
