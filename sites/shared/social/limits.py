@@ -14,8 +14,6 @@ from sites.shared.social import Item, Kind
 
 __all__ = ["CAROUSEL", "LIMITS", "PLATFORMS", "Carousel", "Limit", "check"]
 
-PLATFORMS = ("linkedin", "bluesky", "mastodon")
-
 
 @dataclass(frozen=True)
 class Limit:
@@ -29,7 +27,16 @@ LIMITS = {
     "linkedin": Limit(caption=3000, files=20),
     "bluesky": Limit(caption=300, files=4),
     "mastodon": Limit(caption=500, files=4),
+    "tiktok": Limit(caption=2200, files=35),
+    "whatsapp": Limit(caption=4096, files=10),
+    "instagram": Limit(caption=2200, files=20),
+    "facebook": Limit(caption=63206, files=10),
+    "twitter": Limit(caption=280, files=4),
 }
+
+# One list of networks, shared with the image formats: a platform we accept for a caption has a
+# size we can draw for it.
+PLATFORMS = tuple(LIMITS)
 
 
 @dataclass(frozen=True)

@@ -9,7 +9,7 @@ import types
 from pathlib import Path
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageChops
 
 SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "make_com_media.py"
 
@@ -79,3 +79,62 @@ def test_every_item_slug_is_a_folder_name_com_accepts(media: types.ModuleType) -
 
     # The repository banner is not a COM item, so it keeps a name of its own.
     assert all(com.SLUG.match(slug) for slug in media.SPECS if slug != "repo-banner")
+
+
+def test_a_card_can_be_drawn_at_a_tiktok_photo_size(
+    media: types.ModuleType, tmp_path: Path
+) -> None:
+    spec = media.SPECS["2026-11-six-routes"]
+    media.draw(spec, tmp_path, platform="tiktok", post_type="photo")
+    with Image.open(tmp_path / "carousel" / "01.png") as image:
+        assert (image.width, image.height) == (1080, 1920)
+
+
+def test_a_card_can_be_drawn_at_a_whatsapp_feed_size(
+    media: types.ModuleType, tmp_path: Path
+) -> None:
+    spec = media.SPECS["2026-11-six-routes"]
+    media.draw(spec, tmp_path, platform="whatsapp", post_type="feed")
+    with Image.open(tmp_path / "carousel" / "01.png") as image:
+        assert (image.width, image.height) == (1080, 1080)
+
+
+def test_a_wide_image_can_be_drawn_for_a_linkedin_feed(
+    media: types.ModuleType, tmp_path: Path
+) -> None:
+    spec = media.SPECS["2026-11-page-in-1-6-ms"]
+    media.draw(spec, tmp_path, platform="linkedin", post_type="feed")
+    with Image.open(tmp_path / "image.png") as image:
+        assert (image.width, image.height) == (1200, 675)
+
+
+def test_a_post_type_a_platform_does_not_accept_is_refused(
+    media: types.ModuleType, tmp_path: Path
+) -> None:
+    spec = media.SPECS["2026-11-six-routes"]
+    with pytest.raises(ValueError, match="'story' is not a post type on linkedin"):
+        media.draw(spec, tmp_path, platform="linkedin", post_type="story")
+
+
+def test_the_command_accepts_a_platform_and_a_post_type(media: types.ModuleType) -> None:
+    args = media._parser().parse_args(
+        ["--slug", "2026-11-six-routes", "--platform", "whatsapp", "--post-type", "status"]
+    )
+    assert (args.platform, args.post_type) == ("whatsapp", "status")
+
+
+def test_the_format_pattern_is_written_on_the_card(media: types.ModuleType) -> None:
+    spec = media.SPECS["2026-11-six-routes"]
+    sheets = media._sheets(spec, "paper", media.format_of("whatsapp", "status"))
+    assert 'class="pattern-rules' in sheets[0].markup
+
+
+def test_two_patterns_change_the_rendered_ground(media: types.ModuleType, tmp_path: Path) -> None:
+    spec = media.SPECS["2026-11-page-in-1-6-ms"]
+    media.draw(spec, tmp_path / "grid", platform="bluesky", post_type="feed")
+    media.draw(spec, tmp_path / "rules", platform="twitter", post_type="feed")
+    with (
+        Image.open(tmp_path / "grid" / "image.png") as grid,
+        Image.open(tmp_path / "rules" / "image.png") as rules,
+    ):
+        assert ImageChops.difference(grid, rules).getbbox() is not None

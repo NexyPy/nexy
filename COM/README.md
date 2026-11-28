@@ -4,8 +4,8 @@ Everything we say in public, in one folder: the posts, the articles, the numbers
 the two documents that decide how they read and how they look.
 
 `COM/` is not a site. Nothing here is served, built or deployed. An item is written here, checked
-here, then pasted into LinkedIn, Bluesky, Mastodon or Dev.to by hand. The publishing itself stays
-manual on purpose: three networks, three sets of tokens, and no repository should hold them.
+here, then pasted into the network it names by hand. The publishing itself stays manual on purpose:
+each network has its own access, and no repository should hold those tokens.
 
 ## One folder, one item
 
@@ -27,7 +27,7 @@ Media lives next to the words and the folder decides the kind, so nobody has to 
 
 | in the folder | kind | what a reader gets |
 |---|---|---|
-| `image.png` | image | one screenshot or one card, 1200×675 or 1080×1350 |
+| `image.png` | image | one screenshot or one card, at the size the network reads |
 | `carousel/*.png` | carousel | a document, read one card at a time |
 | `video.mp4` + `transcript.md` | video | a silent-first clip, and the text of what is said |
 | nothing | text | a caption alone; the checker warns, it does not block |
@@ -43,7 +43,7 @@ on a network and the text of a blog; there is no second place to write it.
 ```toml
 +++
 date = 2026-11-06
-platforms = ["linkedin"]        # posts only: linkedin, bluesky, mastodon
+platforms = ["linkedin"]        # posts only: linkedin, bluesky, mastodon, tiktok, whatsapp, instagram, facebook, twitter
 link = "https://nexypy.github.io/nexy/docs/"   # the tagged link goes in the first comment
 cta = "comment"                 # link | comment | none
 ask = "report"                  # none | run | report | contribute - never star, never follow
@@ -69,6 +69,33 @@ proof = ["compile-2026-11.md"]
 
 `canonical` is not decoration. A blog that repeats a page of the docs without pointing at it makes
 two pages compete for the same sentence, and the docs lose.
+
+## One image per platform and post type
+
+A LinkedIn document is not a WhatsApp status. `sites/shared/social/formats.py` names the size and
+the ground pattern of each post type, and `make_com_media.py` draws at that size. The words and the
+proof stay the same; only the cut and the ground change.
+
+| platform | post types: size and ground pattern |
+|---|---|
+| tiktok | photo: 1080x1920 grid; cover: 1080x1920 dots |
+| linkedin | feed: 1200x675 dots; document: 1080x1350 grid; cover: 1200x630 rules |
+| whatsapp | status: 1080x1920 rules; feed: 1080x1080 dots |
+| instagram | feed: 1080x1350 grid; carousel: 1080x1350 dots; story: 1080x1920 rules |
+| facebook | feed: 1200x630 grid; story: 1080x1920 dots |
+| twitter | feed: 1200x675 rules; cover: 1200x630 dots |
+| bluesky | feed: 1200x675 grid |
+| mastodon | feed: 1200x630 dots |
+
+The three grounds are a hairline grid, a dot matrix and rules, drawn in the ghost colour of the
+paper, signal or field theme. They sit under the words and carry no meaning: the type and the proof
+still say everything. Without `--platform` and `--post-type`, an item uses the format it was first
+written for in `SPECS`.
+
+```bash
+python scripts/make_com_media.py --slug 2026-11-six-routes --platform tiktok --post-type photo
+python scripts/make_com_media.py --slug 2026-11-six-routes --platform whatsapp --post-type status
+```
 
 ## The four experiences
 
