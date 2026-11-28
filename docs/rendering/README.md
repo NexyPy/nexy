@@ -30,21 +30,49 @@ Islands   request ──► server renders the page ──► one widget hydrate
 | JavaScript | only for islands | only for islands | the framework bundle | only the island |
 | Hydration | none | none | the whole document | the island |
 | Cache | none | per URL, in memory | none | none |
-| Decided by | default | `revalidate = N` in the page | `useCSR = True` in the project | `directive` on the component |
-| Grain | page | page | **project** | component |
+| Decided by | default | `revalidate = N` in the page | `useCSR = True` or a route marker | `directive` on the component |
+| Grain | page | page | project or marked route | component |
 
 ## Rendering lifecycle
 
 Two facts explain most surprises.
 
-1. **A project is in one mode.** `useCSR` chooses between server mode (SSR, ISR, islands, `.nexy`,
-   `.md`, `.mdx` routes) and client mode (framework routes and a client router). The two cannot be
-   mixed: see [server mode and client mode](../routing/fbr/modes.md).
+1. **A project has one default mode.** `useCSR` chooses between server mode (SSR, ISR, islands,
+   `.nexy`, `.md`, `.mdx` routes) and client mode (framework routes and a client router). Server mode
+   can still opt one route into CSR: see [server mode and client mode](../routing/fbr/modes.md).
 2. **Inside server mode, the mode is per page.** One page can be cached with `revalidate`, another
-   can hold an island, a third can do neither.
+   can hold an island, a third can opt into CSR.
 
 Client mode still sends a real document: Nexy renders it in Node for the first response, then the
 browser takes over navigation. A CSR page is not a blank page waiting for a bundle.
+
+## One CSR route in a server project
+
+A server project can hand one route group to the browser while its other pages stay server-rendered.
+Mark the page, keep `useCSR = False`, and Nexy boots the client router on that route only.
+
+For a `.nexy` page:
+
+```nexy filename="src/routes/dashboard/index.nexy"
+---
+csr = True
+---
+<h1>Dashboard</h1>
+```
+
+For a framework route:
+
+```tsx filename="src/routes/dashboard/index.tsx"
+// @nexy csr
+export default function Dashboard() {
+  return <h1>Dashboard</h1>
+}
+```
+
+The first HTML of a marked route is real content, not an empty document. In server mode a framework
+layout in the route group owns the document, while the root `layout.nexy` still owns every unmarked
+server page. Nexy writes one client entry for each marked route group and keeps Actions, links and
+`useBasePath` consistent across the boundary.
 
 ## When to use
 
@@ -59,7 +87,7 @@ browser takes over navigation. A CSR page is not a blank page waiting for a bund
 |---|---|
 | SSR | nowhere: it is the default |
 | ISR | `revalidate = 60` in the frontmatter of a `.nexy` page |
-| CSR | `useCSR = True` in `nexyconfig.py`, with `useFF` set |
+| CSR | `useCSR = True` in `nexyconfig.py` with `useFF` set, or `csr = True` / `// @nexy csr` on one route in a server project |
 | Islands | `directive="client:visible"` on the component tag |
 
 ## Example
@@ -94,7 +122,9 @@ The view is SSR, and the chart is an island that hydrates when it scrolls into v
   statically. For frozen content, use ISR with a long window.
 - **ISR is not a CDN.** The cache lives in the process that renders the page; several workers keep
   several caches. See [ISR](isr.md).
-- **CSR is a project decision.** You cannot make one page CSR and keep the rest SSR.
+- **CSR is the project default, with a route-level exception.** In server mode a route can opt into
+  CSR with `csr = True` or `@nexy csr`; the rest of the project stays server-rendered. See
+  [server mode and client mode](../routing/fbr/modes.md).
 - **Islands hydrate the island, not the page.** A page whose islands all depend on each other is a
   CSR page in disguise.
 

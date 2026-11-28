@@ -27,17 +27,41 @@ Islands   request ──► server renders the page ──► one widget hydrate
 | JavaScript | nur für Inseln | nur für Inseln | das Framework-Bundle | nur die Insel |
 | Flüssigkeitszufuhr | keine | keine | das gesamte Dokument | die Insel |
 | Cache | keine | pro URL, im Speicher | keine | keine |
-| Beschlossen von | Standard | `revalidate = N` auf der Seite | `useCSR = True` im Projekt | `directive` auf der Komponente |
-| Getreide | Seite | Seite | **Projekt** | Komponente |
+| Beschlossen von | Standard | `revalidate = N` auf der Seite | `useCSR = True` oder eine Routenmarkierung | `directive` auf der Komponente |
+| Getreide | Seite | Seite | Projekt oder markierte Route | Komponente |
 
 ## Rendering-Lebenszyklus
 
 Zwei Fakten erklären die meisten Überraschungen.
 
-1. **Ein Projekt befindet sich in einem Modus.** `useCSR` wählt zwischen Servermodus (SSR, ISR, Inseln, `.nexy`, `.md`, `.mdx` Routen) und Clientmodus (Framework-Routen und ein Client-Router). Die beiden können nicht gemischt werden: siehe [Servermodus und Clientmodus](../routing/fbr/modes.md).
-2. **Im Servermodus erfolgt der Modus pro Seite.** Eine Seite kann mit `revalidate` zwischengespeichert werden, eine andere kann eine Insel enthalten, eine dritte kann keines von beidem.
+1. **Ein Projekt hat einen Standardmodus.** `useCSR` wählt zwischen Servermodus (SSR, ISR, Inseln, `.nexy`, `.md`, `.mdx` Routen) und Clientmodus (Framework-Routen und ein Client-Router). Der Servermodus kann immer noch eine Route in CSR wählen: siehe [Servermodus und Clientmodus](../routing/fbr/modes.md).
+2. **Im Servermodus ist der Modus pro Seite.** Eine Seite kann mit `revalidate` zwischengespeichert werden, eine andere kann eine Insel enthalten, eine dritte kann sich für CSR entscheiden.
 
 Im Client-Modus wird immer noch ein echtes Dokument gesendet: Nexy rendert es in Node für die erste Antwort, dann übernimmt der Browser die Navigation. Eine CSR-Seite ist keine leere Seite, die auf ein Paket wartet.
+
+## Eine CSR-Route in einem Serverprojekt
+
+Ein Serverprojekt kann eine Routengruppe an den Browser übergeben, während die anderen Seiten vom Server gerendert bleiben. Markieren Sie die Seite, behalten Sie `useCSR = False` bei und Nexy startet den Client-Router nur auf dieser Route.
+
+Für eine `.nexy`-Seite:
+
+```nexy filename="src/routes/dashboard/index.nexy"
+---
+csr = True
+---
+<h1>Dashboard</h1>
+```
+
+Für eine Rahmenroute:
+
+```tsx filename="src/routes/dashboard/index.tsx"
+// @nexy csr
+export default function Dashboard() {
+  return <h1>Dashboard</h1>
+}
+```
+
+Der erste HTML-Code einer markierten Route ist echter Inhalt, kein leeres Dokument. Im Servermodus besitzt ein Framework-Layout in der Route-Gruppe das Dokument, während das Stammverzeichnis `layout.nexy` weiterhin jede nicht markierte Serverseite besitzt. Nexy schreibt einen Client-Eintrag für jede markierte Routengruppe und hält Aktionen, Links und `useBasePath` über die Grenze hinweg konsistent.
 
 ## Wann zu verwenden
 
@@ -52,7 +76,7 @@ Im Client-Modus wird immer noch ein echtes Dokument gesendet: Nexy rendert es in
 |---|---|
 | SSR | nirgendwo: Es ist die Standardeinstellung |
 | ISR | `revalidate = 60` im Titelblatt einer `.nexy`-Seite |
-| CSR | `useCSR = True` in `nexyconfig.py`, mit `useFF` gesetzt |
+| CSR | `useCSR = True` in `nexyconfig.py` mit `useFF` gesetzt, oder `csr = True` / `// @nexy csr` auf einer Route in einem Serverprojekt |
 | Inseln | `directive="client:visible"` auf dem Komponenten-Tag |
 
 ## Beispiel
@@ -84,7 +108,7 @@ Die Ansicht ist SSR und die Karte ist eine Insel, die beim Scrollen in die Ansic
 
 - **Es gibt keinen SSG-Modus.** Nexy rendert HTML zur Erstellungszeit vor (Komponenten-HTML, Clientdokumente), liest es jedoch immer über den Server zurück: kein Exportbefehl, kein eigenständiger Ordner zum statischen Hosten. Für eingefrorene Inhalte verwenden Sie ISR mit einem langen Fenster.
 - **ISR ist kein CDN.** Der Cache befindet sich in dem Prozess, der die Seite rendert; Mehrere Arbeiter halten mehrere Caches. Siehe [ISR](isr.md).
-- **CSR ist eine Projektentscheidung.** Sie können nicht eine Seite CSR erstellen und die restliche Seite SSR behalten.
+- **CSR ist der Projektstandard, mit einer Ausnahme auf Routenebene.** Im Servermodus kann sich eine Route mit `csr = True` oder `@nexy csr` für CSR entscheiden; Der Rest des Projekts bleibt vom Server gerendert. Siehe [Servermodus und Clientmodus](../routing/fbr/modes.md).
 - **Inseln befeuchten die Insel, nicht die Seite.** Eine Seite, deren Inseln alle voneinander abhängen, ist eine getarnte CSR-Seite.
 
 ## Nächste Schritte
