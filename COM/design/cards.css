@@ -659,3 +659,30 @@ body {
 .banner .card-foot {
   margin-top: auto;
 }
+
+/* ---------- ground patterns ----------
+ * One hairline motif per post format. It sits under the words, in the ghost colour of the
+ * theme: a grid for a document, dots for a single image, rules for a story or a wide feed.
+ * The motif never carries meaning, so it never competes with the type or the proof.
+ */
+
+.card.pattern-grid,
+.figure-wide.pattern-grid,
+.cover.pattern-grid {
+  background-image:
+    repeating-linear-gradient(to right, var(--ghost) 0 1px, transparent 1px 90px),
+    repeating-linear-gradient(to bottom, var(--ghost) 0 1px, transparent 1px 90px);
+}
+
+.card.pattern-dots,
+.figure-wide.pattern-dots,
+.cover.pattern-dots {
+  background-image: radial-gradient(var(--ghost) 1.5px, transparent 2px);
+  background-size: 42px 42px;
+}
+
+.card.pattern-rules,
+.figure-wide.pattern-rules,
+.cover.pattern-rules {
+  background-image: repeating-linear-gradient(to bottom, var(--ghost) 0 2px, transparent 2px 72px);
+}

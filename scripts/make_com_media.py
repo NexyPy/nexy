@@ -335,7 +335,13 @@ def _sheets(spec: Spec, theme: str, post: Format) -> list[Sheet]:
             for index, card in enumerate(spec.cards, start=1)
         ]
     return [
-        Sheet(sheet.name, _resize(sheet.markup, size), sheet.size, sheet.pad_x, sheet.pad_bottom)
+        Sheet(
+            sheet.name,
+            _pattern(_resize(sheet.markup, size), post.pattern),
+            sheet.size,
+            sheet.pad_x,
+            sheet.pad_bottom,
+        )
         for sheet in sheets
     ]
 
@@ -344,6 +350,11 @@ def _resize(markup: str, size: tuple[int, int]) -> str:
     """Pin the article to the size the network reads, without touching the card definitions."""
     rule = f"<style>.card,.figure-wide,.cover{{width:{size[0]}px;height:{size[1]}px}}</style>"
     return markup.replace("</head>", f"{rule}</head>")
+
+
+def _pattern(markup: str, pattern: str) -> str:
+    """Name the ground motif on the article, where the card background is set."""
+    return markup.replace('<article class="', f'<article class="pattern-{pattern} ', 1)
 
 
 def _check() -> int:

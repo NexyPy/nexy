@@ -9,7 +9,7 @@ import types
 from pathlib import Path
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageChops
 
 SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "make_com_media.py"
 
@@ -121,3 +121,20 @@ def test_the_command_accepts_a_platform_and_a_post_type(media: types.ModuleType)
         ["--slug", "2026-11-six-routes", "--platform", "whatsapp", "--post-type", "status"]
     )
     assert (args.platform, args.post_type) == ("whatsapp", "status")
+
+
+def test_the_format_pattern_is_written_on_the_card(media: types.ModuleType) -> None:
+    spec = media.SPECS["2026-11-six-routes"]
+    sheets = media._sheets(spec, "paper", media.format_of("whatsapp", "status"))
+    assert 'class="pattern-rules' in sheets[0].markup
+
+
+def test_two_patterns_change_the_rendered_ground(media: types.ModuleType, tmp_path: Path) -> None:
+    spec = media.SPECS["2026-11-page-in-1-6-ms"]
+    media.draw(spec, tmp_path / "grid", platform="bluesky", post_type="feed")
+    media.draw(spec, tmp_path / "rules", platform="twitter", post_type="feed")
+    with (
+        Image.open(tmp_path / "grid" / "image.png") as grid,
+        Image.open(tmp_path / "rules" / "image.png") as rules,
+    ):
+        assert ImageChops.difference(grid, rules).getbbox() is not None
