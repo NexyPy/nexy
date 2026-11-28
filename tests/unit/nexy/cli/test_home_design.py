@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from nexy.modules.cli.init.template_setup import _render_local_template
-from nexy.vite import _BOOT_GATE, _development_tags
+from nexy.vite import _development_tags
 
 FRAMEWORKS = [("none", False), ("react", False), ("react", True), ("vue", True), ("svelte", True)]
 ROUTE_EXT = {"none": "nexy", "react": "tsx", "vue": "vue", "svelte": "svelte"}
@@ -140,16 +140,18 @@ class TestSwitch:
 
 
 class TestNoFlashOfUnstyledPage:
-    def test_development_hides_the_page_until_the_client_has_loaded_its_styles(self):
-        assert "visibility:hidden" in _BOOT_GATE and "nexy-boot" in _BOOT_GATE
+    def test_development_links_the_stylesheet(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        assert 'href="/src/globale.css"' in _development_tags()
 
-    def test_the_gate_always_has_a_way_out(self):
-        assert "setTimeout" in _BOOT_GATE
-
-    def test_the_gate_comes_before_the_scripts(self, monkeypatch, tmp_path):
+    def test_development_links_the_stylesheet_before_the_scripts(self, monkeypatch, tmp_path):
         monkeypatch.chdir(tmp_path)
         tags = _development_tags()
-        assert tags.index("nexy-boot") < tags.index("/@vite/client")
+        assert tags.index("<link") < tags.index("/@vite/client")
+
+    def test_development_does_not_hide_the_page(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        assert "visibility:hidden" not in _development_tags()
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is not installed")
