@@ -278,9 +278,22 @@ class TestClientRouterGeneration:
         assert "popstate" in router
         assert "location.reload" not in router
 
-    def test_the_router_only_starts_for_a_project_with_client_routes(self, tmp_path, monkeypatch):
+    def test_the_router_starts_only_on_a_csr_page(self, tmp_path, monkeypatch):
         content = self._generate(tmp_path, monkeypatch)
-        assert "if (NEXY_ROUTES.some(isNavigable)) router.start();" in content
+        assert "if (matchRoute(currentPath, isCsr).route) router.start();" in content
+        assert "NEXY_ROUTES.some(isNavigable)" not in content
+
+    def test_the_router_renders_only_csr_framework_routes(self, tmp_path, monkeypatch):
+        content = self._generate(tmp_path, monkeypatch)
+        assert (
+            "const isClientRoute = (route: NexyRoute) => isNavigable(route) && isCsr(route);"
+            in content
+        )
+        assert "if (!accept(route)) continue;" in content
+
+    def test_the_router_strips_the_base_path_before_checking_the_page(self, tmp_path, monkeypatch):
+        content = self._generate(tmp_path, monkeypatch)
+        assert "stripBase(window.location.pathname, normalizeBase(BASE_PATH))" in content
 
     def test_navigation_does_not_fetch_a_full_document(self, tmp_path, monkeypatch):
         content = self._generate(tmp_path, monkeypatch)
