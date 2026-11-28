@@ -28,6 +28,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versioning f
 - **`COM/BRAND.md` lists every CTA format**, and `sites/README.md` names the file used as the site
   preview.
 
+### Thanks
+
+- @cryptoKevinL: Plain glyphs in the CLI prompts on every terminal (#458, #694).
+
 ## [2.11.2] - 2026-11-25
 
 ### Fixed
