@@ -4,7 +4,7 @@ from pathlib import Path
 from nexy.core.config import Config
 from nexy.helpers.common.json import to_json_literal
 from nexy.helpers.fs.path import PathUtil
-from nexy.modules.compiler.route_mode import route_is_csr
+from nexy.modules.compiler.route_mode import resolved_route_is_csr
 from nexy.modules.frontend.constants import NAVIGABLE_EXTS
 from nexy.modules.frontend.layout_chain import framework_layout_chain
 
@@ -164,7 +164,7 @@ class RouteManifestBuilder:
             "layout": self._closest_layout(path, routes_root, layout_names),
             "layouts": framework_layout_chain(path, routes_root),
             "params": extract_params(url),
-            "csr": bool(Config.useCSR) or route_is_csr(path),
+            "csr": resolved_route_is_csr(path),
         }
         if optional:
             entry["optional"] = True
