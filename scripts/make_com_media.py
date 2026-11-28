@@ -50,6 +50,19 @@ PAD_X = 88
 PAD_BOTTOM = 68
 
 THEMES = ("paper", "signal", "field")
+CTA_PLATFORMS = {
+    "linkedin": ("cover", "document"),
+    "whatsapp": ("preview", "feed"),
+    "tiktok": ("photo",),
+    "instagram": ("square", "story"),
+    "x": ("landscape",),
+    "facebook": ("feed",),
+    "pinterest": ("pin",),
+    "threads": ("portrait",),
+    "bluesky": ("cover",),
+    "mastodon": ("feed",),
+}
+CTA_GROUNDS = {"grid": "paper", "dots": "field", "rules": "signal"}
 CHROMES = (
     "/usr/bin/google-chrome",
     "/usr/bin/google-chrome-stable",
@@ -163,6 +176,17 @@ SPECS: dict[str, Spec] = {
         eyebrow="uvx nexy new",
         title="One file. One page. One origin.",
         subtitle="A route is a Python file. FastAPI and Vite run in one process.",
+        label="nexypy.github.io/nexy/docs",
+    ),
+    "nexy-cta": Spec(
+        kind="cta",
+        folder="design",
+        platform="linkedin",
+        post_type="cover",
+        eyebrow="python fullstack framework",
+        title="uvx nexy new",
+        subtitle="One file. One page. One origin.",
+        footnote="A route is a Python file. FastAPI and Vite run in one process.",
         label="nexypy.github.io/nexy/docs",
     ),
     "2026-11-page-in-1-6-ms": Spec(
@@ -280,11 +304,11 @@ def main(argv: list[str] | None = None) -> int:
     if spec is None:
         print(f"no spec for {args.slug!r}: add one to SPECS in {Path(__file__).name}")
         return 1
-    theme = args.theme or spec.theme
     folder = COM / spec.folder / args.slug
-    names = draw(spec, folder, theme, args.platform, args.post_type)
+    names = draw(spec, folder, args.theme, args.platform, args.post_type)
+    ground = args.theme or ("post types" if spec.kind == "cta" else spec.theme)
     for name in names:
-        print(f"{name}  {_size(folder / name)}  {theme}")
+        print(f"{name}  {_size(folder / name)}  {ground}")
     return 0
 
 
@@ -308,7 +332,7 @@ def draw(
     """Write the media into the item folder at one network's format, and name it."""
     chosen = format_of(platform or spec.platform, post_type or spec.post_type)
     folder.mkdir(parents=True, exist_ok=True)
-    sheets = _sheets(spec, theme or spec.theme, chosen)
+    sheets = _sheets(spec, theme, chosen)
     with _session() as page:
         for sheet in sheets:
             _shoot(page, sheet.markup, folder / sheet.name, sheet.size)
@@ -316,20 +340,23 @@ def draw(
     return [sheet.name for sheet in sheets]
 
 
-def _sheets(spec: Spec, theme: str, post: Format) -> list[Sheet]:
+def _sheets(spec: Spec, theme: str | None, post: Format) -> list[Sheet]:
     """The pages of one item, all cut to the same size and marked with a ground pattern."""
+    if spec.kind == "cta":
+        return _cta_sheets(spec, theme)
+    ground = theme or spec.theme
     size = post.size
     if spec.kind == "figure":
-        sheets = [Sheet("image.png", _figure(spec, theme), size, pad_x=64, pad_bottom=48)]
+        sheets = [Sheet("image.png", _figure(spec, ground), size, pad_x=64, pad_bottom=48)]
     elif spec.kind in ("cover", "banner"):
         name = "cover.png" if spec.kind == "cover" else "banner.png"
-        markup = _cover(spec, theme) if spec.kind == "cover" else _banner(spec, theme)
+        markup = _cover(spec, ground) if spec.kind == "cover" else _banner(spec, ground)
         sheets = [Sheet(name, markup, size, pad_x=64, pad_bottom=48)]
     else:
         sheets = [
             Sheet(
                 f"carousel/{index:02d}.png",
-                _card(card, index, len(spec.cards), spec, theme),
+                _card(card, index, len(spec.cards), spec, ground),
                 size,
             )
             for index, card in enumerate(spec.cards, start=1)
@@ -344,6 +371,38 @@ def _sheets(spec: Spec, theme: str, post: Format) -> list[Sheet]:
         )
         for sheet in sheets
     ]
+
+
+def _cta_sheets(spec: Spec, theme: str | None) -> list[Sheet]:
+    """One CTA per network post type, each in the ground its shared format asks for."""
+    sheets: list[Sheet] = []
+    for platform, post_types in CTA_PLATFORMS.items():
+        for post_type in post_types:
+            post = format_of(platform, post_type)
+            sheets.append(
+                Sheet(
+                    f"cta-{platform}-{post_type}.png",
+                    _cta(spec, post, theme or CTA_GROUNDS[post.pattern], platform, post_type),
+                    post.size,
+                    _pad_x(post.size[0]),
+                    _pad_bottom(post.size[1]),
+                )
+            )
+    return sheets
+
+
+def _pad_x(width: int) -> int:
+    return 64 if width >= 1200 else 60
+
+
+def _pad_bottom(height: int) -> int:
+    return 48 if height <= 700 else 72
+
+
+def _pad_top(height: int) -> int:
+    if height <= 700:
+        return 40
+    return 80 if height <= 1400 else 120
 
 
 def _resize(markup: str, size: tuple[int, int]) -> str:
@@ -362,7 +421,7 @@ def _check() -> int:
 
     with TemporaryDirectory() as scratch:
         for slug, spec in SPECS.items():
-            for theme in THEMES if spec.kind == "carousel" else (spec.theme,):
+            for theme in THEMES if spec.kind == "carousel" else (None,):
                 try:
                     draw(spec, Path(scratch) / f"{slug}-{theme}", theme)
                 except (OSError, RuntimeError, ValueError) as failure:
@@ -432,6 +491,30 @@ def _banner(spec: Spec, theme: str) -> str:
         f"<span>{html.escape(spec.label)}</span></div>"
     )
     return _document(theme, f'<article class="cover banner theme-{theme}">{body}</article>')
+
+
+def _cta(spec: Spec, post: Format, theme: str, platform: str, post_type: str) -> str:
+    """A social post: the command first, the claim under it, the docs address at the foot."""
+    width, height = post.size
+    style = (
+        f"--w:{width}px;--h:{height}px;--pad-x:{_pad_x(width)}px;"
+        f"--pad-bottom:{_pad_bottom(height)}px;--pad-top:{_pad_top(height)}px"
+    )
+    body = (
+        f'<div class="card-top">{_eyebrow(spec.eyebrow)}'
+        '<span class="index">open source</span></div>'
+        '<div class="cta-body">'
+        f'<h1 class="cta-command">{html.escape(spec.title)}</h1>'
+        f'<div class="cta-claim">{html.escape(spec.subtitle)}</div>'
+        f'<div class="cta-note">{html.escape(spec.footnote)}</div></div>'
+        f'<div class="card-foot"><span class="mark">{html.escape(spec.label)}</span>'
+        "<span>read the docs</span></div>"
+    )
+    article = (
+        f'<article class="card social pattern-{post.pattern} theme-{theme}" '
+        f'data-platform="{platform}" data-post-type="{post_type}" style="{style}">'
+    )
+    return _document(theme, f"{article}{body}</article>")
 
 
 def _eyebrow(text: str) -> str:
@@ -516,8 +599,9 @@ _PROBE = """() => {
     return {x: r.x, y: r.y, w: r.width, h: r.height,
             over: el.scrollWidth - el.clientWidth, tall: el.scrollHeight - el.clientHeight};
   };
-  return {top: box('.card-top'), body: box('.card-body'), foot: box('.card-foot'),
-          head: box('.headline'), figure: box('.figure') || box('.bars'),
+  return {top: box('.card-top'), body: box('.card-body') || box('.cta-body'),
+          foot: box('.card-foot'), head: box('.headline') || box('.cta-command'),
+          figure: box('.figure') || box('.bars'),
           fonts: [document.fonts.check('800 118px Archivo'),
                   document.fonts.check('400 30px "JetBrains Mono"')]};
 }"""

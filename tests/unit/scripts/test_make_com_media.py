@@ -77,8 +77,10 @@ def test_a_card_carries_its_headline(media: types.ModuleType) -> None:
 def test_every_item_slug_is_a_folder_name_com_accepts(media: types.ModuleType) -> None:
     from sites.shared.social import com
 
-    # The repository banner is not a COM item, so it keeps a name of its own.
-    assert all(com.SLUG.match(slug) for slug in media.SPECS if slug != "repo-banner")
+    # The banner and the CTA are design assets, not COM items.
+    assert all(
+        com.SLUG.match(slug) for slug in media.SPECS if slug not in {"repo-banner", "nexy-cta"}
+    )
 
 
 def test_a_card_can_be_drawn_at_a_tiktok_photo_size(
@@ -138,3 +140,56 @@ def test_two_patterns_change_the_rendered_ground(media: types.ModuleType, tmp_pa
         Image.open(tmp_path / "rules" / "image.png") as rules,
     ):
         assert ImageChops.difference(grid, rules).getbbox() is not None
+
+
+def test_the_cta_draws_one_file_per_network_post_type(
+    media: types.ModuleType, tmp_path: Path
+) -> None:
+    names = media.draw(media.SPECS["nexy-cta"], tmp_path)
+    assert names == [
+        "cta-linkedin-cover.png",
+        "cta-linkedin-document.png",
+        "cta-whatsapp-preview.png",
+        "cta-whatsapp-feed.png",
+        "cta-tiktok-photo.png",
+        "cta-instagram-square.png",
+        "cta-instagram-story.png",
+        "cta-x-landscape.png",
+        "cta-facebook-feed.png",
+        "cta-pinterest-pin.png",
+        "cta-threads-portrait.png",
+        "cta-bluesky-cover.png",
+        "cta-mastodon-feed.png",
+    ]
+
+
+def test_every_cta_file_has_the_size_its_format_asks_for(
+    media: types.ModuleType, tmp_path: Path
+) -> None:
+    media.draw(media.SPECS["nexy-cta"], tmp_path)
+    for platform, post_types in media.CTA_PLATFORMS.items():
+        for post_type in post_types:
+            with Image.open(tmp_path / f"cta-{platform}-{post_type}.png") as image:
+                assert (image.width, image.height) == media.format_of(platform, post_type).size
+
+
+def test_the_cta_leads_with_the_command_a_reader_can_run(media: types.ModuleType) -> None:
+    post = media.format_of("linkedin", "cover")
+    markup = media._cta(media.SPECS["nexy-cta"], post, "paper", "linkedin", "cover")
+    assert '<h1 class="cta-command">uvx nexy new</h1>' in markup
+
+
+def test_the_cta_carries_the_ground_pattern(media: types.ModuleType) -> None:
+    post = media.format_of("linkedin", "cover")
+    markup = media._cta(media.SPECS["nexy-cta"], post, "signal", "linkedin", "cover")
+    assert "pattern-rules" in markup
+
+
+def test_the_cta_ground_follows_the_pattern(media: types.ModuleType) -> None:
+    assert media.CTA_GROUNDS["rules"] == "signal"
+
+
+def test_the_site_preview_is_the_link_preview_shape() -> None:
+    script = Path(__file__).resolve().parents[3]
+    with Image.open(script / "sites" / "vanilla" / "assets" / "og.png") as image:
+        assert (image.width, image.height) == (1200, 630)
