@@ -55,8 +55,15 @@
                         return;
                     }
                     if (data.type === 'nexy:reload') {
+                        const path = String(data.path || '').replace(/\\/g, '/');
+                        const name = path.split('/').pop() || '';
+                        if (name.startsWith('layout.')) {
+                            console.log(`[Nexy HMR] Layout changed (${path}), reloading the page.`);
+                            window.location.reload();
+                            return;
+                        }
                         const t0 = performance.now();
-                        console.log(`[Nexy HMR] Reloading due to change in: ${data.path}`);
+                        console.log(`[Nexy HMR] Reloading due to change in: ${path}`);
 
                         try {
                             const res = await fetch(window.location.href, {
