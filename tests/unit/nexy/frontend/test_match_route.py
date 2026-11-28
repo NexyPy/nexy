@@ -2,13 +2,14 @@
 
 from typing import Any
 
-from nexy.modules.frontend.client_router import match_route
+from nexy.modules.frontend.client_router import is_csr, match_route
 
 Routes = list[dict[str, Any]]
 
 
 def _match(routes: Routes, pathname: str) -> tuple[dict[str, Any] | None, dict[str, str]]:
-    return match_route(routes, pathname)
+    opted = [{**route, "csr": True} for route in routes]
+    return match_route(opted, pathname)
 
 
 def test_match_index_route():
@@ -108,3 +109,15 @@ def test_required_catch_all_does_not_match_empty():
     routes: Routes = [{"path": "/{...path}", "file": "/src/routes/[...path].tsx"}]
     route, _ = _match(routes, "/")
     assert route is None
+
+
+def test_a_server_route_is_not_client_navigable():
+    routes: Routes = [{"path": "/about", "file": "/src/routes/about.tsx", "csr": False}]
+    route, _ = match_route(routes, "/about")
+    assert route is None
+
+
+def test_a_csr_nexy_page_matches_the_current_page_gate():
+    routes: Routes = [{"path": "/about", "file": "/src/routes/about.nexy", "csr": True}]
+    route, _ = match_route(routes, "/about", is_csr)
+    assert route is not None
