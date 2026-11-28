@@ -10,9 +10,15 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
+from nexy.core.config import Config
 from nexy.modules.compiler.parser.scanner import Scanner
 
 CSR_MARKER = "@nexy csr"
+
+
+def resolved_route_is_csr(path: Path) -> bool:
+    """The route's mode after the project default is applied."""
+    return bool(Config.useCSR) or route_is_csr(path)
 
 
 def route_is_csr(path: Path) -> bool:
@@ -46,4 +52,4 @@ def _is_csr_statement(node: ast.stmt) -> bool:
     )
 
 
-__all__ = ["CSR_MARKER", "route_is_csr"]
+__all__ = ["CSR_MARKER", "resolved_route_is_csr", "route_is_csr"]
