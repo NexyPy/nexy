@@ -37,10 +37,30 @@ def test_a_post_type_names_its_pattern() -> None:
 
 
 def test_an_unknown_platform_is_refused() -> None:
-    with pytest.raises(ValueError, match="'threads' is not a platform"):
-        formats.format_of("threads", "feed")
+    with pytest.raises(ValueError, match="'telegram' is not a platform"):
+        formats.format_of("telegram", "feed")
 
 
 def test_a_post_type_a_platform_does_not_accept_is_refused() -> None:
     with pytest.raises(ValueError, match="'document' is not a post type on whatsapp"):
         formats.format_of("whatsapp", "document")
+
+
+@pytest.mark.parametrize(
+    ("platform", "post_type", "size"),
+    [
+        ("linkedin", "cover", (1200, 630)),
+        ("whatsapp", "preview", (1200, 630)),
+        ("instagram", "square", (1080, 1080)),
+        ("x", "landscape", (1200, 675)),
+        ("facebook", "feed", (1200, 630)),
+        ("pinterest", "pin", (1000, 1500)),
+        ("threads", "portrait", (1080, 1350)),
+        ("bluesky", "cover", (1200, 630)),
+        ("mastodon", "feed", (1200, 630)),
+    ],
+)
+def test_a_new_network_post_type_has_the_shape_people_expect(
+    platform: str, post_type: str, size: tuple[int, int]
+) -> None:
+    assert formats.format_of(platform, post_type).size == size
