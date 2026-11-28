@@ -23,6 +23,13 @@ def test_a_marked_route_and_its_layout_form_a_csr_group(tmp_path, nexy_project) 
     assert group.layouts == ("/src/routes/dashboard/layout.tsx",)
 
 
+def test_a_marked_layout_is_published_without_a_route(tmp_path, nexy_project) -> None:
+    nexy_project("useFF = react()", imports=_REACT)
+    _write(tmp_path, "src/routes/layout.tsx", "// @nexy csr\nexport default null\n")
+    group = csr_groups()
+    assert group.layouts == ("/src/routes/layout.tsx",)
+
+
 def test_an_unmarked_framework_route_is_not_a_csr_group(tmp_path, nexy_project) -> None:
     nexy_project("useFF = react()", imports=_REACT)
     _write(tmp_path, "src/routes/dashboard/index.tsx")
