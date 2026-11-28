@@ -26,6 +26,7 @@ from nexy.modules.compiler.frontend_templates import (
     render_module_tail,
     ssg_module_lines,
 )
+from nexy.modules.compiler.route_mode import resolved_route_is_csr
 from nexy.modules.compiler.route_paths import RoutePaths, route_paths
 from nexy.modules.frontend.layout_chain import framework_layout_chain
 from nexy.modules.routers.fbrouter.layout import RouteLayout
@@ -169,6 +170,7 @@ class FrontendRouteCompiler:
         """Store a small metadata companion file for FBRouter to inspect if needed."""
         paths = plan.paths
         meta: dict[str, Any] = {
+            "csr": resolved_route_is_csr(Path(plan.paths.source)),
             "framework": plan.framework,
             "ext": plan.ext,
             "component_name": paths.component,
