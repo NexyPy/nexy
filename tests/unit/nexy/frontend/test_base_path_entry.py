@@ -34,4 +34,24 @@ def test_the_mode_file_publishes_the_prefix(nexy_project, tmp_path: Path) -> Non
     write_mode_file(tmp_path, [])
 
     mode = json.loads((tmp_path / "mode.auto.json").read_text(encoding="utf-8"))
-    assert mode == {"csr": False, "framework": "", "basePath": "/app"}
+    assert mode == {
+        "csr": False,
+        "framework": "",
+        "basePath": "/app",
+        "csrRoutes": [],
+        "csrLayouts": [],
+    }
+
+
+def test_the_mode_file_publishes_the_csr_route_group(tmp_path: Path, nexy_project) -> None:
+    nexy_project("useFF = react()", imports="from nexy.frontend import react")
+    routes = tmp_path / "src/routes/dashboard"
+    routes.mkdir(parents=True)
+    (routes / "layout.tsx").write_text("export default null\n", encoding="utf-8")
+    (routes / "index.tsx").write_text("// @nexy csr\nexport default null\n", encoding="utf-8")
+
+    write_mode_file(tmp_path, [])
+
+    mode = json.loads((tmp_path / "mode.auto.json").read_text(encoding="utf-8"))
+    assert mode["csrRoutes"] == ["/src/routes/dashboard/index.tsx"]
+    assert mode["csrLayouts"] == ["/src/routes/dashboard/layout.tsx"]

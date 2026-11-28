@@ -22,7 +22,9 @@ from PIL import Image as PillowImage
 from nexy.modules.images.generator import prepare_images, write_image_files
 from nexy.modules.images.manifest import write_image_typescript, write_manifest
 
-FIXTURE_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "client_router"
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+FIXTURE_DIR = FIXTURES / "client_router"
+MIXED_FIXTURE_DIR = FIXTURES / "mixed_csr"
 
 ACTION_SOURCE = """from nexy.decorators import Action
 
@@ -145,9 +147,9 @@ class DevStack:
         return f"http://127.0.0.1:{self.server_port}"
 
 
-def _prepare(project: Path, base_path: str = "") -> None:
-    """Copy the fixture and, when asked, give it a public prefix and a probe action."""
-    shutil.copytree(FIXTURE_DIR, project)
+def _prepare(project: Path, base_path: str = "", fixture: Path = FIXTURE_DIR) -> None:
+    """Copy *fixture* and, when asked, give it a public prefix and a probe action."""
+    shutil.copytree(fixture, project)
     if not base_path:
         return
     config = project / "nexyconfig.py"
@@ -166,6 +168,8 @@ def _add_responsive_image(project: Path) -> None:
     (project / "public").mkdir(exist_ok=True)
     PillowImage.new("RGB", (800, 400), "blue").save(project / "public" / "logo.png")
     route = project / "src" / "routes" / "index.tsx"
+    if not route.is_file():
+        return
     source = route.read_text(encoding="utf-8")
     source = "import { Image } from '@nexy/client'\n\n" + source
     source = source.replace(
@@ -179,9 +183,9 @@ def _add_responsive_image(project: Path) -> None:
     write_image_typescript(build.manifest, project)
 
 
-def _serve(project: Path, base_path: str = "") -> Iterator[DevStack]:
+def _serve(project: Path, base_path: str = "", fixture: Path = FIXTURE_DIR) -> Iterator[DevStack]:
     """Boot one dev stack for the lifetime of the requesting fixture."""
-    _prepare(project, base_path)
+    _prepare(project, base_path, fixture)
     _install_node_modules(project)
     _generate(project)
     server_port = _free_port()
@@ -216,3 +220,17 @@ def dev_stack(tmp_path_factory: pytest.TempPathFactory) -> Iterator[DevStack]:
 def base_path_stack(tmp_path_factory: pytest.TempPathFactory) -> Iterator[DevStack]:
     """Boot a dev stack whose whole application lives under `/app`."""
     yield from _serve(tmp_path_factory.mktemp("nexy_base_path") / "app", "/app")
+
+
+@pytest.fixture(scope="session")
+def mixed_stack(tmp_path_factory: pytest.TempPathFactory) -> Iterator[DevStack]:
+    """Boot a server project with one opted CSR route group."""
+    yield from _serve(tmp_path_factory.mktemp("nexy_mixed") / "app", fixture=MIXED_FIXTURE_DIR)
+
+
+@pytest.fixture(scope="session")
+def mixed_base_path_stack(tmp_path_factory: pytest.TempPathFactory) -> Iterator[DevStack]:
+    """Boot the mixed project under `/app`."""
+    yield from _serve(
+        tmp_path_factory.mktemp("nexy_mixed_base_path") / "app", "/app", MIXED_FIXTURE_DIR
+    )

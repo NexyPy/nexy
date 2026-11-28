@@ -4,13 +4,19 @@ from pathlib import Path
 from nexy.core.config import Config
 from nexy.helpers.common.json import to_json_literal
 from nexy.helpers.fs.path import PathUtil
+from nexy.modules.compiler.route_mode import resolved_route_is_csr
 from nexy.modules.frontend.constants import NAVIGABLE_EXTS
 from nexy.modules.frontend.layout_chain import framework_layout_chain
 
 
 def navigable_entries(entries: list[dict[str, object]]) -> list[dict[str, object]]:
-    """Keep only entries the client router can render (framework components)."""
-    return [e for e in entries if str(e["file"]).endswith(NAVIGABLE_EXTS)]
+    """Framework components the router can render, plus .nexy pages that opted into CSR."""
+    return [
+        entry
+        for entry in entries
+        if str(entry["file"]).endswith(NAVIGABLE_EXTS)
+        or (entry.get("csr") is True and str(entry["file"]).endswith(".nexy"))
+    ]
 
 
 def collect_route_names() -> tuple[set[str], set[str]]:
@@ -70,6 +76,7 @@ _TYPE_HEADER = [
     "  layout: string | null;",
     "  layouts: string[];",
     "  params: string[];",
+    "  csr: boolean;",
     "};",
     "",
 ]
@@ -91,7 +98,8 @@ def _route_line(entry: dict[str, object]) -> str:
         f"  {{ path: {to_json_literal(entry['path'])}, file: {to_json_literal(entry['file'])}"
         f", layout: {to_json_literal(entry['layout'])}"
         f", layouts: {to_json_literal(entry.get('layouts', []))}"
-        f", params: {to_json_literal(entry['params'])} }},"
+        f", params: {to_json_literal(entry['params'])}"
+        f", csr: {to_json_literal(entry.get('csr', False))} }},"
     )
 
 
@@ -156,6 +164,7 @@ class RouteManifestBuilder:
             "layout": self._closest_layout(path, routes_root, layout_names),
             "layouts": framework_layout_chain(path, routes_root),
             "params": extract_params(url),
+            "csr": resolved_route_is_csr(path),
         }
         if optional:
             entry["optional"] = True

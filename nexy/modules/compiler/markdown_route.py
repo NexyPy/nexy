@@ -10,6 +10,7 @@ from nexy.core.config import Config
 from nexy.helpers.fs.vfs import VFS
 from nexy.helpers.fs.vfs_packages import write_package_inits
 from nexy.modules.compiler.document_shell import layout_parts
+from nexy.modules.compiler.route_mode import resolved_route_is_csr
 from nexy.modules.compiler.route_paths import RoutePaths, route_paths
 from nexy.modules.routers.fbrouter.layout import RouteLayout
 
@@ -82,6 +83,7 @@ class MarkdownRouteCompiler:
 
     def _write_meta(self, paths: RoutePaths, extension: str, project_path: str) -> None:
         meta: dict[str, Any] = {
+            "csr": resolved_route_is_csr(Path(paths.source)),
             "kind": "markdown",
             "ext": extension,
             "component_name": paths.component,

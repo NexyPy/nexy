@@ -7,6 +7,7 @@ import { pathToFileURL } from 'url'
 import { transform } from 'esbuild'
 import { __NEXY_DEPS } from './src/deps.auto.ts'
 import {
+  canRenderDocument,
   DOCUMENT_FRAMEWORKS,
   isLoopback,
   isRootLayout,
@@ -135,9 +136,11 @@ const mdxDevTransform = makeMdxTransform(false, '@mdx-js/react')
  */
 function documentForBrowser(source: string, id: string, ssr: boolean): string | null {
   if (ssr) return null
-  const { csr, framework } = readMode()
-  if (!csr || (framework !== 'vue' && framework !== 'svelte')) return null
-  if (!isRootLayout(id, framework, process.cwd())) return null
+  const mode = readMode()
+  const { framework } = mode
+  if (framework !== 'vue' && framework !== 'svelte') return null
+  if (!mode.csr && !(mode.csrLayouts ?? []).length) return null
+  if (!isRootLayout(id, framework, process.cwd(), process.platform, mode)) return null
   return stripDocumentTags(source, framework)
 }
 
@@ -263,7 +266,7 @@ function nexyPlugin(): Plugin {
           if (!isLoopback(req.socket.remoteAddress)) return reply(403, 'forbidden')
           if (req.method !== 'POST') return reply(405, 'use POST')
           const mode = readMode()
-          if (!mode.csr || !DOCUMENT_FRAMEWORKS.includes(mode.framework)) {
+          if (!DOCUMENT_FRAMEWORKS.includes(mode.framework)) {
             return reply(404, 'document rendering is not enabled')
           }
           const chunks: Buffer[] = []
@@ -278,6 +281,9 @@ function nexyPlugin(): Plugin {
             request = parseRenderRequest(Buffer.concat(chunks).toString('utf8'))
           } catch (error) {
             return reply(400, (error as Error).message)
+          }
+          if (!canRenderDocument(mode, request)) {
+            return reply(404, 'document rendering is not enabled')
           }
           const html = await renderDocument(
             server,

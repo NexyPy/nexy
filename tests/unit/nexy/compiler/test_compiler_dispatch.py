@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from nexy.errors import NexyCompileError
@@ -51,6 +53,32 @@ def test_compile_nexy_still_uses_classic_pipeline(tmp_path, monkeypatch) -> None
     VFS().clear()
     Compiler().compile(input="src/routes/hello.nexy")
     assert VFS().exists("__nexy__/src/routes/hello.html")
+
+
+def test_compile_nexy_route_meta_records_csr(tmp_path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    _write(tmp_path, "src/routes/hello.nexy", "---\ncsr = True\n---\n<div>Hello</div>\n")
+    VFS().clear()
+    Compiler().compile(input="src/routes/hello.nexy")
+    meta = json.loads(VFS().read("__nexy__/src/routes/hello.meta.json"))
+    assert meta["csr"] is True
+
+
+def test_compile_nexy_route_meta_records_server_mode(tmp_path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    _write(tmp_path, "src/routes/hello.nexy", "---\n---\n<div>Hello</div>\n")
+    VFS().clear()
+    Compiler().compile(input="src/routes/hello.nexy")
+    meta = json.loads(VFS().read("__nexy__/src/routes/hello.meta.json"))
+    assert meta["csr"] is False
+
+
+def test_compile_nexy_component_has_no_route_meta(tmp_path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    _write(tmp_path, "src/components/card.nexy", "---\n---\n<div>Card</div>\n")
+    VFS().clear()
+    Compiler().compile(input="src/components/card.nexy")
+    assert not VFS().exists("__nexy__/src/components/card.meta.json")
 
 
 def test_compile_rejects_non_route_file(tmp_path, monkeypatch) -> None:

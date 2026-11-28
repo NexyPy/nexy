@@ -67,7 +67,7 @@ def split_imports(frontmatter: str) -> tuple[str, str]:
 
 
 # Names a router reads from the module of a page, not from inside its component.
-ROUTE_EXPORTS = ("revalidate", "metadata")
+ROUTE_EXPORTS = ("revalidate", "metadata", "csr")
 
 
 def _is_route_export(node: ast.stmt) -> bool:

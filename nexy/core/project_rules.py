@@ -1,15 +1,9 @@
-"""Consistency between ``useCSR`` and the files under ``src/routes/``.
+"""Consistency between the rendering mode and the files under ``src/routes/``.
 
-A Nexy project is in one of two modes, like a Next.js project is either server-rendered pages or a
-client app:
-
-* ``useCSR = False``: pages are ``.nexy``, ``.md`` or ``.mdx`` and the root ``layout.nexy`` owns the
-  HTML document. Client components (React, Vue...) are allowed as islands imported by those pages,
-  but they are never routes.
-* ``useCSR = True``: pages are the client framework's own files and the root ``layout.<ext>`` owns
-  the document. No ``.nexy`` view exists. ``.py`` files are API routes in both modes.
-
-Mixing the two is rejected before the server starts, with the list of offending files.
+``useCSR`` sets the project default. A server-mode project can still opt one route into client
+navigation with ``csr = True`` or a ``@nexy csr`` marker; the route's directory must then hold no
+``.nexy`` page. A fully client project keeps its stricter rule: no ``.nexy`` route at all. ``.py``
+files are API handlers in both modes.
 """
 
 from __future__ import annotations
@@ -17,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from nexy.core.config import Config
+from nexy.modules.compiler.route_mode import route_is_csr
 
 _CLIENT_ROUTE_SUFFIXES = (".tsx", ".jsx", ".vue", ".svelte")
 _LIST_LIMIT = 5
@@ -50,16 +45,40 @@ def _csr_problem(routes: Path, files: list[Path]) -> list[str]:
     ]
 
 
+def _owns_a_csr_route(layout: Path, opted: list[Path]) -> bool:
+    """A layout may own the document of a marked route in its directory or a child directory."""
+    return any(layout.parent == page.parent or layout.parent in page.parents for page in opted)
+
+
+def _mixed_files(routes: Path, files: list[Path], opted: list[Path]) -> list[str]:
+    """A CSR route and a .nexy page cannot live in the same route directory."""
+    nexy = [file for file in files if file.suffix == ".nexy"]
+    siblings = [file for file in nexy if any(file.parent == page.parent for page in opted)]
+    if not siblings:
+        return []
+    shown = [file for file in [*opted, *siblings] if file.parent == siblings[0].parent]
+    return [
+        f"{_names(routes, shown)}: a CSR route and a .nexy page share a directory. "
+        "Move the .nexy page to another directory or write the route as a .nexy page."
+    ]
+
+
 def _server_problem(routes: Path, files: list[Path]) -> list[str]:
-    """``useCSR = False``: no client component may be a route."""
+    """``useCSR = False``: only marked client routes and their layouts may be routes."""
     clients = [file for file in files if file.suffix in _CLIENT_ROUTE_SUFFIXES]
     if not clients:
         return []
-    return [
-        "useCSR = False means server-rendered pages, but these client files are in "
-        f"{Config.ROUTER_PATH}/: {_names(routes, clients)}. Move components to src/components/ "
-        "and import them from a .nexy page, or set useCSR = True for client routes."
-    ]
+    opted = [file for file in clients if route_is_csr(file)]
+    valid = [file for file in clients if file in opted or _owns_a_csr_route(file, opted)]
+    invalid = [file for file in clients if file not in valid]
+    if invalid:
+        return [
+            "useCSR = False means server-rendered pages, but these client files are in "
+            f"{Config.ROUTER_PATH}/: {_names(routes, invalid)}. Mark a route with "
+            "'@nexy csr' to opt it into client navigation, move components to src/components/, "
+            "or set useCSR = True for client routes."
+        ]
+    return _mixed_files(routes, files, opted)
 
 
 def project_problems(root: Path | None = None) -> list[str]:

@@ -26,6 +26,7 @@ from nexy.modules.compiler.frontend_templates import (
     render_module_tail,
     ssg_module_lines,
 )
+from nexy.modules.compiler.route_mode import resolved_route_is_csr
 from nexy.modules.compiler.route_paths import RoutePaths, route_paths
 from nexy.modules.frontend.layout_chain import framework_layout_chain
 from nexy.modules.routers.fbrouter.layout import RouteLayout
@@ -47,17 +48,21 @@ _DOCUMENT_EXTENSIONS = {
 }
 
 
-def _owns_document(ext: str, layouts: list[str]) -> bool:
-    """True when the root layout of a client-routed project owns ``<html>`` (any framework)."""
-    if not Config.useCSR or not layouts:
+def _owns_document(source: str, ext: str, layouts: list[str]) -> bool:
+    """True when a CSR route's root framework layout owns ``<html>`` (any framework)."""
+    if not layouts or not resolved_route_is_csr(Path(source)):
         return False
     use_ff = as_list(Config.useFF)
     name = getattr(use_ff[0], "name", "").lower() if use_ff else ""
     extensions = _DOCUMENT_EXTENSIONS.get(name, ())
     if ext not in extensions:
         return False
-    root = f"/{Path(Config.ROUTER_PATH).as_posix().strip('/')}"
-    return layouts[0] in tuple(f"{root}/layout{extension}" for extension in extensions)
+    names = tuple(f"layout{extension}" for extension in extensions)
+    if Config.useCSR:
+        root = f"/{Path(Config.ROUTER_PATH).as_posix().strip('/')}"
+        return layouts[0] in tuple(f"{root}/{name}" for name in names)
+    # In server mode the CSR route's group root, not necessarily src/routes/, owns the document.
+    return Path(layouts[0]).name.lower() in names
 
 
 @dataclass(frozen=True)
@@ -74,7 +79,7 @@ class RoutePlan:
 
     @property
     def owns_document(self) -> bool:
-        return _owns_document(self.ext, self.layouts)
+        return _owns_document(self.paths.source, self.ext, self.layouts)
 
     def template(self) -> str:
         return ncc_template(self.framework, self.rel_glob, self.key_hash, self.symbol, self.layouts)
@@ -169,6 +174,7 @@ class FrontendRouteCompiler:
         """Store a small metadata companion file for FBRouter to inspect if needed."""
         paths = plan.paths
         meta: dict[str, Any] = {
+            "csr": resolved_route_is_csr(Path(plan.paths.source)),
             "framework": plan.framework,
             "ext": plan.ext,
             "component_name": paths.component,

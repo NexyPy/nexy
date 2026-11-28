@@ -5,6 +5,8 @@ import pytest
 
 from nexy.modules.frontend import FrontendGenerator
 
+_REACT = "from nexy.frontend import react"
+
 
 class TestRouteTreeManifest:
     """routes.auto.ts is the shared contract between server and client."""
@@ -155,6 +157,78 @@ class TestRouteTreeManifest:
         assert 'file: "/src/routes/index.tsx"' in client
 
 
+class TestRouteModes:
+    """The manifest carries the mode of each route, not only the project default."""
+
+    def _routes(self, tmp_path: Path) -> Path:
+        routes = tmp_path / "src" / "routes"
+        routes.mkdir(parents=True)
+        (routes / "index.nexy").write_text("---\ncsr = True\n---\n<h1>Home</h1>\n")
+        (routes / "dashboard").mkdir()
+        (routes / "dashboard" / "index.tsx").write_text("// @nexy csr\nexport default null\n")
+        (routes / "blog.tsx").write_text("export default null\n")
+        return routes
+
+    def _line(self, tmp_path: Path, name: str) -> str:
+        monkeypatch = pytest.MonkeyPatch.context()
+        with monkeypatch as patch:
+            patch.chdir(tmp_path)
+            manifest = FrontendGenerator().generate_route_manifest()
+        assert manifest is not None
+        return next(line for line in manifest.splitlines() if name in line)
+
+    def test_a_nexy_page_can_be_marked_csr(self, tmp_path):
+        self._routes(tmp_path)
+        assert "csr: true" in self._line(tmp_path, "index.nexy")
+
+    def test_a_framework_route_can_be_marked_csr(self, tmp_path):
+        self._routes(tmp_path)
+        assert "csr: true" in self._line(tmp_path, "dashboard/index.tsx")
+
+    def test_an_unmarked_route_stays_in_server_mode(self, tmp_path):
+        self._routes(tmp_path)
+        assert "csr: false" in self._line(tmp_path, "blog.tsx")
+
+    def test_the_route_type_declares_the_mode(self, tmp_path):
+        self._routes(tmp_path)
+        context = pytest.MonkeyPatch.context()
+        with context as patch:
+            patch.chdir(tmp_path)
+            manifest = FrontendGenerator().generate_route_manifest()
+        assert manifest is not None
+        assert "  csr: boolean;" in manifest
+
+    def test_the_client_manifest_keeps_a_csr_nexy_page(self, tmp_path):
+        self._routes(tmp_path)
+        context = pytest.MonkeyPatch.context()
+        with context as patch:
+            patch.chdir(tmp_path)
+            client = FrontendGenerator().generate_client_route_manifest()
+        assert client is not None
+        assert 'file: "/src/routes/index.nexy"' in client
+
+    def test_the_client_manifest_drops_an_unmarked_nexy_page(self, tmp_path):
+        routes = self._routes(tmp_path)
+        (routes / "about.nexy").write_text("---\n---\n<p>About</p>\n")
+        context = pytest.MonkeyPatch.context()
+        with context as patch:
+            patch.chdir(tmp_path)
+            client = FrontendGenerator().generate_client_route_manifest()
+        assert client is not None
+        assert "about.nexy" not in client
+
+    def test_every_route_is_csr_in_a_client_project(self, tmp_path, nexy_project):
+        nexy_project("useCSR = True\nuseFF = react()", imports=_REACT)
+        routes = self._routes(tmp_path)
+        (routes / "layout.tsx").write_text("export default null\n")
+        context = pytest.MonkeyPatch.context()
+        with context as patch:
+            patch.chdir(tmp_path)
+            manifest = FrontendGenerator().generate_route_manifest()
+        assert manifest is not None
+        assert "csr: false" not in manifest
+
+
 class TestClientRouterGeneration:
     """The generated runtime.ts wires the shared manifest to the client router."""
 
@@ -204,9 +278,22 @@ class TestClientRouterGeneration:
         assert "popstate" in router
         assert "location.reload" not in router
 
-    def test_the_router_only_starts_for_a_project_with_client_routes(self, tmp_path, monkeypatch):
+    def test_the_router_starts_only_on_a_csr_page(self, tmp_path, monkeypatch):
         content = self._generate(tmp_path, monkeypatch)
-        assert "if (NEXY_ROUTES.some(isNavigable)) router.start();" in content
+        assert "if (matchRoute(currentPath, isCsr).route) router.start();" in content
+        assert "NEXY_ROUTES.some(isNavigable)" not in content
+
+    def test_the_router_renders_only_csr_framework_routes(self, tmp_path, monkeypatch):
+        content = self._generate(tmp_path, monkeypatch)
+        assert (
+            "const isClientRoute = (route: NexyRoute) => isNavigable(route) && isCsr(route);"
+            in content
+        )
+        assert "if (!accept(route)) continue;" in content
+
+    def test_the_router_strips_the_base_path_before_checking_the_page(self, tmp_path, monkeypatch):
+        content = self._generate(tmp_path, monkeypatch)
+        assert "stripBase(window.location.pathname, normalizeBase(BASE_PATH))" in content
 
     def test_navigation_does_not_fetch_a_full_document(self, tmp_path, monkeypatch):
         content = self._generate(tmp_path, monkeypatch)

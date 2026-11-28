@@ -1,3 +1,4 @@
+// @nexy csr
 export default function Home() {
   return (
     <main>
