@@ -93,12 +93,15 @@ index, follow the page for the task, and trust the source when the two disagree.
 - [Middleware and security](docs/guides/middleware-and-security.md): Set up CORS, GZip, trusted hosts and sessions
 - [Sitemap and robots.txt](docs/guides/sitemap.md): Serve `/sitemap.xml` and `/robots.txt` from your routes
 - [Deploy](docs/deployment/README.md): Build, containerise and serve
+- [Deploy on Vercel](docs/deployment/vercel.md): Add the entry point, commit the build and cache static assets
 - [Performance](docs/deployment/performance.md): Measure and tune the defaults
 - [Frontend](docs/guides/frontend.md): Set up Vite, styling and the client build
 - [Testing](docs/guides/testing.md): Test with pytest, `TestClient` and vitest
 - [Dev toolbar](docs/guides/devtools.md): Use the toolbar of `nexy dev`, and turn it off
 - [Debugging](docs/guides/debugging.md): Stop in your server code with `breakpoint()` or VS Code
 - [Coding agents](docs/guides/ai-agents.md): Give Claude Code, Codex and OpenCode the rules of your project
+- [Install modules](docs/guides/install-modules.md): Install, upgrade and pin modules from the registry
+- [Publish modules](docs/guides/publish-modules.md): Validate, build and upload one immutable module release
 - [Troubleshooting](docs/guides/troubleshooting.md): Fix the first problems people hit
 
 ### Databases

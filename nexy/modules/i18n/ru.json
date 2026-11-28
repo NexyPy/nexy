@@ -16,7 +16,14 @@
     "not_found": "Компонент «{name}» не найден в реестре.",
     "usage": "Использование:",
     "usage_text": "nexy add [ИМЯ_КОМПОНЕНТА или URL]...",
-    "write_failed": "Не удалось записать {path}"
+    "write_failed": "Не удалось записать {path}",
+    "help_migrate": "Запустить объявленные миграции после установки",
+    "module": {
+      "already": "{name}@{version} уже установлен.",
+      "installed": "{name}@{version} установлен",
+      "no_releases": "Для {name} не найдено выпусков",
+      "signed": "Проверено: {signer}"
+    }
   },
   "build": {
     "building_client": "Клиентский бандл собран",
@@ -238,6 +245,15 @@
     "no_driver": "Ошибка: отсутствует драйвер базы данных - {error}",
     "no_orm": "Поддерживаемый ORM не найден. Установите один из них: sqlmodel, tortoise-orm, sqlalchemy",
     "tool_missing": "Ошибка: {tool} не найден в PATH. Установите его и повторите попытку."
+  },
+  "publish": {
+    "dry_run": "Пробный запуск: {name}@{version} ({size} байт, sha256 {checksum})",
+    "help_dry_run": "Проверить и собрать выпуск без загрузки",
+    "help_path": "Путь к каталогу модуля",
+    "help_registry": "URL реестра для публикации",
+    "no_token": "Нет токена реестра. Установите NEXY_REGISTRY_TOKEN или войдите в систему.",
+    "published": "Опубликовано {name}@{version} в {registry} (sha256:{checksum})",
+    "undeclared": "Необъявленный относительный импорт: {name}"
   },
   "routes": {
     "title": "Маршруты",

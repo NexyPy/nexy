@@ -29,6 +29,14 @@ class NexyConfig(NexyConfigModel):
 | `useCSR` | `False` | modo de enrutamiento del lado del cliente; `.nexy` rutas están deshabilitadas |
 | `useBasePath` | `None` | prefijo público para toda la aplicación, como `"/app"`; las solicitudes fuera de él responden 404, y los enlaces generados, las rutas de clientes, las llamadas a la acción y los activos llevan el prefijo. Consulte [Implementar](../deployment/README.md#serve-under-a-sub-path) |
 | `useImageWidths` | `[320, 640, 960, 1280]` | anchos de píxeles `nx build` generan para imágenes locales; la conversión necesita `Pillow`, y sin él las imágenes mantienen su URL original. Ver [Imagen](../routing/fbr/navigation/linking-and-navigating.md#image) |
+| `useISRCache` | `None` | Almacén ISR: `None` o `"memory"` para un proceso, `"file"` para un host, `"redis"` para varios trabajadores, un mapeo con `type` y opciones, o un objeto con `get`, `set` y `invalidate`. Ver [ISR](../rendering/isr.md#choose-a-store) |
+
+## Módulos
+
+| campo | Predeterminado | Significado |
+|---|---|---|
+| `useModuleRegistry` | `"https://registry.nexypy.dev"` | La URL base `nx add` se lee al instalar `@scope/name`; Solo https, con http en bucle invertido para un registro local |
+| `useRequireSignedModules` | `False` | rechazar una liberación sin una firma verificada; consulte [Instalar módulos](../guides/install-modules.md#set-the-registry-and-its-trust-rules) |
 
 ## Base de datos
 
@@ -50,7 +58,7 @@ class NexyConfig(NexyConfigModel):
 |---|---|---|
 | `useFF` | `None` | fábrica de marco de cliente: `react()`, `vue()`, `svelte()`, `solid()`, `preact()` |
 | `useVite` | `True` | crear y servir paquetes de clientes con Vite |
-| `useMarkdownExtensions` | `[]` | extensiones adicionales para renderizado `.md`/`.mdx` |
+| `useMarkdownExtensions` | `[]` | extensiones adicionales para el renderizado `.md`/`.mdx` |
 | `useWatchExtensions` | `None` | extensiones adicionales que observa el servidor de desarrollo |
 | `useWatchExcludePatterns` | `None` | patrones globales que el servidor de desarrollo ignora |
 
@@ -76,7 +84,7 @@ Cada campo agrega extensiones a un rol reservado. `useLayoutExtensions = ["md"]`
 | `useDocs` | `"dev"` | donde se sirven la página de referencia de Scalar y `/openapi.json`: `"dev"` solo en `nx dev`, `True` en producción también (el esquema enumera todas las rutas y acciones del servidor), `False` en ninguna parte |
 | `useDocsUrl` | `"/docs"` | ruta de la página de referencia de API |
 | `useRedocsUrl` | `"/redocs"` | declarado pero no se monta ninguna ruta |
-| `useTitle` | `"Nexy App"` | OpenAPI título y título de página (`"Nexy"` en `NexyConfigModel`) |
+| `useTitle` | `"Nexy App"` | OpenAPI título y título de la página (`"Nexy"` en `NexyConfigModel`) |
 
 ### Gratis `/docs` para una página del proyecto
 

@@ -16,7 +16,14 @@
     "not_found": "在注册表中找不到组件“{name}”。",
     "usage": "用法：",
     "usage_text": "nexy add [组件名称 或 URL]...",
-    "write_failed": "无法写入 {path}"
+    "write_failed": "无法写入 {path}",
+    "help_migrate": "安装后运行已声明的迁移",
+    "module": {
+      "already": "{name}@{version} 已安装。",
+      "installed": "已安装 {name}@{version}",
+      "no_releases": "找不到 {name} 的任何版本",
+      "signed": "由 {signer} 验证"
+    }
   },
   "build": {
     "building_client": "客户端包已构建",
@@ -238,6 +245,15 @@
     "no_driver": "错误：缺少数据库驱动 - {error}",
     "no_orm": "未找到受支持的 ORM。请安装其中一个：sqlmodel、tortoise-orm、sqlalchemy",
     "tool_missing": "错误：在 PATH 中找不到 {tool}。请安装后重试。"
+  },
+  "publish": {
+    "dry_run": "试运行: {name}@{version} ({size} 字节, sha256 {checksum})",
+    "help_dry_run": "验证并构建版本，但不上传",
+    "help_path": "模块目录的路径",
+    "help_registry": "要发布到的注册中心 URL",
+    "no_token": "没有注册中心令牌。请设置 NEXY_REGISTRY_TOKEN 或登录。",
+    "published": "已将 {name}@{version} 发布到 {registry} (sha256:{checksum})",
+    "undeclared": "未声明的相对导入: {name}"
   },
   "routes": {
     "title": "路由",

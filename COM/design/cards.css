@@ -659,3 +659,105 @@ body {
 .banner .card-foot {
   margin-top: auto;
 }
+
+/* ---------- ground patterns ----------
+ * One hairline motif per post format. It sits under the words, in the ghost colour of the
+ * theme: a grid for a document, dots for a single image, rules for a story or a wide feed.
+ * The motif never carries meaning, so it never competes with the type or the proof.
+ */
+
+.card.pattern-grid,
+.figure-wide.pattern-grid,
+.cover.pattern-grid {
+  background-image:
+    repeating-linear-gradient(to right, var(--ghost) 0 1px, transparent 1px 90px),
+    repeating-linear-gradient(to bottom, var(--ghost) 0 1px, transparent 1px 90px);
+}
+
+.card.pattern-dots,
+.figure-wide.pattern-dots,
+.cover.pattern-dots {
+  background-image: radial-gradient(var(--ghost) 1.5px, transparent 2px);
+  background-size: 42px 42px;
+}
+
+.card.pattern-rules,
+.figure-wide.pattern-rules,
+.cover.pattern-rules {
+  background-image: repeating-linear-gradient(to bottom, var(--ghost) 0 2px, transparent 2px 72px);
+}
+
+/* ---------- the social call to action ---------- */
+
+/* The same card, cut to the shape of a feed. The size comes from the shared format table, the
+ * motif from the pattern above, and the type from the two faces this system already uses. */
+.social {
+  --cta-size: 76px;
+  --claim-size: 34px;
+  --note-size: 18px;
+  width: var(--w);
+  height: var(--h);
+  gap: 0;
+}
+
+.social .cta-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+}
+
+.social .cta-command {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: var(--cta-size);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.social .cta-claim {
+  max-width: 20ch;
+  font-size: var(--claim-size);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.social .cta-note {
+  max-width: 34ch;
+  font-family: var(--mono);
+  font-size: var(--note-size);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.social .card-foot {
+  margin-top: 0;
+}
+
+.social[data-post-type="document"],
+.social[data-post-type="portrait"] {
+  --cta-size: 80px;
+  --claim-size: 42px;
+  --note-size: 20px;
+}
+
+.social[data-post-type="story"],
+.social[data-post-type="photo"],
+.social[data-post-type="status"] {
+  --cta-size: 74px;
+  --claim-size: 44px;
+  --note-size: 20px;
+}
+
+.social[data-post-type="pin"] {
+  --cta-size: 62px;
+  --claim-size: 34px;
+  --note-size: 18px;
+}

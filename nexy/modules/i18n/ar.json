@@ -16,7 +16,14 @@
     "not_found": "المكوّن '{name}' غير موجود في السجل.",
     "usage": "الاستخدام:",
     "usage_text": "nexy add [اسم_المكوّن أو URL]...",
-    "write_failed": "تعذّرت كتابة {path}"
+    "write_failed": "تعذّرت كتابة {path}",
+    "help_migrate": "تشغيل عمليات الترحيل المعلنة بعد التثبيت",
+    "module": {
+      "already": "{name}@{version} مثبت مسبقًا.",
+      "installed": "تم تثبيت {name}@{version}",
+      "no_releases": "لم يتم العثور على إصدارات من أجل {name}",
+      "signed": "تم التحقق بواسطة {signer}"
+    }
   },
   "build": {
     "building_client": "تم بناء حزمة العميل",
@@ -238,6 +245,15 @@
     "no_driver": "خطأ: برنامج تشغيل قاعدة البيانات مفقود - {error}",
     "no_orm": "لم يتم العثور على ORM مدعوم. ثبّت أحدها: sqlmodel أو tortoise-orm أو sqlalchemy",
     "tool_missing": "خطأ: لم يتم العثور على {tool} في PATH. ثبّته ثم حاول مرة أخرى."
+  },
+  "publish": {
+    "dry_run": "تشغيل تجريبي: {name}@{version} ({size} بايت, sha256 {checksum})",
+    "help_dry_run": "التحقق من الإصدار وبناؤه دون رفعه",
+    "help_path": "مسار دليل الوحدة",
+    "help_registry": "عنوان URL للسجل المراد النشر فيه",
+    "no_token": "لا يوجد رمز سجل. عيّن NEXY_REGISTRY_TOKEN أو سجّل الدخول.",
+    "published": "تم نشر {name}@{version} إلى {registry} (sha256:{checksum})",
+    "undeclared": "استيراد نسبي غير معلن: {name}"
   },
   "routes": {
     "title": "المسارات",

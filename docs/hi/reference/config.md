@@ -25,16 +25,24 @@ class NexyConfig(NexyConfigModel):
 | `useHealth` | `False` | लोड बैलेंसर्स और कुबेरनेट्स जांच के लिए `GET /health/live` और `GET /health/ready` परोसें; देखें [तैनाती](../deployment/README.md#built-in-endpoints) |
 | `useMaxBodySize` | `1048576` | एक कार्यकर्ता द्वारा पढ़ा जाने वाला सबसे बड़ा अनुरोध निकाय, बाइट्स में (1 MiB); बड़ा वाला एक `413` है, और `0` सीमा को बंद कर देता है। फ़ाइल अपलोड करने वाले रूट के लिए इसे बढ़ाएं |
 | `useSiteUrl` | `None` | साइट का सार्वजनिक मूल, जैसे कि `"https://example.com"`; एक बार सेट हो जाने पर, नेक्सी `/sitemap.xml` और `/robots.txt` परोसता है। [साइटमैप और robots.txt](../guides/sitemap.md) देखें |
-| `useWorkers` | `0` | प्रक्रियाएँ `nx start` चलती हैं; `0` लिनक्स और मैकओएस पर प्रति सीपीयू एक है, विंडोज़ पर एक है |
+| `useWorkers` | `0` | प्रक्रियाएँ `nx start` चलती हैं; `0` लिनक्स और मैकओएस पर प्रति सीपीयू एक है, विंडोज़ पर एक |
 | `useCSR` | `False` | क्लाइंट-साइड रूटिंग मोड; `.nexy` मार्ग अक्षम हैं |
 | `useBasePath` | `None` | संपूर्ण एप्लिकेशन के लिए सार्वजनिक उपसर्ग, जैसे `"/app"`; इसके बाहर के अनुरोध 404 का उत्तर देते हैं, और उत्पन्न लिंक, क्लाइंट रूट, एक्शन कॉल और संपत्तियां उपसर्ग ले जाती हैं। देखें [तैनाती](../deployment/README.md#serve-under-a-sub-path) |
 | `useImageWidths` | `[320, 640, 960, 1280]` | पिक्सेल चौड़ाई `nx build` स्थानीय छवियों के लिए उत्पन्न होती है; रूपांतरण के लिए `Pillow` की आवश्यकता होती है, और इसके बिना छवियां अपना मूल यूआरएल बनाए रखती हैं। देखें [छवि](../routing/fbr/navigation/linking-and-navigating.md#image) |
+| `useISRCache` | `None` | आईएसआर स्टोर: `None` या `"memory"` एक प्रक्रिया के लिए, `"file"` एक होस्ट के लिए, `"redis"` कई श्रमिकों के लिए, `type` और विकल्पों के साथ एक मैपिंग, या `get`, `set` और `invalidate` के साथ एक ऑब्जेक्ट। देखें [आईएसआर](../rendering/isr.md#choose-a-store) |
+
+## मॉड्यूल
+
+| मैदान | डिफ़ॉल्ट | मतलब |
+|---|---|---|
+| `useModuleRegistry` | `"https://registry.nexypy.dev"` | आधार URL `nx add` स्थापित करते समय पढ़ता है `@scope/name`; केवल https, स्थानीय रजिस्ट्री के लिए लूपबैक http के साथ |
+| `useRequireSignedModules` | `False` | सत्यापित हस्ताक्षर के बिना रिहाई से इंकार करना; देखें [मॉड्यूल स्थापित करें](../guides/install-modules.md#set-the-registry-and-its-trust-rules) |
 
 ## डेटाबेस
 
 | मैदान | डिफ़ॉल्ट | मतलब |
 |---|---|---|
-| `useORM` | `None` | परियोजना का ORM: `"SQLModel"`, `"SQLAlchemy"` या `"Tortoise-ORM"`। `nx new` इसे लिखता है, और `nx migrate` इसमें से Alembic या Aerich चुनता है; इसके बिना, `nx migrate` पहला ORM इंस्टाल करता है। देखें [डेटाबेस](../guides/databases.md#migrations) |
+| `useORM` | `None` | परियोजना का ओआरएम: `"SQLModel"`, `"SQLAlchemy"` या `"Tortoise-ORM"`। `nx new` इसे लिखता है, और `nx migrate` इसमें से Alembic या Aerich चुनता है; इसके बिना, `nx migrate` पहला ORM इंस्टाल करता है। देखें [डेटाबेस](../guides/databases.md#migrations) |
 
 ## मार्ग
 
@@ -54,7 +62,7 @@ class NexyConfig(NexyConfigModel):
 | `useWatchExtensions` | `None` | डेव सर्वर अतिरिक्त एक्सटेंशन देखता है |
 | `useWatchExcludePatterns` | `None` | ग्लोब पैटर्न को डेव सर्वर अनदेखा कर देता है |
 
-> **जानकर अच्छा लगा**: `NexyConfigModel` घोषणा करता है `useVite = False`; रनटाइम `Config` डिफ़ॉल्ट `True` है।
+> **जानकर अच्छा लगा**: `NexyConfigModel` घोषित करता है `useVite = False`; रनटाइम `Config` डिफ़ॉल्ट `True` है।
 
 ## आरक्षित फ़ाइल नाम
 
@@ -76,11 +84,11 @@ class NexyConfig(NexyConfigModel):
 | `useDocs` | `"dev"` | जहां स्केलर संदर्भ पृष्ठ और `/openapi.json` परोसे जाते हैं: `"dev"` केवल `nx dev` पर, `True` उत्पादन में भी (स्कीमा हर मार्ग और सर्वर कार्रवाई को सूचीबद्ध करता है), `False` कहीं नहीं |
 | `useDocsUrl` | `"/docs"` | एपीआई संदर्भ पृष्ठ का पथ |
 | `useRedocsUrl` | `"/redocs"` | घोषित किया गया है लेकिन कोई रूट तय नहीं किया गया है |
-| `useTitle` | `"Nexy App"` | OpenAPI शीर्षक और पृष्ठ शीर्षक (`"Nexy"` में `NexyConfigModel`) |
+| `useTitle` | `"Nexy App"` | OpenAPI शीर्षक और पृष्ठ शीर्षक (`"Nexy"` `NexyConfigModel` में) |
 
 ### परियोजना के एक पृष्ठ के लिए निःशुल्क `/docs`
 
-एपीआई संदर्भ किसी भी मार्ग से पहले `/docs` उत्तर देता है, इसलिए `src/routes/docs.nexy` या `src/routes/docs/[[...slug]].nexy` वहां कभी नहीं परोसा जाता है। `nx dev` और `nx start` स्टार्टअप पर ऐसे पेज को नाम दें। `useDocsUrl` के साथ संदर्भ को स्थानांतरित करें:
+एपीआई संदर्भ किसी भी मार्ग से पहले `/docs` का उत्तर देता है, इसलिए `src/routes/docs.nexy` या `src/routes/docs/[[...slug]].nexy` वहां कभी नहीं परोसा जाता है। `nx dev` और `nx start` स्टार्टअप पर ऐसे पेज को नाम दें। `useDocsUrl` के साथ संदर्भ को स्थानांतरित करें:
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -103,7 +111,7 @@ class NexyConfig(NexyConfigModel):
 | `useSession` | `None` | `SessionMiddleware` के लिए क्वार्ग्स |
 | `useAuth` | `None` | प्रमाणीकरण मिडलवेयर कॉन्फ़िगरेशन |
 | `useHTTPSRedirect` | `False` | HTTP को HTTPS पर रीडायरेक्ट करें |
-| `useRateLimit` | `None` | अनुरोध जो एक ग्राहक का पता प्रति विंडो भेज सकता है, जैसे कि `{"requests": 60, "per": 60}`; एक और `429` है जिसमें `Retry-After` है, और `"paths": ["/api/"]` केवल उन उपसर्गों को सीमित करता है। प्रत्येक कार्यकर्ता अपने आप पर भरोसा करता है। देखें [दर सीमित करना](../guides/middleware-and-security.md#rate-limiting) |
+| `useRateLimit` | `None` | अनुरोध जो एक ग्राहक का पता प्रति विंडो भेज सकता है, जैसे कि `{"requests": 60, "per": 60}`; एक और `429` के साथ `Retry-After` है, और `"paths": ["/api/"]` केवल उन उपसर्गों को सीमित करता है। प्रत्येक कार्यकर्ता अपने आप पर भरोसा करता है। देखें [दर सीमित करना](../guides/middleware-and-security.md#rate-limiting) |
 
 ## Markdown
 

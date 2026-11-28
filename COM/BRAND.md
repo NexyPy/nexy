@@ -104,6 +104,12 @@ Ship better."), and a testimonial from someone the reader cannot find.
 One grid for every carousel, so a swipe is visible at thumbnail size.
 
 - 1080 × 1350 px, 4:5. Nothing at the edges: 64 px of margin, and no text within 60 px of a border.
+- The same grid is cut to the format the post needs: 1080x1920 for a story or a TikTok photo,
+  1080x1080 for a square feed, 1200x675 for a wide feed. Type is set by the browser after the cut,
+  so the margins are checked at every size.
+- Each post type carries one ground motif: a hairline grid, a dot matrix or rules, in the theme's
+  `ghost` colour. The motif is texture, never meaning: the accent stays on the one word or number
+  that proves the claim.
 - Cards alternate `paper` and `ink`. At 270 px wide, the alternation is what tells the reader that
   there is a next card.
 - One idea per card. Headline at 92 px, in the text face, sentence case, six to nine words. A code
@@ -123,3 +129,32 @@ template header already ships, the claim, the mechanism it comes from, the comma
 project (`uvx nexy new`) and the docs URL. It is drawn by
 `python scripts/make_com_media.py --slug repo-banner` (`COM/design/repo-banner/banner.png`), and the
 same file serves the README and the social preview. Nothing else may be used as the banner.
+
+## The social call to action
+
+The CTA is the banner's command cut to the shape of a post. One render writes every file into
+`COM/design/nexy-cta/`, named `cta-<network>-<post type>.png`:
+
+```bash
+python scripts/make_com_media.py --slug nexy-cta
+```
+
+The size and the ground motif come from `sites/shared/social/formats.py`, the same table the checker
+reads. A grid stays on `paper`, dots on `field`, and rules on `signal`: the post keeps the colors and
+the texture of the project, with no new look for a network.
+
+| network | post types | pixels |
+|---|---|---|
+| LinkedIn | cover, document | 1200 x 630, 1080 x 1350 |
+| WhatsApp | preview, feed | 1200 x 630, 1080 x 1080 |
+| TikTok | photo | 1080 x 1920 |
+| Instagram | square, story | 1080 x 1080, 1080 x 1920 |
+| X | landscape | 1200 x 675 |
+| Facebook | feed | 1200 x 630 |
+| Pinterest | pin | 1000 x 1500 |
+| Threads | portrait | 1080 x 1350 |
+| Bluesky | cover | 1200 x 630 |
+| Mastodon | feed | 1200 x 630 |
+
+The 1200 x 630 cover is copied to `sites/vanilla/assets/og.png`, so a link pasted in a chat and an
+image posted in a feed lead with the same command.

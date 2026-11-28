@@ -16,7 +16,14 @@
     "not_found": "コンポーネント '{name}' はレジストリに見つかりません。",
     "usage": "使い方:",
     "usage_text": "nexy add [コンポーネント名 または URL]...",
-    "write_failed": "{path} を書き込めませんでした"
+    "write_failed": "{path} を書き込めませんでした",
+    "help_migrate": "インストール後に宣言されたマイグレーションを実行する",
+    "module": {
+      "already": "{name}@{version} は既にインストールされています。",
+      "installed": "{name}@{version} をインストールしました",
+      "no_releases": "{name} のリリースが見つかりませんでした",
+      "signed": "{signer} により検証済み"
+    }
   },
   "build": {
     "building_client": "クライアントバンドルをビルドしました",
@@ -238,6 +245,15 @@
     "no_driver": "エラー: データベースドライバーがありません - {error}",
     "no_orm": "対応するORMが見つかりません。次のいずれかをインストールしてください: sqlmodel, tortoise-orm, sqlalchemy",
     "tool_missing": "エラー: {tool} が PATH に見つかりません。インストールしてからもう一度お試しください。"
+  },
+  "publish": {
+    "dry_run": "ドライラン: {name}@{version} ({size} バイト, sha256 {checksum})",
+    "help_dry_run": "アップロードせずにリリースを検証してビルドする",
+    "help_path": "モジュールディレクトリへのパス",
+    "help_registry": "公開先のレジストリ URL",
+    "no_token": "レジストリトークンがありません。NEXY_REGISTRY_TOKEN を設定するかログインしてください。",
+    "published": "{name}@{version} を {registry} に公開しました (sha256:{checksum})",
+    "undeclared": "宣言されていない相対インポート: {name}"
   },
   "routes": {
     "title": "ルート",

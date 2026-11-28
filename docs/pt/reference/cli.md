@@ -11,7 +11,8 @@ O binário é `nx` (também instalado como `nexy`). `uvx nexy new` cria um proje
 | `nx build` | `nx b` | construção de produção |
 | `nx new` | `nx n` | estruturar um projeto |
 | `nx init` | `nx i` | adicione Nexy a um projeto existente |
-| `nx add` | - | adicione um componente de UI do registro ou uma URL para `src/components/ui` |
+| `nx add` | - | adicione um componente de UI, um módulo de registro como `@acme/auth`, uma URL ou uma plataforma como `vercel` |
+| `nx publish` | - | validar um módulo e publicar uma versão no registro |
 | `nx migrate` | `nx m` | crie ou aplique migrações de banco de dados com Alembic ou Aerich |
 | `nx check` | `nx c` | verificação de tipo: mypy em Python, `tsc` em TypeScript |
 | `nx format` | `nx f` | formato Python (ruff), JS/TS (mais bonito), `.nexy` arquivos |
@@ -31,6 +32,14 @@ nx routes
 
 Se nenhuma rota de aplicação for encontrada, ele imprime `No routes found.`.
 
+## `nx add` com um módulo
+
+Um argumento com namespace como `@acme/auth` ou `@acme/auth@1.2.0` instala uma versão do registro do módulo em vez de um componente de UI. Ele verifica a soma de verificação e a compatibilidade, grava apenas os arquivos declarados pelo módulo, instala suas dependências e aplica seus ganchos de configuração. A instalação está registrada em `.nexy/modules.json`. As migrações são executadas apenas com `--migrate`. Consulte [Instalar módulos](../guides/install-modules.md) para atualizações, pins e configurações de confiança.
+
+## `nx publish`
+
+Execute `nx publish` de um diretório de módulo com um válido `nx.toml`, um token de registro e cada arquivo declarado. O comando arquiva `nx.toml` e os arquivos declarados, publica-os no registro e imprime o nome, a versão e a soma de verificação SHA-256 do lançamento. Um par de nome e versão não pode ser publicado duas vezes. O token é lido de `NEXY_REGISTRY_TOKEN` ou `~/.config/nexy/registry-token` e nunca é impresso. Consulte [Publicar módulos](../guides/publish-modules.md) para obter o manifesto, simulações e opções de registro.
+
 ## Bandeiras
 
 | Comando | Bandeira | Padrão |
@@ -47,6 +56,9 @@ Se nenhuma rota de aplicação for encontrada, ele imprime `No routes found.`.
 | `add` | `--ui`, `--url` | off - força um nome de registro ou URL quando é ambíguo |
 | `add` | `--all`, `-a` | off - adicione todos os componentes do registro |
 | `add` | `--sha256` | nenhum – resumo esperado de um componente remoto; uma incompatibilidade aborta |
+| `add` | `--migrate` | off - executa as migrações que um módulo de registro declara |
+| `publish` | `--dry-run` | off: validar e arquivar sem fazer upload |
+| `publish` | `--registry` | `https://registry.nexypy.dev`: registro para publicar em |
 | `migrate` | `--init` | off - escreva a configuração Alembic ou Aerich |
 | `migrate` | `--upgrade`, `-u` | off - aplique as migrações em vez de escrever uma nova |
 | `migrate` | `--message`, `-m` | vazio - nome da nova revisão |
@@ -77,18 +89,18 @@ Um arquivo que analisa, mas falha quando o aplicativo é carregado (uma importa�
 
 ## Perguntas de `nx new`
 
-`nx new` pergunta, nesta ordem: roteador baseado em arquivo, tipo de projeto (web ou API), roteamento do lado do cliente, estrutura do cliente, como estilizar o aplicativo, alias de importação, ORM, banco de dados e URL do banco de dados. Cada opção possui uma breve descrição e a atual é destacada. As perguntas que não se aplicam são ignoradas (um projeto de API não tem estrutura ou estilo; escolha **Sem banco de dados** pois o ORM ignora o banco de dados e a URL). Mova-se com as setas (ou `j`/`k`, ou um número), confirme com `enter`, volte para a pergunta anterior com `←` ou `esc`, saia com `ctrl+c`.
+`nx new` pergunta, nesta ordem: roteador baseado em arquivo, tipo de projeto (web ou API), roteamento do lado do cliente, estrutura do cliente, como estilizar o aplicativo, alias de importação, ORM, banco de dados e URL do banco de dados. Cada opção possui uma breve descrição e a atual é destacada. As perguntas que não se aplicam são ignoradas (um projeto de API não tem estrutura ou estilo; escolha **Sem banco de dados** pois o ORM ignora o banco de dados e a URL). Mova-se com as teclas de seta (ou `j`/`k`, ou um número), confirme com `enter`, volte à pergunta anterior com a tecla de seta para a esquerda ou `esc`, saia com `ctrl+c`.
 
 | Pergunta | Escolhas |
 |---|---|
 | Alias de importação | `@` (`@/components/...` aponta para `src/`) ou outro prefixo como `~` ou `#app` |
 | Estilo | Tailwind CSS, UnoCSS, Vanilla CSS, Outro (sem ferramenta CSS, mesma folha de estilo simples do Vanilla) |
 | ORM | SQLModel, SQLAlchemy, Tortoise-ORM, sem banco de dados |
-| Banco de dados (com um ORM) | SQLite, PostgreSQL, Neon, MySQL / MariaDB, Outro (você digita a URL) |
+| Banco de dados (com um ORM) | SQLite, PostgreSQL, Neon, MySQL/MariaDB, Outro (você digita a URL) |
 
 O driver de banco de dados para o ORM escolhido é instalado com ele (`psycopg`, `pymysql`, `asyncpg` ou `aiomysql`), e a URL é gravada em `.env`.
 
-Antes de instalar os pacotes, `nx new` verifica a conexão. Sem ele, ele ignora as instalações e solicita que você execute `uv sync` e a instalação do seu gerenciador de pacotes mais tarde. Com um, ele imprime a latência e velocidade de download, e avisa quando a conexão está lenta (acima de 400 ms, ou abaixo de 100 KB/s). Cada linha de instalação nomeia a ferramenta e a pasta que ela preenche, por exemplo `pnpm install node_modules` ou `uv sync .venv`.
+Antes de instalar pacotes, `nx new` verifica a conexão. Sem ele, ele ignora as instalações e solicita que você execute `uv sync` e a instalação do seu gerenciador de pacotes mais tarde. Com um, ele imprime a latência e velocidade de download, e avisa quando a conexão está lenta (acima de 400 ms, ou abaixo de 100 KB/s). Cada linha de instalação nomeia a ferramenta e a pasta que ela preenche, por exemplo `pnpm install node_modules` ou `uv sync .venv`.
 
 ## O que `dev`, `build` e `start` criam
 
@@ -99,7 +111,7 @@ Antes de serem executados, os três comandos criam um `__init__.py` vazio em `sr
 A linha de comando fala inglês, chinês, hindi, espanhol, português, francês, alemão, japonês, russo, coreano, indonésio e árabe. Ele usa o primeiro deles que suporta:
 
 1. a variável de ambiente `NEXY_LANG` (`NEXY_LANG=ja nx dev`);
-2. as variáveis ​​de localidade do seu shell (`LC_ALL`, `LC_MESSAGES`, `LANG`, então `LANGUAGE`);
+2. as variáveis de localidade do seu shell (`LC_ALL`, `LC_MESSAGES`, `LANG`, então `LANGUAGE`);
 3. o idioma do seu sistema operacional.
 
 Qualquer outra coisa é inglês, assim como qualquer mensagem que um idioma ainda não tenha. Somente o que `nx` imprime é traduzido: erros do compilador, tracebacks e a saída das ferramentas que ele executa permanecem como estão. As traduções ainda não foram revisadas por falantes nativos: correções são bem-vindas como pull requests para `nexy/modules/i18n/<language>.json`.

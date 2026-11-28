@@ -162,13 +162,14 @@
 | [الوسيطة والأمن](guides/middleware-and-security.md) | قم بإعداد CORS وGZip والمضيفين والجلسات الموثوقة |
 | [خريطة الموقع وملف robots.txt](guides/sitemap.md) | خدمة `/sitemap.xml` و `/robots.txt` من مساراتك |
 | [نشر](deployment/README.md) | بناء، حاويات وخدمة |
+| [النشر على فيرسل](deployment/vercel.md) | أضف نقطة الإدخال، والتزم بإنشاء الأصول الثابتة وتخزينها مؤقتًا |
 | [الأداء](deployment/performance.md) | قياس وضبط الإعدادات الافتراضية |
 
 ### بناء واختبار
 | الصفحة | ماذا ستفعل |
 |---|---|
 | [Vite والتصميم](guides/frontend.md) | إعداد Vite والتصميم وبناء العميل |
-| [الاختبار](guides/testing.md) | اختبر ب pytest، `TestClient` و فيتيست |
+| [الاختبار](guides/testing.md) | اختبار مع pytest، `TestClient` وفيتيست |
 
 ### الأدوات والمساعدة
 | الصفحة | ماذا ستفعل |
@@ -176,6 +177,8 @@
 | [شريط أدوات التطوير](guides/devtools.md) | استخدم شريط الأدوات `nexy dev`، وقم بإيقاف تشغيله |
 | [التصحيح](guides/debugging.md) | توقف في رمز الخادم الخاص بك باستخدام `breakpoint()` أو VS Code |
 | [وكلاء الترميز](guides/ai-agents.md) | أعط Claude Code، Codex و OpenCode قواعد مشروعك |
+| [تثبيت الوحدات](guides/install-modules.md) | تثبيت الوحدات وترقيتها وتثبيتها من السجل |
+| [نشر الوحدات](guides/publish-modules.md) | التحقق من صحة إصدار وحدة واحدة وإنشائها وتحميلها |
 | [استكشاف الأخطاء وإصلاحها](guides/troubleshooting.md) | إصلاح المشاكل الأولى التي يواجهها الناس |
 
 ## قواعد البيانات
@@ -197,7 +200,7 @@
 |---|---|
 | [قادمة من إطار آخر](getting-started/coming-from-other-frameworks.md) | ترجمة FastAPI، Next.js والتعبير عن العادات إلى Nexy |
 
-### Python الأطر {fbr}
+### Python أطر {fbr}
 | الصفحة | ماذا ستفعل |
 |---|---|
 | [من FastAPI](coming-from/fastapi.md) | احتفظ بكود FastAPI الخاص بك: فقط `@app.get` يصبح ملفًا |
@@ -212,7 +215,7 @@
 | [من إليسيا](coming-from/elysia.md) | قم بتعيين مخططات `t` والحراس وعدن إلى Pydantic والإجراءات المكتوبة |
 | [من هونو](coming-from/hono.md) | قم بتعيين المسارات والبرامج الوسيطة والعميل `hc` إلى Nexy |
 
-### أطر عمل فولستاك {fbr}
+### أطر عمل Fullstack {fbr}
 | الصفحة | ماذا ستفعل |
 |---|---|
 | [من Next.js](coming-from/nextjs.md) | احتفظ بصفحاتك React وانقل رمز الخادم إلى Python |
@@ -221,7 +224,7 @@
 | [من سفيلتكيت](coming-from/sveltekit.md) | احتفظ بصفحاتك Svelte وانقل التحميلات والإجراءات والربطات إلى Python |
 | [من Astro](coming-from/astro.md) | اكتب Astro صفحة على شكل `.nexy` صفحة، بنفس الجزر |
 | [من لارافيل](coming-from/laravel.md) | قم بتعيين المسارات ووحدات التحكم وBlade وEloquent وقوائم الانتظار إلى Nexy |
-| [من روبي أون ريلز](coming-from/rails.md) | خريطة المسارات ووحدات التحكم وERB وActive Record والوظائف إلى Nexy |
+| [من روبي أون ريلز](coming-from/rails.md) | قم بتعيين المسارات ووحدات التحكم وERB وActive Record والوظائف إلى Nexy |
 
 ### أطر التحكم {modular}
 | الصفحة | ماذا ستفعل |

@@ -16,7 +16,14 @@
     "not_found": "O componente '{name}' não foi encontrado no registro.",
     "usage": "Uso:",
     "usage_text": "nexy add [NOME_DO_COMPONENTE ou URL]...",
-    "write_failed": "Falha ao gravar {path}"
+    "write_failed": "Falha ao gravar {path}",
+    "help_migrate": "Executar as migrações declaradas após a instalação",
+    "module": {
+      "already": "{name}@{version} já está instalado.",
+      "installed": "{name}@{version} instalado",
+      "no_releases": "Nenhuma versão encontrada para {name}",
+      "signed": "Verificado por {signer}"
+    }
   },
   "build": {
     "building_client": "Pacote do cliente gerado",
@@ -238,6 +245,15 @@
     "no_driver": "Erro: driver do banco de dados ausente - {error}",
     "no_orm": "Nenhum ORM suportado. Instale um: sqlmodel, tortoise-orm, sqlalchemy",
     "tool_missing": "Erro: {tool} não está no PATH. Instale-o e tente novamente."
+  },
+  "publish": {
+    "dry_run": "Simulacao: {name}@{version} ({size} bytes, sha256 {checksum})",
+    "help_dry_run": "Validar e construir a versao sem enviar",
+    "help_path": "Caminho para o diretorio do modulo",
+    "help_registry": "URL do registro para publicar",
+    "no_token": "Sem token de registro. Defina NEXY_REGISTRY_TOKEN ou faca login.",
+    "published": "Publicado {name}@{version} em {registry} (sha256:{checksum})",
+    "undeclared": "Importacao relativa nao declarada: {name}"
   },
   "routes": {
     "title": "Rotas",

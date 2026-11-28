@@ -162,6 +162,7 @@ Controladores e módulos.
 | [Middleware e segurança](guides/middleware-and-security.md) | Configure CORS, GZip, hosts e sessões confiáveis |
 | [Mapa do site e robots.txt](guides/sitemap.md) | Sirva `/sitemap.xml` e `/robots.txt` de suas rotas |
 | [Implantar](deployment/README.md) | Construa, conteinerize e sirva |
+| [Implantar no Vercel](deployment/vercel.md) | Adicione o ponto de entrada, confirme a construção e armazene em cache os ativos estáticos |
 | [Desempenho](deployment/performance.md) | Meça e ajuste os padrões |
 
 ### Construir e testar
@@ -176,6 +177,8 @@ Controladores e módulos.
 | [Barra de ferramentas de desenvolvimento](guides/devtools.md) | Use a barra de ferramentas de `nexy dev` e desligue-a |
 | [Depuração](guides/debugging.md) | Pare no código do seu servidor com `breakpoint()` ou VS Code |
 | [Agentes de codificação](guides/ai-agents.md) | Dê Claude Code, Codex e OpenCode as regras do seu projeto |
+| [Instalar módulos](guides/install-modules.md) | Instale, atualize e fixe módulos do registro |
+| [Publicar módulos](guides/publish-modules.md) | Valide, crie e carregue uma versão de módulo |
 | [Solução de problemas](guides/troubleshooting.md) | Corrija os primeiros problemas que as pessoas enfrentam |
 
 ## Bancos de dados
@@ -209,7 +212,7 @@ As mesmas tarefas, escritas no framework que você conhece e depois no Nexy.
 |---|---|
 | [Do Expresso](coming-from/express.md) | Traduzir rotas, middleware e `req`/`res` em manipuladores Python |
 | [Do Fastify](coming-from/fastify.md) | Transforme esquemas, plugins e ganchos em modelos, pastas e arquivos |
-| [De Elísia](coming-from/elysia.md) | Mapeie `t` esquemas, guardas e Éden para Pydantic e ações digitadas |
+| [De Elísia](coming-from/elysia.md) | Mapeie `t` esquemas, guardas e Eden para Pydantic e ações digitadas |
 | [De Hono](coming-from/hono.md) | Mapeie rotas, middleware e o cliente `hc` para Nexy |
 
 ### Estruturas Fullstack {fbr}
@@ -227,7 +230,7 @@ As mesmas tarefas, escritas no framework que você conhece e depois no Nexy.
 | Página | O que você fará |
 |---|---|
 | [De NestJS](coming-from/nestjs.md) | Mova controladores, módulos, provedores e proteções para o roteador modular |
-| [Da inicialização Spring](coming-from/spring-boot.md) | Mova controladores, serviços e filtros para o roteador modular |
+| [Da inicialização do Spring](coming-from/spring-boot.md) | Mova controladores, serviços e filtros para o roteador modular |
 
 ## Referência
 

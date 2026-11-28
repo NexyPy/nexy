@@ -168,6 +168,7 @@ Controllers and modules.
 | [Middleware and security](guides/middleware-and-security.md) | Set up CORS, GZip, trusted hosts and sessions |
 | [Sitemap and robots.txt](guides/sitemap.md) | Serve `/sitemap.xml` and `/robots.txt` from your routes |
 | [Deploy](deployment/README.md) | Build, containerise and serve |
+| [Deploy on Vercel](deployment/vercel.md) | Add the entry point, commit the build and cache static assets |
 | [Performance](deployment/performance.md) | Measure and tune the defaults |
 
 ### Build and test
@@ -182,6 +183,8 @@ Controllers and modules.
 | [Dev toolbar](guides/devtools.md) | Use the toolbar of `nexy dev`, and turn it off |
 | [Debugging](guides/debugging.md) | Stop in your server code with `breakpoint()` or VS Code |
 | [Coding agents](guides/ai-agents.md) | Give Claude Code, Codex and OpenCode the rules of your project |
+| [Install modules](guides/install-modules.md) | Install, upgrade and pin modules from the registry |
+| [Publish modules](guides/publish-modules.md) | Validate, build and upload one module release |
 | [Troubleshooting](guides/troubleshooting.md) | Fix the first problems people hit |
 
 ## Databases

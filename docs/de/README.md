@@ -162,6 +162,7 @@ Controller und Module.
 | [Middleware und Sicherheit](guides/middleware-and-security.md) | Richten Sie CORS, GZip, vertrauenswürdige Hosts und Sitzungen ein |
 | [Sitemap und robots.txt](guides/sitemap.md) | Bedienen Sie `/sitemap.xml` und `/robots.txt` von Ihren Routen aus |
 | [Bereitstellen](deployment/README.md) | Zusammenstellen, in Behälter füllen und servieren |
+| [Auf Vercel bereitstellen](deployment/vercel.md) | Fügen Sie den Einstiegspunkt hinzu, schreiben Sie den Build fest und speichern Sie die statischen Assets im Cache |
 | [Leistung](deployment/performance.md) | Messen und optimieren Sie die Standardwerte |
 
 ### Bauen und testen
@@ -173,9 +174,11 @@ Controller und Module.
 ### Werkzeuge und Hilfe
 | Seite | Was Sie tun werden |
 |---|---|
-| [Entwickler-Symbolleiste](guides/devtools.md) | Verwenden Sie die Symbolleiste von `nexy dev` und schalten Sie sie aus |
+| [Dev-Symbolleiste](guides/devtools.md) | Verwenden Sie die Symbolleiste von `nexy dev` und schalten Sie sie aus |
 | [Debuggen](guides/debugging.md) | Stoppen Sie in Ihrem Servercode mit `breakpoint()` oder VS Code |
 | [Kodiermittel](guides/ai-agents.md) | Geben Sie Claude Code, Codex und OpenCode die Regeln Ihres Projekts an |
+| [Module installieren](guides/install-modules.md) | Installieren, aktualisieren und pinnen Sie Module aus der Registrierung |
+| [Module veröffentlichen](guides/publish-modules.md) | Validieren, erstellen und laden Sie eine Modulversion hoch |
 | [Fehlerbehebung](guides/troubleshooting.md) | Beheben Sie die ersten Probleme, auf die Menschen stoßen |
 
 ## Datenbanken
@@ -209,7 +212,7 @@ Die gleichen Aufgaben, geschrieben in dem Ihnen bekannten Framework und dann in 
 |---|---|
 | [Von Express](coming-from/express.md) | Übersetzen Sie Routen, Middleware und `req`/`res` in Python-Handler |
 | [Von Fastify](coming-from/fastify.md) | Verwandeln Sie Schemata, Plugins und Hooks in Modelle, Ordner und Dateien |
-| [Aus Elysia](coming-from/elysia.md) | Ordnen Sie `t` Schemata, Wachen und Eden Pydantic und typisierte Aktionen zu |
+| [Aus Elysia](coming-from/elysia.md) | Ordnen Sie `t` Schemata, Wachen und Eden Pydantic und typisierten Aktionen zu |
 | [Von Hono](coming-from/hono.md) | Ordnen Sie Routen, Middleware und den `hc`-Client Nexy zu |
 
 ### Fullstack-Frameworks {fbr}
@@ -235,7 +238,7 @@ Die gleichen Aufgaben, geschrieben in dem Ihnen bekannten Framework und dann in 
 | Seite | Was darin aufgeführt ist |
 |---|---|
 | [CLI](reference/cli.md) | Befehle, Flags, Eingabeaufforderungen und Exit-Codes |
-| [Konfig](reference/config.md) | Jedes `nexyconfig.py`-Feld und seine Standardeinstellung |
+| [Konfig](reference/config.md) | Jedes `nexyconfig.py` Feld und seine Standardeinstellung |
 
 ### Python API und Fehler
 | Seite | Was darin aufgeführt ist |

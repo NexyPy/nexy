@@ -29,6 +29,14 @@ class NexyConfig(NexyConfigModel):
 | `useCSR` | `False` | Client-seitiger Routing-Modus; `.nexy` Routen sind deaktiviert |
 | `useBasePath` | `None` | öffentliches Präfix für die gesamte Anwendung, z. B. `"/app"`; Anfragen außerhalb antworten mit 404 und generierte Links, Client-Routen, Aktionsaufrufe und Assets tragen das Präfix. Siehe [Bereitstellen](../deployment/README.md#serve-under-a-sub-path) |
 | `useImageWidths` | `[320, 640, 960, 1280]` | Pixelbreiten `nx build` werden für lokale Bilder generiert; Die Konvertierung erfordert `Pillow`, und ohne sie behalten Bilder ihre ursprüngliche URL. Siehe [Bild](../routing/fbr/navigation/linking-and-navigating.md#image) |
+| `useISRCache` | `None` | ISR-Speicher: `None` oder `"memory"` für einen Prozess, `"file"` für einen Host, `"redis"` für mehrere Worker, eine Zuordnung mit `type` und Optionen oder ein Objekt mit `get`, `set` und `invalidate`. Siehe [ISR](../rendering/isr.md#choose-a-store) |
+
+## Module
+
+| Feld | Standard | Bedeutung |
+|---|---|---|
+| `useModuleRegistry` | `"https://registry.nexypy.dev"` | Basis-URL `nx add` wird bei der Installation von `@scope/name` gelesen; Nur https, mit Loopback-http für eine lokale Registrierung |
+| `useRequireSignedModules` | `False` | eine Freigabe ohne beglaubigte Unterschrift verweigern; siehe [Module installieren](../guides/install-modules.md#set-the-registry-and-its-trust-rules) |
 
 ## Datenbank
 
@@ -40,7 +48,7 @@ class NexyConfig(NexyConfigModel):
 
 | Feld | Standard | Bedeutung |
 |---|---|---|
-| `useRouter` | `None` | eine `APIRouter`-Instanz oder -Klasse, die neben den dateibasierten Routen bereitgestellt wird; `None` bedeutet nur dateibasiert |
+| `useRouter` | `None` | eine `APIRouter` Instanz oder Klasse, die neben den dateibasierten Routen gemountet ist; `None` bedeutet nur dateibasiert |
 | `excludeDirs` | `["templates", "extension", "docs"]` | Beim Scannen von Routen werden Verzeichnisse übersprungen |
 | `useAliases` | `None` | Aliase importieren, z.B. `{"@": "src"}` (`@/components/Counter.tsx` bedeutet `src/components/Counter.tsx`); `nx new` schreibt die von Ihnen gewählte, und Vite und `tsconfig.json` folgen ihr |
 
@@ -49,7 +57,7 @@ class NexyConfig(NexyConfigModel):
 | Feld | Standard | Bedeutung |
 |---|---|---|
 | `useFF` | `None` | Client-Framework-Fabrik: `react()`, `vue()`, `svelte()`, `solid()`, `preact()` |
-| `useVite` | `True` | Erstellen und Bereitstellen von Client-Bundles mit Vite |
+| `useVite` | `True` | Erstellen und Bereitstellen von Kundenpaketen mit Vite |
 | `useMarkdownExtensions` | `[]` | Zusätzliche Erweiterungen für das Rendern von `.md`/`.mdx`. |
 | `useWatchExtensions` | `None` | Zusätzliche Erweiterungen, die der Entwicklungsserver überwacht |
 | `useWatchExcludePatterns` | `None` | Glob-Muster, die der Entwicklungsserver ignoriert |

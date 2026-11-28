@@ -16,7 +16,14 @@
     "not_found": "Komponen '{name}' tidak ditemukan di registri.",
     "usage": "Penggunaan:",
     "usage_text": "nexy add [NAMA_KOMPONEN atau URL]...",
-    "write_failed": "Gagal menulis {path}"
+    "write_failed": "Gagal menulis {path}",
+    "help_migrate": "Jalankan migrasi yang dinyatakan setelah pemasangan",
+    "module": {
+      "already": "{name}@{version} sudah terpasang.",
+      "installed": "{name}@{version} terpasang",
+      "no_releases": "Tidak ada rilis yang ditemukan untuk {name}",
+      "signed": "Diverifikasi oleh {signer}"
+    }
   },
   "build": {
     "building_client": "Bundel klien selesai dibuat",
@@ -238,6 +245,15 @@
     "no_driver": "Kesalahan: driver basis data tidak ada - {error}",
     "no_orm": "Tidak ada ORM yang didukung. Pasang salah satunya: sqlmodel, tortoise-orm, sqlalchemy",
     "tool_missing": "Kesalahan: {tool} tidak ditemukan di PATH. Pasang lalu coba lagi."
+  },
+  "publish": {
+    "dry_run": "Uji coba: {name}@{version} ({size} byte, sha256 {checksum})",
+    "help_dry_run": "Validasi dan bangun rilis tanpa mengunggah",
+    "help_path": "Jalur ke direktori modul",
+    "help_registry": "URL registri untuk mempublikasikan",
+    "no_token": "Tidak ada token registri. Atur NEXY_REGISTRY_TOKEN atau masuk.",
+    "published": "Dipublikasikan {name}@{version} ke {registry} (sha256:{checksum})",
+    "undeclared": "Impor relatif yang tidak dideklarasikan: {name}"
   },
   "routes": {
     "title": "Rute",

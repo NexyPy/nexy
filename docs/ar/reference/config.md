@@ -29,12 +29,20 @@ class NexyConfig(NexyConfigModel):
 | `useCSR` | `False` | وضع التوجيه من جانب العميل؛ `.nexy` الطرق معطلة |
 | `useBasePath` | `None` | البادئة العامة للتطبيق بأكمله، مثل `"/app"`؛ الطلبات خارجها تجيب على 404، والروابط التي تم إنشاؤها ومسارات العميل ونداءات الإجراء والأصول تحمل البادئة. راجع [نشر](../deployment/README.md#serve-under-a-sub-path) |
 | `useImageWidths` | `[320, 640, 960, 1280]` | عروض البكسل `nx build` تولد للصور المحلية؛ يحتاج التحويل إلى `Pillow`، وبدونه تحتفظ الصور بعنوان URL الأصلي الخاص بها. انظر [الصورة](../routing/fbr/navigation/linking-and-navigating.md#image) |
+| `useISRCache` | `None` | مخزن ISR: `None` أو `"memory"` لعملية واحدة، `"file"` لمضيف واحد، `"redis"` لعدة عاملين، تعيين مع `type` والخيارات، أو كائن مع `get`، `set` و `invalidate`. انظر [ISR](../rendering/isr.md#choose-a-store) |
+
+## وحدات
+
+| الميدان | الافتراضي | معنى |
+|---|---|---|
+| `useModuleRegistry` | `"https://registry.nexypy.dev"` | تتم قراءة عنوان URL الأساسي `nx add` عند التثبيت `@scope/name`؛ https فقط، مع استرجاع http للتسجيل المحلي |
+| `useRequireSignedModules` | `False` | رفض إصدار بدون توقيع تم التحقق منه؛ راجع [تثبيت الوحدات](../guides/install-modules.md#set-the-registry-and-its-trust-rules) |
 
 ## قاعدة البيانات
 
 | الميدان | الافتراضي | معنى |
 |---|---|---|
-| `useORM` | `None` | ORM للمشروع: `"SQLModel"`، `"SQLAlchemy"` أو `"Tortoise-ORM"`. `nx new` يكتبه، ويلتقط `nx migrate` منه Alembic أو Aerich منه؛ بدونه، `nx migrate` يأخذ أول ORM مثبتًا. انظر [قواعد البيانات](../guides/databases.md#migrations) |
+| `useORM` | `None` | ORM للمشروع: `"SQLModel"`، `"SQLAlchemy"` أو `"Tortoise-ORM"`. `nx new` يكتبه، و `nx migrate` ينتقي منه Alembic أو Aerich منه؛ بدونه، `nx migrate` يأخذ أول ORM مثبتًا. انظر [قواعد البيانات](../guides/databases.md#migrations) |
 
 ## الطرق
 
@@ -42,7 +50,7 @@ class NexyConfig(NexyConfigModel):
 |---|---|---|
 | `useRouter` | `None` | `APIRouter` مثيل أو فئة مثبتة بجوار المسارات المستندة إلى الملف؛ `None` يعني المستند إلى الملف فقط |
 | `excludeDirs` | `["templates", "extension", "docs"]` | تم تخطي الدلائل عند مسح المسارات |
-| `useAliases` | `None` | استيراد الأسماء المستعارة، على سبيل المثال `{"@": "src"}` (`@/components/Counter.tsx` يعني `src/components/Counter.tsx`)؛ `nx new` يكتب الذي اخترته، ويتبعه Vite و `tsconfig.json` |
+| `useAliases` | `None` | استيراد الأسماء المستعارة، على سبيل المثال `{"@": "src"}` (`@/components/Counter.tsx` يعني `src/components/Counter.tsx`)؛ `nx new` يكتب الذي اخترته، و Vite و `tsconfig.json` يتبعه |
 
 ## الواجهة الأمامية
 
@@ -50,15 +58,15 @@ class NexyConfig(NexyConfigModel):
 |---|---|---|
 | `useFF` | `None` | مصنع إطار العميل: `react()`، `vue()`، `svelte()`، `solid()`، `preact()` |
 | `useVite` | `True` | بناء وتقديم حزم العملاء مع Vite |
-| `useMarkdownExtensions` | `[]` | ملحقات إضافية للعرض `.md`/`.mdx` |
+| `useMarkdownExtensions` | `[]` | ملحقات إضافية لعرض `.md`/`.mdx` |
 | `useWatchExtensions` | `None` | ملحقات إضافية يشاهدها خادم التطوير |
 | `useWatchExcludePatterns` | `None` | أنماط الكرة الأرضية التي يتجاهلها خادم التطوير |
 
-> **من المفيد أن نعرف**: `NexyConfigModel` يعلن `useVite = False`؛ وقت التشغيل `Config` الافتراضي هو `True`.
+> **من المفيد معرفة**: `NexyConfigModel` يعلن `useVite = False`؛ وقت التشغيل `Config` الافتراضي هو `True`.
 
 ## أسماء الملفات المحجوزة
 
-يضيف كل حقل ملحقات إلى دور محجوز. `useLayoutExtensions = ["md"]` يجعل `layout.md` محجوزاً، تماماً مثل `layout.nexy`.
+يضيف كل حقل ملحقات إلى دور محجوز. `useLayoutExtensions = ["md"]` يجعل `layout.md` محجوزاً، مثل `layout.nexy` تماماً.
 
 | الميدان | يضيف ملحقات إلى |
 |---|---|
@@ -78,9 +86,9 @@ class NexyConfig(NexyConfigModel):
 | `useRedocsUrl` | `"/redocs"` | تم الإعلان عنه ولكن لم يتم تثبيت أي طريق |
 | `useTitle` | `"Nexy App"` | OpenAPI العنوان وعنوان الصفحة (`"Nexy"` في `NexyConfigModel`) |
 
-### مجاناً `/docs` لصفحة من المشروع
+### `/docs` مجانا لصفحة المشروع
 
-يجيب مرجع واجهة برمجة التطبيقات (API) على `/docs` قبل أي مسار، لذلك لا يتم عرض `src/routes/docs.nexy` أو `src/routes/docs/[[...slug]].nexy` هناك أبدًا. `nx dev` و `nx start` قم بتسمية هذه الصفحة عند بدء التشغيل. انقل المرجع بـ `useDocsUrl`:
+يجيب مرجع واجهة برمجة التطبيقات (API) على `/docs` قبل أي مسار، لذلك لا يتم تقديم `src/routes/docs.nexy` أو `src/routes/docs/[[...slug]].nexy` هناك أبدًا. `nx dev` و `nx start` قم بتسمية هذه الصفحة عند بدء التشغيل. انقل المرجع بـ `useDocsUrl`:
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -90,7 +98,7 @@ class NexyConfig(NexyConfigModel):
     useDocsUrl = "/api-reference"
 ```
 
-أو أطفئه بـ `useDocs = False`، والذي يتوقف أيضًا عن الخدمة `/openapi.json`. أثناء تشغيل المرجع، احتفظ بمسارات المشروع بعيدًا عن هذا المسار.
+أو قم بإيقاف تشغيله باستخدام `useDocs = False`، والذي يتوقف أيضًا عن الخدمة `/openapi.json`. أثناء تشغيل المرجع، احتفظ بمسارات المشروع بعيدًا عن هذا المسار.
 
 ## الوسيطة
 
@@ -111,11 +119,11 @@ class NexyConfig(NexyConfigModel):
 |---|---|---|
 | `useTocDepth` | `"2-6"` | مستويات العناوين المدرجة في جدول المحتويات |
 | `useTocTitle` | `"Table of Contents"` | عنوان جدول المحتويات |
-| `useTocAuto` | `True` | إنشاء جدول محتويات لـ Markdown صفحة |
+| `useTocAuto` | `True` | إنشاء جدول محتويات لصفحات Markdown |
 
 ## الطرق خارج شجرة الملفات
 
-ابنِ FastAPI `APIRouter` وثبته بـ `useRouter`. يتم تقديمه بجوار المسارات المستندة إلى الملف:
+قم ببناء FastAPI `APIRouter` وتركيبه بـ `useRouter`. يتم تقديمه بجوار المسارات المستندة إلى الملف:
 
 ```python filename="nexyconfig.py"
 from fastapi import APIRouter
@@ -137,7 +145,7 @@ class NexyConfig(NexyConfigModel):
 
 ## أعلن، لم يقرأ بعد
 
-هذه الحقول موجودة في `NexyConfigModel` ولكن لا يوجد كود يستهلكها. إعدادها ليس له أي تأثير:
+هذه الحقول موجودة في `NexyConfigModel` لكن لا يوجد كود يستهلكها. إعدادها ليس له أي تأثير:
 
 `useViteDevUrl`، `useRTL`.
 
@@ -145,4 +153,4 @@ class NexyConfig(NexyConfigModel):
 
 - [i18n](../guides/i18n.md): التدويل
 - [الواجهة الأمامية](../guides/frontend.md): `useFF` وبناء العميل
-- [النشر](../deployment/README.md): خيارات الإنتاج
+- [نشر](../deployment/README.md): خيارات الإنتاج

@@ -29,6 +29,14 @@ class NexyConfig(NexyConfigModel):
 | `useCSR` | `False` | режим маршрутизации на стороне клиента; `.nexy` маршруты отключены |
 | `useBasePath` | `None` | общедоступный префикс для всего приложения, например `"/app"`; запросы за его пределами отвечают 404, а сгенерированные ссылки, клиентские маршруты, вызовы действий и активы содержат префикс. См. [Развертывание](../deployment/README.md#serve-under-a-sub-path) |
 | `useImageWidths` | `[320, 640, 960, 1280]` | ширина пикселей `nx build` генерируется для локальных изображений; для преобразования требуется `Pillow`, и без него изображения сохранят свой исходный URL-адрес. См. [Изображение](../routing/fbr/navigation/linking-and-navigating.md#image) |
+| `useISRCache` | `None` | Хранилище ISR: `None` или `"memory"` для одного процесса, `"file"` для одного хоста, `"redis"` для нескольких воркеров, сопоставление с `type` и опциями или объект с `get`, `set` и `invalidate`. См. [ISR](../rendering/isr.md#choose-a-store) |
+
+## Модули
+
+| Поле | По умолчанию | Значение |
+|---|---|---|
+| `useModuleRegistry` | `"https://registry.nexypy.dev"` | базовый URL `nx add` считывается при установке `@scope/name`; только https, с обратной связью http для локального реестра |
+| `useRequireSignedModules` | `False` | отказать в выпуске без заверенной подписи; см. [Установить модули](../guides/install-modules.md#set-the-registry-and-its-trust-rules) |
 
 ## База данных
 
@@ -40,7 +48,7 @@ class NexyConfig(NexyConfigModel):
 
 | Поле | По умолчанию | Значение |
 |---|---|---|
-| `useRouter` | `None` | экземпляр или класс `APIRouter` смонтированный рядом с файловыми маршрутами; `None` означает только файловый |
+| `useRouter` | `None` | экземпляр или класс `APIRouter`, смонтированный рядом с файловыми маршрутами; `None` означает только файловый |
 | `excludeDirs` | `["templates", "extension", "docs"]` | каталоги пропускаются при сканировании маршрутов |
 | `useAliases` | `None` | импортировать псевдонимы, например. `{"@": "src"}` (`@/components/Counter.tsx` означает `src/components/Counter.tsx`); `nx new` записывает тот, который вы выбрали, а Vite и `tsconfig.json` следуют за ним |
 
@@ -48,7 +56,7 @@ class NexyConfig(NexyConfigModel):
 
 | Поле | По умолчанию | Значение |
 |---|---|---|
-| `useFF` | `None` | Фабрика клиентской платформы: `react()`, `vue()`, `svelte()`, `solid()`, `preact()` |
+| `useFF` | `None` | фабрика клиентских фреймворков: `react()`, `vue()`, `svelte()`, `solid()`, `preact()` |
 | `useVite` | `True` | создавать и обслуживать клиентские пакеты с помощью Vite |
 | `useMarkdownExtensions` | `[]` | дополнительные расширения для рендеринга `.md`/`.mdx` |
 | `useWatchExtensions` | `None` | дополнительные расширения, которые наблюдает сервер разработчиков |
@@ -73,14 +81,14 @@ class NexyConfig(NexyConfigModel):
 
 | Поле | По умолчанию | Значение |
 |---|---|---|
-| `useDocs` | `"dev"` | где обслуживаются справочная страница Scalar и `/openapi.json`: `"dev"` только на `nx dev`, `True` и в рабочей среде (в схеме перечислены все маршруты и действия сервера), `False` нигде |
+| `useDocs` | `"dev"` | где обслуживаются справочная страница Scalar и `/openapi.json`: `"dev"` только на `nx dev`, `True` также в рабочей среде (в схеме перечислены все маршруты и действия сервера), `False` нигде |
 | `useDocsUrl` | `"/docs"` | путь к справочной странице API |
 | `useRedocsUrl` | `"/redocs"` | объявлено, но маршрут не установлен |
 | `useTitle` | `"Nexy App"` | OpenAPI заголовок и заголовок страницы (`"Nexy"` в `NexyConfigModel`) |
 
 ### Бесплатно `/docs` на страницу проекта
 
-Ссылка API отвечает на `/docs` перед любым маршрутом, поэтому `src/routes/docs.nexy` или `src/routes/docs/[[...slug]].nexy` там никогда не обслуживаются. `nx dev` и `nx start` называют такую ​​страницу при запуске. Переместите ссылку с помощью `useDocsUrl`:
+Ссылка API отвечает на `/docs` перед любым маршрутом, поэтому `src/routes/docs.nexy` или `src/routes/docs/[[...slug]].nexy` там никогда не обслуживаются. `nx dev` и `nx start` называют такую страницу при запуске. Переместите ссылку с помощью `useDocsUrl`:
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -90,7 +98,7 @@ class NexyConfig(NexyConfigModel):
     useDocsUrl = "/api-reference"
 ```
 
-Или выключите его с помощью `useDocs = False`, что также прекратит обслуживание `/openapi.json`. Пока ссылка включена, держите маршруты проекта подальше от этого пути.
+Или отключите его с помощью `useDocs = False`, что также прекратит обслуживание `/openapi.json`. Пока ссылка включена, держите маршруты проекта подальше от этого пути.
 
 ## Промежуточное ПО
 

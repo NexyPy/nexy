@@ -11,11 +11,12 @@ Die Binärdatei ist `nx` (auch als `nexy` installiert). `uvx nexy new` erstellt 
 | `nx build` | `nx b` | Produktionsaufbau |
 | `nx new` | `nx n` | ein Projekt aufbauen |
 | `nx init` | `nx i` | Nexy zu einem bestehenden Projekt hinzufügen |
-| `nx add` | - | Fügen Sie eine UI-Komponente aus der Registrierung oder eine URL zu `src/components/ui` hinzu. |
-| `nx migrate` | `nx m` | Datenbankmigrationen mit Alembic oder Aerich erstellen oder anwenden |
+| `nx add` | - | Fügen Sie eine UI-Komponente, ein Registrierungsmodul wie `@acme/auth`, eine URL oder eine Plattform wie `vercel` hinzu. |
+| `nx publish` | - | Validieren Sie ein Modul und veröffentlichen Sie eine Version in der Registrierung |
+| `nx migrate` | `nx m` | Erstellen oder Anwenden von Datenbankmigrationen mit Alembic oder Aerich |
 | `nx check` | `nx c` | Typprüfung: mypy auf Python, `tsc` auf TypeScript |
 | `nx format` | `nx f` | Formatieren Sie Python (Ruff), JS/TS (hübscher), `.nexy` Dateien |
-| `nx test` | - | führe pytest aus; `--client` fügt vitest hinzu |
+| `nx test` | - | lauf pytest; `--client` fügt vitest hinzu |
 | `nx routes` | - | Listen Sie Anwendungsrouten, HTTP-Methoden, Pfade und Quelldateien auf |
 | `nx skills` | - | Fügen Sie die Fähigkeiten `AGENTS.md` und `CLAUDE.md` für Codierungsagenten hinzu oder aktualisieren Sie sie |
 
@@ -31,6 +32,14 @@ nx routes
 
 Wenn keine Anwendungsrouten gefunden werden, wird `No routes found.` gedruckt.
 
+## `nx add` mit einem Modul
+
+Ein Namespace-Argument wie `@acme/auth` oder `@acme/auth@1.2.0` installiert eine Version aus der Modulregistrierung anstelle einer UI-Komponente. Es überprüft die Prüfsumme und die Kompatibilität, schreibt nur die Dateien, die das Modul deklariert, installiert seine Abhängigkeiten und wendet seine Konfigurations-Hooks an. Die Installation ist in `.nexy/modules.json` aufgezeichnet. Migrationen laufen nur mit `--migrate`. Informationen zu Upgrades, Pins und Vertrauenseinstellungen finden Sie unter [Module installieren](../guides/install-modules.md).
+
+## `nx publish`
+
+Führen Sie `nx publish` aus einem Modulverzeichnis mit einem gültigen `nx.toml`, einem Registrierungstoken und jeder deklarierten Datei aus. Der Befehl archiviert `nx.toml` und die deklarierten Dateien, veröffentlicht sie in der Registrierung und gibt den Namen, die Version und die SHA-256-Prüfsumme der Version aus. Ein Namens- und Versionspaar kann nicht zweimal veröffentlicht werden. Das Token wird von `NEXY_REGISTRY_TOKEN` oder `~/.config/nexy/registry-token` gelesen und nie gedruckt. Informationen zu Manifest, Probeläufen und Registrierungsoptionen finden Sie unter [Module veröffentlichen](../guides/publish-modules.md).
+
 ## Flaggen
 
 | Befehl | Flagge | Standard |
@@ -41,12 +50,15 @@ Wenn keine Anwendungsrouten gefunden werden, wird `No routes found.` gedruckt.
 | `build` | `--check` | off – führt ruff und mypy nach dem Build aus |
 | `format` | `--check` | aus – melden statt umschreiben |
 | `test` | `--client` | off - Führen Sie auch vitest anstelle von pytest allein aus |
-| `test` | `--no-server` | on – Überspringen Sie pytest, wenn Sie nur Client-Tests wünschen |
+| `test` | `--no-server` | on – Überspringen Sie pytest, wenn Sie nur Clienttests wünschen |
 | `new` | `--template`, `-t` | none – Klonen Sie eine registrierte Vorlage ohne Eingabeaufforderungen |
-| `new` | `--no-agents` | Agenten ein – überspringen Sie `AGENTS.md` und die Agentenfähigkeiten |
+| `new` | `--no-agents` | Agenten ein – überspringen `AGENTS.md` und die Agentenfähigkeiten |
 | `add` | `--ui`, `--url` | off – erzwingt einen Registrierungsnamen oder eine URL, wenn diese nicht eindeutig ist |
 | `add` | `--all`, `-a` | off – Fügen Sie alle Komponenten der Registrierung hinzu |
 | `add` | `--sha256` | keine – erwarteter Digest einer Remote-Komponente; eine Nichtübereinstimmung bricht ab |
+| `add` | `--migrate` | off – Führen Sie die Migrationen aus, die ein Registrierungsmodul deklariert |
+| `publish` | `--dry-run` | aus: validieren und archivieren ohne Hochladen |
+| `publish` | `--registry` | `https://registry.nexypy.dev`: Registrierung, in der veröffentlicht werden soll |
 | `migrate` | `--init` | off - Schreiben Sie das Alembic- oder Aerich-Setup |
 | `migrate` | `--upgrade`, `-u` | off – Wenden Sie die Migrationen an, anstatt eine neue zu schreiben |
 | `migrate` | `--message`, `-m` | leer – Name der neuen Revision |
@@ -77,7 +89,7 @@ Eine Datei, die analysiert wird, aber beim Laden der Anwendung fehlschlägt (ein
 
 ## Fragen von `nx new`
 
-`nx new` fragt in dieser Reihenfolge: dateibasierter Router, Projekttyp (Web oder API), clientseitiges Routing, Client-Framework, wie die App gestaltet werden soll, Importalias, ORM, Datenbank und Datenbank-URL. Jede Option verfügt über eine kurze Beschreibung und die aktuelle Option ist hervorgehoben. Fragen, die nicht zutreffen, werden übersprungen (ein API-Projekt hat kein Framework oder Stil; wählen Sie **Keine Datenbank**, da der ORM die Datenbank und die URL überspringt). Bewegen Sie sich mit den Pfeiltasten (oder `j`/`k` oder einer Zahl), bestätigen Sie mit `enter`, gehen Sie mit `←` oder `esc` zur vorherigen Frage zurück, beenden Sie mit `ctrl+c`.
+`nx new` fragt in dieser Reihenfolge: dateibasierter Router, Projekttyp (Web oder API), clientseitiges Routing, Client-Framework, wie die App gestaltet werden soll, Importalias, ORM, Datenbank und Datenbank-URL. Jede Option verfügt über eine kurze Beschreibung und die aktuelle Option ist hervorgehoben. Fragen, die nicht zutreffen, werden übersprungen (ein API-Projekt hat kein Framework oder Stil; wählen Sie **Keine Datenbank**, da der ORM die Datenbank und die URL überspringt). Bewegen Sie sich mit den Pfeiltasten (oder `j`/`k` oder einer Zahl), bestätigen Sie mit `enter`, gehen Sie mit der linken Pfeiltaste oder `esc` zur vorherigen Frage zurück, beenden Sie mit `ctrl+c`.
 
 | Frage | Auswahlmöglichkeiten |
 |---|---|
@@ -86,13 +98,13 @@ Eine Datei, die analysiert wird, aber beim Laden der Anwendung fehlschlägt (ein
 | ORM | SQLModel, SQLAlchemy, Tortoise-ORM, Keine Datenbank |
 | Datenbank (mit einem ORM) | SQLite, PostgreSQL, Neon, MySQL / MariaDB, Andere (Sie geben die URL ein) |
 
-Der Datenbanktreiber für das gewählte ORM wird mit installiert (`psycopg`, `pymysql`, `asyncpg` oder `aiomysql`) und die URL wird nach `.env` geschrieben.
+Der Datenbanktreiber für das ausgewählte ORM wird mit installiert (`psycopg`, `pymysql`, `asyncpg` oder `aiomysql`) und die URL wird nach `.env` geschrieben.
 
 Vor der Installation von Paketen prüft `nx new` die Verbindung. Ohne eine werden die Installationen übersprungen und Sie werden aufgefordert, `uv sync` und die Installation Ihres Paketmanagers später auszuführen. Bei einem davon druckt es die Latenz und Download-Geschwindigkeit aus und warnt, wenn die Verbindung langsam ist (über 400 ms oder unter 100 KB/s). Jede Installationszeile benennt das Tool und den Ordner, den es füllt, zum Beispiel `pnpm install node_modules` oder `uv sync .venv`.
 
 ## Was `dev`, `build` und `start` erschaffen
 
-Bevor sie ausgeführt werden, erstellen die drei Befehle ein leeres `__init__.py` in `src/` und in jedem Ordner darunter, der eine `.py`- oder `.nexy`-Datei enthält, sodass eine Route wie `src/routes/users.py` in allen auf die gleiche Weise importiert. Vorhandene Dateien werden nie berührt und `nx dev` macht dasselbe noch einmal, wenn Sie einen Ordner hinzufügen. Python-Bytecode geht an `__nexy__/__pycache__`, daher erscheint kein `__pycache__`-Ordner neben Ihren Quellen.
+Bevor sie ausgeführt werden, erstellen die drei Befehle ein leeres `__init__.py` in `src/` und in jedem Ordner darunter, der eine `.py`- oder `.nexy`-Datei enthält, sodass eine Route wie `src/routes/users.py` in allen auf die gleiche Weise importiert. Vorhandene Dateien werden nie berührt und `nx dev` macht dasselbe noch einmal, wenn Sie einen Ordner hinzufügen. Der Bytecode Python geht an `__nexy__/__pycache__`, sodass neben Ihren Quellen kein Ordner `__pycache__` angezeigt wird.
 
 ## Sprache
 
