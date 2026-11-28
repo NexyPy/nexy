@@ -387,12 +387,13 @@ export async function writeDocuments(): Promise<number> {
       }
 
       // Every dynamic route keeps its shell: the server falls back to it for a path not listed.
+      // The build cannot know that path, so the layout sees the root instead of the route pattern.
       const html = await renderDocument(
         server,
         null,
         route.layouts ?? [],
         {},
-        { pathname: route.path, search: '' }
+        { pathname: '/', search: '' }
       )
       const out = path.resolve(
         process.cwd(),
