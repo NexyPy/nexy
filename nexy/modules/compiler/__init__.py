@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from nexy.core.config import Config
 from nexy.core.models import ParserModel
 from nexy.core.string import StringTransform
@@ -5,10 +8,13 @@ from nexy.errors import NexyCompileError, error_position
 from nexy.helpers.common.console import console
 from nexy.helpers.common.log_line import tagged
 from nexy.modules.compiler.dependencies import compile_dependencies
+from nexy.modules.compiler.document_shell import is_route_file
 from nexy.modules.compiler.frontend_route import FrontendRouteCompiler
 from nexy.modules.compiler.generator import Generator
 from nexy.modules.compiler.markdown_route import MarkdownRouteCompiler
 from nexy.modules.compiler.parser import Parser
+from nexy.modules.compiler.route_mode import resolved_route_is_csr
+from nexy.modules.compiler.route_paths import route_paths
 
 _FIX_SYNTAX = "Fix the syntax at the reported location, then save the file to recompile."
 _UNSUPPORTED = "Use a .nexy, .md or framework route file (.tsx/.vue/.svelte/.mdx)."
@@ -82,10 +88,27 @@ class Compiler:
                 source_code=self.source_code, current_file=self.input
             )
             self.generator.generate(self.output, parsed, source_path=self.input)
+            self._write_route_meta()
         except NexyCompileError:
             raise
         except Exception as failure:
             raise _compile_error(self.input, failure) from failure
+
+    def _write_route_meta(self) -> None:
+        """Publish the mode of a .nexy route beside its compiled module."""
+        if not is_route_file(self.input):
+            return
+        paths = route_paths(self.input, Path(self.input).stem)
+        meta = {
+            "kind": "nexy",
+            "csr": resolved_route_is_csr(Path(self.input)),
+            "component_name": paths.component,
+            "func_name": paths.component,
+            "py_path": paths.py_path,
+            "pathname": paths.pathname,
+            "source": paths.source,
+        }
+        self.generator.vfs.write(paths.meta_path, json.dumps(meta, ensure_ascii=False))
 
     def _unsupported(self) -> NexyCompileError:
         message = f"File '{self.input}' is not a nexy component"
