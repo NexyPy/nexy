@@ -78,12 +78,20 @@ class TestServerRendered:
         assert 'localStorage.setItem(KEY, dark ? "dark" : "light")' in layout
 
 
-def test_the_generated_entry_reveals_the_page_once_the_styles_are_in(tmp_path):
+def test_the_generated_entry_imports_styles_before_the_runtime(tmp_path):
     src = tmp_path / "__nexy__" / "src"
     src.mkdir(parents=True)
     write_main_file(src, set())
     main = (src / "main.ts").read_text(encoding="utf-8")
-    assert main.index('import "/src/globale.css"') < main.index('getElementById("nexy-boot")')
+    assert main.index('import "/src/globale.css"') < main.index('import "@nexy/runtime.ts"')
+
+
+def test_the_generated_entry_can_still_reveal_a_gated_page(tmp_path):
+    src = tmp_path / "__nexy__" / "src"
+    src.mkdir(parents=True)
+    write_main_file(src, set())
+    main = (src / "main.ts").read_text(encoding="utf-8")
+    assert 'getElementById("nexy-boot")?.remove()' in main
 
 
 def test_the_generated_entry_has_no_ui_runtime(tmp_path):
