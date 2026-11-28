@@ -5,6 +5,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versioning f
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-11-28
+
+### Added
+
+- **One social call-to-action image per network post type.** A single render writes 13 files into
+  `COM/design/nexy-cta/`: LinkedIn cover and document, WhatsApp preview and feed, TikTok photo,
+  Instagram square and story, X landscape, Facebook feed, Pinterest pin, Threads portrait, Bluesky
+  cover and Mastodon feed. Each file uses the size and ground pattern from the shared format table,
+  and the 1200 x 630 cover becomes the site's link preview.
+- **X, Pinterest and Threads join the social format and caption tables.** A network the COM checker
+  accepts now has a size the renderer can draw and a caption limit it can check.
+
+### Changed
+
+- **Open Graph cards name their image type and secure address.** `og:image:type` and
+  `og:image:secure_url` are written with the other preview tags, so a crawler guesses neither the
+  format nor the scheme.
+
+### Documentation
+
+- **`COM/BRAND.md` lists every CTA format**, and `sites/README.md` names the file used as the site
+  preview.
+
 ## [2.11.2] - 2026-11-25
 
 ### Fixed
