@@ -81,3 +81,19 @@ def test_a_video_with_a_transcript_is_accepted(tmp_path: Path) -> None:
     media = _media(tmp_path, Kind.VIDEO, 1, ("one",))
     (tmp_path / "transcript.md").write_text("47 ms.\n")
     assert limits.check(_item(tmp_path, media=media)) == []
+
+
+def test_a_tiktok_caption_uses_the_tiktok_limit(tmp_path: Path) -> None:
+    problems = limits.check(_item(tmp_path, platforms=("tiktok",), body="a" * 2201))
+    assert "2201 characters for tiktok" in problems[0]
+
+
+def test_a_whatsapp_image_post_can_carry_ten_files(tmp_path: Path) -> None:
+    media = _media(tmp_path, Kind.IMAGE, 10, tuple(str(index) for index in range(10)))
+    assert limits.check(_item(tmp_path, platforms=("whatsapp",), media=media)) == []
+
+
+def test_every_platform_with_an_image_format_has_a_caption_limit() -> None:
+    from sites.shared.social import formats
+
+    assert set(formats.FORMATS) == set(limits.LIMITS)
