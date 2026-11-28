@@ -5,8 +5,9 @@
     python scripts/make_com_media.py --check
 
 A card is not painted pixel by pixel: it is HTML and CSS (`COM/design/cards.css`), rendered by
-Chrome at twice the size and reduced to exactly 1080×1350. Type is then set by a browser, the way it
-is on the page a reader will actually open, and a hairline stays one pixel wide on LinkedIn.
+Chrome at twice the size and reduced to the size the network reads. That size, and the ground
+pattern under the words, come from `sites/shared/social/formats.py`. Type is then set by a browser,
+the way it is on the page a reader will actually open, and a hairline stays one pixel wide.
 
 Everything a card shows is real: a file path that exists, a command that runs, a number from
 `COM/proof/`. Nothing is generated: a model that has seen ten thousand landing pages would draw a
@@ -35,12 +36,15 @@ if TYPE_CHECKING:
     from playwright.sync_api import FloatRect, Page
 
 REPO = Path(__file__).resolve().parent.parent
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+from sites.shared.social.formats import Format, format_of  # noqa: E402
+
 COM = REPO / "COM"
 DESIGN = COM / "design"
 
 CARD = (1080, 1350)
-FIGURE = (1200, 675)
-COVER = (1200, 630)
 SCALE = 2
 PAD_X = 88
 PAD_BOTTOM = 68
@@ -82,6 +86,8 @@ class Spec:
     kind: str
     theme: str = "paper"
     folder: str = "posts"
+    platform: str = "linkedin"
+    post_type: str = "document"
     eyebrow: str = ""
     cards: tuple[Card, ...] = ()
     title: str = ""
@@ -152,6 +158,8 @@ SPECS: dict[str, Spec] = {
         kind="banner",
         theme="paper",
         folder="design",
+        platform="linkedin",
+        post_type="cover",
         eyebrow="uvx nexy new",
         title="One file. One page. One origin.",
         subtitle="A route is a Python file. FastAPI and Vite run in one process.",
@@ -160,6 +168,8 @@ SPECS: dict[str, Spec] = {
     "2026-11-page-in-1-6-ms": Spec(
         kind="figure",
         theme="signal",
+        platform="twitter",
+        post_type="feed",
         eyebrow="compile time",
         label="median of 25 compiles",
         unit="ms",
@@ -195,6 +205,8 @@ SPECS: dict[str, Spec] = {
     "2026-11-six-routes": Spec(
         kind="carousel",
         theme="paper",
+        platform="linkedin",
+        post_type="document",
         eyebrow="file-based routing",
         cards=(
             Card(
@@ -250,6 +262,8 @@ SPECS: dict[str, Spec] = {
         kind="cover",
         theme="field",
         folder="blogs",
+        platform="linkedin",
+        post_type="cover",
         eyebrow="routing / file-based",
         title="Why a route is a file",
         subtitle="one file per page, and the URL is its path",
@@ -268,7 +282,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     theme = args.theme or spec.theme
     folder = COM / spec.folder / args.slug
-    names = draw(spec, folder, theme)
+    names = draw(spec, folder, theme, args.platform, args.post_type)
     for name in names:
         print(f"{name}  {_size(folder / name)}  {theme}")
     return 0
@@ -278,14 +292,23 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Render COM media from HTML and CSS.")
     parser.add_argument("--slug", help="the item to draw, e.g. 2026-11-six-routes")
     parser.add_argument("--theme", choices=THEMES, help="the ground of the card")
+    parser.add_argument("--platform", help="the network the image is for, e.g. tiktok")
+    parser.add_argument("--post-type", help="the kind of post, e.g. photo, feed or story")
     parser.add_argument("--check", action="store_true", help="draw every spec into a temp folder")
     return parser
 
 
-def draw(spec: Spec, folder: Path, theme: str | None = None) -> list[str]:
-    """Write the media into the item folder and return the names written."""
+def draw(
+    spec: Spec,
+    folder: Path,
+    theme: str | None = None,
+    platform: str | None = None,
+    post_type: str | None = None,
+) -> list[str]:
+    """Write the media into the item folder at one network's format, and name it."""
+    chosen = format_of(platform or spec.platform, post_type or spec.post_type)
     folder.mkdir(parents=True, exist_ok=True)
-    sheets = _sheets(spec, theme or spec.theme)
+    sheets = _sheets(spec, theme or spec.theme, chosen)
     with _session() as page:
         for sheet in sheets:
             _shoot(page, sheet.markup, folder / sheet.name, sheet.size)
@@ -293,17 +316,34 @@ def draw(spec: Spec, folder: Path, theme: str | None = None) -> list[str]:
     return [sheet.name for sheet in sheets]
 
 
-def _sheets(spec: Spec, theme: str) -> list[Sheet]:
+def _sheets(spec: Spec, theme: str, post: Format) -> list[Sheet]:
+    """The pages of one item, all cut to the same size and marked with a ground pattern."""
+    size = post.size
     if spec.kind == "figure":
-        return [Sheet("image.png", _figure(spec, theme), FIGURE, pad_x=64, pad_bottom=48)]
-    if spec.kind == "cover":
-        return [Sheet("cover.png", _cover(spec, theme), COVER, pad_x=64, pad_bottom=48)]
-    if spec.kind == "banner":
-        return [Sheet("banner.png", _banner(spec, theme), COVER, pad_x=64, pad_bottom=48)]
+        sheets = [Sheet("image.png", _figure(spec, theme), size, pad_x=64, pad_bottom=48)]
+    elif spec.kind in ("cover", "banner"):
+        name = "cover.png" if spec.kind == "cover" else "banner.png"
+        markup = _cover(spec, theme) if spec.kind == "cover" else _banner(spec, theme)
+        sheets = [Sheet(name, markup, size, pad_x=64, pad_bottom=48)]
+    else:
+        sheets = [
+            Sheet(
+                f"carousel/{index:02d}.png",
+                _card(card, index, len(spec.cards), spec, theme),
+                size,
+            )
+            for index, card in enumerate(spec.cards, start=1)
+        ]
     return [
-        Sheet(f"carousel/{index:02d}.png", _card(card, index, len(spec.cards), spec, theme), CARD)
-        for index, card in enumerate(spec.cards, start=1)
+        Sheet(sheet.name, _resize(sheet.markup, size), sheet.size, sheet.pad_x, sheet.pad_bottom)
+        for sheet in sheets
     ]
+
+
+def _resize(markup: str, size: tuple[int, int]) -> str:
+    """Pin the article to the size the network reads, without touching the card definitions."""
+    rule = f"<style>.card,.figure-wide,.cover{{width:{size[0]}px;height:{size[1]}px}}</style>"
+    return markup.replace("</head>", f"{rule}</head>")
 
 
 def _check() -> int:
@@ -432,6 +472,7 @@ def _shoot(page: Page, markup: str, target: Path, size: tuple[int, int]) -> None
     source = DESIGN / ".render.html"
     source.write_text(markup, encoding="utf-8")
     try:
+        page.set_viewport_size({"width": size[0], "height": size[1]})
         page.goto(source.as_uri())
         page.evaluate("() => document.fonts.ready.then(() => true)")
         shot = target.with_suffix(".2x.png")
