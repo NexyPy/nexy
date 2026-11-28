@@ -104,6 +104,12 @@ Ship better."), and a testimonial from someone the reader cannot find.
 One grid for every carousel, so a swipe is visible at thumbnail size.
 
 - 1080 × 1350 px, 4:5. Nothing at the edges: 64 px of margin, and no text within 60 px of a border.
+- The same grid is cut to the format the post needs: 1080x1920 for a story or a TikTok photo,
+  1080x1080 for a square feed, 1200x675 for a wide feed. Type is set by the browser after the cut,
+  so the margins are checked at every size.
+- Each post type carries one ground motif: a hairline grid, a dot matrix or rules, in the theme's
+  `ghost` colour. The motif is texture, never meaning: the accent stays on the one word or number
+  that proves the claim.
 - Cards alternate `paper` and `ink`. At 270 px wide, the alternation is what tells the reader that
   there is a next card.
 - One idea per card. Headline at 92 px, in the text face, sentence case, six to nine words. A code
