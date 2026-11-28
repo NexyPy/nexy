@@ -1,4 +1,4 @@
-"""A project is either server-rendered (.nexy) or client-routed (framework files), never both."""
+"""A server project can opt a route into client navigation without mixing files in one directory."""
 
 from pathlib import Path
 
@@ -35,6 +35,31 @@ class TestServerMode:
         _write(tmp_path, "src/routes/blog/layout.tsx")
         (problem,) = project_problems(tmp_path)
         assert "blog/layout.tsx" in problem
+
+    def test_a_marked_client_route_is_allowed(self, nexy_project, tmp_path):
+        nexy_project("useFF = react()", imports=_REACT)
+        _write(tmp_path, "src/routes/index.nexy")
+        _write(tmp_path, "src/routes/dashboard/index.tsx", "// @nexy csr\nexport default null\n")
+        assert project_problems(tmp_path) == []
+
+    def test_a_marked_route_can_own_a_framework_layout(self, nexy_project, tmp_path):
+        nexy_project("useFF = react()", imports=_REACT)
+        _write(tmp_path, "src/routes/layout.nexy")
+        _write(tmp_path, "src/routes/dashboard/layout.tsx", "// @nexy csr\nexport default null\n")
+        _write(tmp_path, "src/routes/dashboard/index.tsx", "// @nexy csr\nexport default null\n")
+        assert project_problems(tmp_path) == []
+
+    def test_a_nexy_page_can_opt_into_client_navigation(self, nexy_project, tmp_path):
+        nexy_project("useFF = react()", imports=_REACT)
+        _write(tmp_path, "src/routes/index.nexy", "---\ncsr = True\n---\n<h1>Home</h1>\n")
+        assert project_problems(tmp_path) == []
+
+    def test_a_marked_route_cannot_share_a_directory_with_a_nexy_page(self, nexy_project, tmp_path):
+        nexy_project("useFF = react()", imports=_REACT)
+        _write(tmp_path, "src/routes/index.nexy")
+        _write(tmp_path, "src/routes/dashboard.tsx", "// @nexy csr\nexport default null\n")
+        (problem,) = project_problems(tmp_path)
+        assert "dashboard.tsx" in problem and "index.nexy" in problem
 
     def test_hidden_files_are_not_routes(self, nexy_project, tmp_path):
         nexy_project("useFF = react()", imports=_REACT)
