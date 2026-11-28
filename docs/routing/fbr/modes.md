@@ -1,7 +1,8 @@
 # Server mode and client mode
 
 A Nexy project is either **server-rendered** or **client-routed**, like a Next.js project is either
-pages rendered on the server or a client app. `useCSR` in `nexyconfig.py` chooses.
+pages rendered on the server or a client app. `useCSR` in `nexyconfig.py` chooses. Server mode can
+also opt individual routes into client navigation.
 
 ## Server mode (`useCSR = False`)
 
@@ -18,7 +19,8 @@ class NexyConfig(NexyConfigModel):
 - The root `layout.nexy` owns `<!DOCTYPE html>`, `<html>`, `<head>` and `<body>`.
 - Client components (React, Vue, Svelte, Solid or Preact) are allowed as **islands**: you import one
   from a `.nexy` page and it hydrates in the browser. See [Islands](../../rendering/islands.md).
-- A client component is never a route. Keep them in `src/components/`.
+- A client component is never a route unless it carries the `@nexy csr` marker. Keep unmarked
+  components in `src/components/`.
 - One client framework at a time.
 
 ```text
@@ -56,13 +58,56 @@ src/routes/
 └─ api/users.py           API handler
 ```
 
+## One CSR route in a server project
+
+Yes, a server-mode project can hand one route group to the client router while every other page stays
+server-rendered. Keep `useCSR = False` and mark the route.
+
+In a `.nexy` page, put `csr = True` in the frontmatter:
+
+```nexy filename="src/routes/dashboard/index.nexy"
+---
+csr = True
+---
+<h1>Dashboard</h1>
+```
+
+In a framework route, add `// @nexy csr` as the first line:
+
+```tsx filename="src/routes/dashboard/index.tsx"
+// @nexy csr
+export default function Dashboard() {
+  return <h1>Dashboard</h1>
+}
+```
+
+The root `layout.nexy` still owns the document for server pages. A marked framework route can use a
+framework layout in its own directory as its document owner:
+
+```text
+src/routes/layout.nexy              document for server pages
+src/routes/index.nexy               server page
+src/routes/dashboard/layout.tsx     document for the CSR group
+src/routes/dashboard/index.tsx      CSR page
+```
+
+Nexy publishes the route mode in `meta.json` and the route table. The browser boots the client router
+only on marked routes. Nexy writes one client entry per CSR route group, so a server page keeps its
+own HTML and a CSR page hydrates in place. Links, Actions and `useBasePath` keep the same public URLs
+on both sides.
+
+The impossible-file checks still apply: an unmarked client file under `src/routes/` is rejected, a
+fully client project rejects every `.nexy` route, and a `.nexy` page cannot share a directory with a
+marked CSR route. Move unmarked components to `src/components/`.
+
 ## What is rejected
 
 Nexy checks the project before `nx dev`, `nx start` and `nx build` and stops with the list of files:
 
 | Mode | Rejected | Message |
 |---|---|---|
-| server | `.tsx`, `.jsx`, `.vue` or `.svelte` under `src/routes/` | move components to `src/components/`, or set `useCSR = True` |
+| server | unmarked `.tsx`, `.jsx`, `.vue` or `.svelte` under `src/routes/` | mark the route with `@nexy csr`, move the component to `src/components/`, or set `useCSR = True` |
+| server | a `.nexy` page in the same directory as a marked CSR route | move the `.nexy` page or write the route as a `.nexy` page |
 | client | any `.nexy` file under `src/routes/` | write them as framework components, or set `useCSR = False` |
 | both | more than one frontend framework in `useFF` | `useFF must configure exactly one frontend framework` |
 | client | `useRouter` (modular router) | `useCSR requires file-based routing` |
@@ -74,6 +119,7 @@ Files and folders starting with `_` or `.` are ignored by this check.
 
 - **Content, marketing, docs, SEO-first sites**: server mode with islands.
 - **Dashboards and apps with rich client navigation**: client mode.
+- **A content site with one app-like section**: server mode with one marked CSR route group.
 - **A Python API with a client app on top**: client mode, with `.py` handlers next to the pages.
 
 ## Next steps
