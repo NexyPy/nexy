@@ -32,6 +32,9 @@ LIMITS = {
     "instagram": Limit(caption=2200, files=20),
     "facebook": Limit(caption=63206, files=10),
     "twitter": Limit(caption=280, files=4),
+    "x": Limit(caption=280, files=4),
+    "pinterest": Limit(caption=500, files=1),
+    "threads": Limit(caption=500, files=10),
 }
 
 # One list of networks, shared with the image formats: a platform we accept for a caption has a

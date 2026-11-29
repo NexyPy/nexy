@@ -80,6 +80,18 @@ class TestHead:
     def test_the_card_shows_the_picture_of_the_site(self):
         assert '<meta property="og:image" content="https://example.test/assets/og.png">' in _head()
 
+    def test_the_card_names_the_picture_type(self):
+        assert '<meta property="og:image:type" content="image/png">' in _head()
+
+    def test_the_card_names_the_secure_picture(self):
+        assert (
+            '<meta property="og:image:secure_url" content="https://example.test/assets/og.png">'
+            in _head()
+        )
+
+    def test_an_insecure_preview_has_no_secure_picture(self):
+        assert "og:image:secure_url" not in _head(site_url="http://example.test")
+
     def test_the_home_is_a_website_and_a_page_is_an_article(self):
         assert 'property="og:type" content="website"' in _head(page_type="WebPage")
         assert 'property="og:type" content="article"' in _head()

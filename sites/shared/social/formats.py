@@ -38,10 +38,12 @@ FORMATS: dict[str, dict[str, Format]] = {
     "whatsapp": {
         "status": Format((1080, 1920), "rules"),
         "feed": Format((1080, 1080), "dots"),
+        "preview": Format((1200, 630), "rules"),
     },
     "instagram": {
         "feed": Format((1080, 1350), "grid"),
         "carousel": Format((1080, 1350), "dots"),
+        "square": Format((1080, 1080), "dots"),
         "story": Format((1080, 1920), "rules"),
     },
     "facebook": {
@@ -52,8 +54,19 @@ FORMATS: dict[str, dict[str, Format]] = {
         "feed": Format((1200, 675), "rules"),
         "cover": Format((1200, 630), "dots"),
     },
+    "x": {
+        "landscape": Format((1200, 675), "rules"),
+        "cover": Format((1200, 630), "dots"),
+    },
+    "pinterest": {
+        "pin": Format((1000, 1500), "grid"),
+    },
+    "threads": {
+        "portrait": Format((1080, 1350), "dots"),
+    },
     "bluesky": {
         "feed": Format((1200, 675), "grid"),
+        "cover": Format((1200, 630), "rules"),
     },
     "mastodon": {
         "feed": Format((1200, 630), "dots"),

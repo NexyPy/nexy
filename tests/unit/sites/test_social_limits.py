@@ -36,8 +36,8 @@ def test_a_post_within_every_limit_has_nothing_to_fix(tmp_path: Path) -> None:
 
 
 def test_an_unknown_platform_is_reported(tmp_path: Path) -> None:
-    problems = limits.check(_item(tmp_path, platforms=("x",)))
-    assert "'x' is not one of" in problems[0]
+    problems = limits.check(_item(tmp_path, platforms=("telegram",)))
+    assert "'telegram' is not one of" in problems[0]
 
 
 def test_a_caption_longer_than_the_network_accepts_is_reported(tmp_path: Path) -> None:

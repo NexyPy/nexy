@@ -96,7 +96,9 @@ taken from the opening paragraph, and the whole menu of links. Three more things
 
 `--site-url` is the address the site is published at, `https://nexypy.github.io/nexy` by default;
 `.github/workflows/pages.yml` passes the one GitHub reports, so the canonical tags follow the host
-the site really runs on. The picture the cards show is `vanilla/assets/og.png`, 1200 by 630.
+the site really runs on. The picture the cards show is `vanilla/assets/og.png`, 1200 by 630: the
+CTA preview drawn by `python scripts/make_com_media.py --slug nexy-cta` from the same grid as the
+cards. `seo.py` names its type and its secure address as well, so a chat preview guesses nothing.
 
 > [!NOTE]
 > A crawler reads `robots.txt`, and the rules inside it, only at the root of the host

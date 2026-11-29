@@ -34,6 +34,7 @@ DEFAULT_SITE_URL = "https://nexypy.github.io/nexy"
 
 SITE_NAME = "Nexy"
 IMAGE = "assets/og.png"
+IMAGE_TYPE = "image/png"
 IMAGE_WIDTH = 1200
 IMAGE_HEIGHT = 630
 DESCRIPTION_LENGTH = 200
@@ -94,6 +95,24 @@ def _tweet(head: Head) -> list[str]:
     return tags
 
 
+def _image_tags(head: Head) -> list[str]:
+    """The picture of a card: its address, its type, its size and its alt text."""
+    tags = [
+        _meta("og:image", head.image, prop=True),
+        _meta("og:image:type", IMAGE_TYPE, prop=True),
+    ]
+    if head.image.startswith("https://"):
+        tags.append(_meta("og:image:secure_url", head.image, prop=True))
+    tags.extend(
+        [
+            _meta("og:image:width", str(IMAGE_WIDTH), prop=True),
+            _meta("og:image:height", str(IMAGE_HEIGHT), prop=True),
+            _meta("og:image:alt", f"{SITE_NAME} documentation", prop=True),
+        ]
+    )
+    return tags
+
+
 @dataclass(frozen=True)
 class Head:
     """The head tags of one page: its summary, its address, its cards and its linked data."""
@@ -142,10 +161,7 @@ class Head:
             _meta("og:title", self.title, prop=True),
             _meta("og:url", self.url, prop=True),
             *summary,
-            _meta("og:image", self.image, prop=True),
-            _meta("og:image:width", str(IMAGE_WIDTH), prop=True),
-            _meta("og:image:height", str(IMAGE_HEIGHT), prop=True),
-            _meta("og:image:alt", f"{SITE_NAME} documentation", prop=True),
+            *_image_tags(self),
         ]
         return [*graph, *_tweet(self)]
 
