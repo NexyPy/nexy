@@ -20,7 +20,7 @@ from nexy.modules.routers.actions.origin import is_same_origin
 from nexy.modules.routers.actions.revalidate import HEADER, header_value, start_collecting
 from nexy.modules.routers.actions.spec import ActionSpec
 from nexy.modules.routers.fastpath import encode_json, mark_raw
-from nexy.modules.runtime.cache import get_isr_cache
+from nexy.modules.runtime.cache import cache_key, get_isr_cache
 
 
 def _is_json(request: Request) -> bool:
@@ -118,7 +118,8 @@ def _invalidate(paths: list[str], request: Request) -> None:
     cache = get_isr_cache()
     for path in paths:
         with contextlib.suppress(Exception):
-            cache.invalidate(urlparse(_back(request)).path if path == "*" else path)
+            target = urlparse(_back(request)).path if path == "*" else path
+            cache.invalidate(cache_key(target))
 
 
 def _answer(result: Any, request: Request, collected: Any) -> Response:

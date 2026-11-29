@@ -11,7 +11,7 @@ os.chdir(ROOT)
 sys.path.insert(0, str(ROOT))
 
 from fastapi.testclient import TestClient
-from nexy.modules.runtime.cache import REVALIDATE_CACHE
+from nexy.modules.runtime.cache import REVALIDATE_CACHE, cache_key
 
 
 @pytest.fixture(scope="session")
@@ -33,4 +33,4 @@ def empty_cache():
 @pytest.fixture
 def cached():
     """Whether the page of an address is kept in memory."""
-    return lambda path: REVALIDATE_CACHE.get(path) is not None
+    return lambda path: REVALIDATE_CACHE.get(cache_key(path)) is not None
