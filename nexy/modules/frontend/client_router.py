@@ -1,10 +1,12 @@
 """Pure client-side routing helpers mirroring the generated runtime router.
 
-The authoritative implementation lives in ``vite_entry.py`` as the emitted
+The authoritative implementation lives in ``client/runtime.ts`` as the emitted
 ``__nexy__/src/runtime.ts``. These helpers exist so the matching semantics can
-be unit-tested without a browser; keep both sides in sync.
+be unit-tested without a browser; keep both sides in sync. A CSR page is matched either as a client
+route (framework component) or, with the ``is_csr`` predicate, as the current document's mode.
 """
 
+from collections.abc import Callable
 from typing import Any
 
 NAVIGABLE_EXTS = (".tsx", ".jsx", ".vue", ".svelte", ".solid", ".preact")
@@ -21,13 +23,26 @@ def is_navigable(route: dict[str, Any]) -> bool:
     return bool(file) and file.endswith(NAVIGABLE_EXTS)
 
 
+def is_csr(route: dict[str, Any]) -> bool:
+    """Return True when the route opted into client navigation."""
+    return route.get("csr") is True
+
+
+def is_client_route(route: dict[str, Any]) -> bool:
+    """A route the client can render and navigate to without a document request."""
+    return is_navigable(route) and is_csr(route)
+
+
 def match_route(
-    routes: list[dict[str, Any]], pathname: str
+    routes: list[dict[str, Any]],
+    pathname: str,
+    accept: Callable[[dict[str, Any]], bool] | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, str]]:
-    """Return the first navigable route matching *pathname* and its params."""
+    """Return the first accepted route matching *pathname* and its params."""
+    accept = accept or is_client_route
     parts = to_segments(pathname)
     for route in routes:
-        if not is_navigable(route):
+        if not accept(route):
             continue
         match = _match_one(route.get("path", ""), parts, route.get("optional", False))
         if match is not None:

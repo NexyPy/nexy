@@ -104,6 +104,14 @@ def test_the_module_is_importable_python():
     assert hasattr(logic_module, "LogicGenerator")
 
 
+def test_csr_frontmatter_becomes_a_module_export(monkeypatch):
+    monkeypatch.setattr(RouteLayout, "get_closest_import", staticmethod(lambda *_a, **_k: None))
+    monkeypatch.setattr(Config, "useRouter", None)
+    source = ParserModel(frontmatter="csr = True\n", template="<p></p>", props=[])
+    body = render_module("__nexy__/index.nexy", source, "src/routes/index.nexy")
+    assert "\ncsr = True\ndef Index(" in body
+
+
 class TestPieces:
     def test_imports_are_split_from_the_logic(self):
         imports, body = logic_module.split_imports("import os\nx = 1\n")

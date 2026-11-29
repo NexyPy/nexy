@@ -1,0 +1,9 @@
+---
+from nexy.modules.routers.base_path import public_url
+
+dashboard_url:prop[str] = public_url('/dashboard')
+---
+<main>
+    <h1 data-testid="home">Home</h1>
+    <a data-nexy-link href="{{ dashboard_url }}">Dashboard</a>
+</main>

@@ -4,7 +4,7 @@ type Importers = Record<string, Importer>
 import { BASE_PATH } from '@nexy/base-path.auto.ts';
 import { __NEXY_KEYS } from '@nexy/keys.auto.ts';
 import { NEXY_ROUTES, type NexyRoute } from '@nexy/routes.client.auto.ts';
-import { createRouter } from '@nexy/router.ts';
+import { createRouter, normalizeBase, stripBase } from '@nexy/router.ts';
 const importers: Importers = import.meta.glob(
   '/src/**/*.__NAVIGABLE_GLOB__', { eager: false }
 ) as Record<string, Importer>
@@ -25,10 +25,15 @@ w.__nexy_import = (p: string) => {
 const toSegments = (p: string) => p.split('/').filter(Boolean);
 const NAVIGABLE_EXTS = __NAVIGABLE_EXTS__;
 const isNavigable = (route: NexyRoute) => NAVIGABLE_EXTS.some(ext => route.file.endsWith(ext));
-const matchRoute = (pathname: string): { route: NexyRoute | null; params: Record<string, string> } => {
+const isCsr = (route: NexyRoute) => route.csr === true;
+const isClientRoute = (route: NexyRoute) => isNavigable(route) && isCsr(route);
+const matchRoute = (
+  pathname: string,
+  accept: (route: NexyRoute) => boolean = isClientRoute
+): { route: NexyRoute | null; params: Record<string, string> } => {
   const parts = toSegments(pathname);
   for (const route of NEXY_ROUTES) {
-    if (!isNavigable(route)) continue;
+    if (!accept(route)) continue;
     const segs = toSegments(route.path);
     const last = segs[segs.length - 1] || '';
     const isCatchAll = last.startsWith('{...');
@@ -80,6 +85,7 @@ const router = createRouter({
 });
 w.__nexy_router = router;
 w.__nexy_prefetch = (href: string) => router.prefetch(href);
-// Only a project with client routes takes over links and the back button.
-if (NEXY_ROUTES.some(isNavigable)) router.start();
+// Only a page opted into client navigation takes over links and the back button.
+const currentPath = stripBase(window.location.pathname, normalizeBase(BASE_PATH));
+if (matchRoute(currentPath, isCsr).route) router.start();
 export {};

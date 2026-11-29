@@ -10,14 +10,36 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { ViteDevServer } from 'vite'
 
-type Mode = { csr: boolean; framework: string; basePath?: string }
+type Mode = {
+  csr: boolean
+  framework: string
+  basePath?: string
+  csrRoutes?: string[]
+  csrLayouts?: string[]
+}
 
 export function readMode(): Mode {
   try {
     return JSON.parse(fs.readFileSync(path.resolve(process.cwd(), '__nexy__/mode.auto.json'), 'utf8'))
   } catch {
-    return { csr: false, framework: '', basePath: '' }
+    return { csr: false, framework: '', basePath: '', csrRoutes: [], csrLayouts: [] }
   }
+}
+
+function normaliseRoute(file: string): string {
+  return file.split('?')[0].replace(/\\/g, '/').replace(/^\/+/, '')
+}
+
+/** True when this route boots the client router, globally or by its own marker. */
+export function isCsrRoute(mode: Mode, file: string): boolean {
+  if (mode.csr) return true
+  const route = normaliseRoute(file)
+  return (mode.csrRoutes ?? []).some(candidate => normaliseRoute(candidate) === route)
+}
+
+function isCsrLayout(mode: Mode, file: string): boolean {
+  const layout = normaliseRoute(file)
+  return (mode.csrLayouts ?? []).some(candidate => normaliseRoute(candidate) === layout)
 }
 
 // Only route files may be rendered: this runs behind a dev-only endpoint.
@@ -37,16 +59,43 @@ export function isLoopback(address: string | undefined | null): boolean {
   return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1'
 }
 
-/**
- * True when `id` (a Vite module id) is the root `src/routes/layout.<framework>` of the project at `cwd`.
- * `platform` is the system the paths come from; it only decides whether their case matters.
- */
-export function isRootLayout(id: string, framework: string, cwd: string, platform: string = process.platform): boolean {
-  const normalise = (value: string) => value.split('?')[0].replace(/\\/g, '/')
-  const expected = `${normalise(path.resolve(cwd, 'src/routes'))}/layout.${framework}`
-  const actual = normalise(id)
+function sameFile(actual: string, expected: string, platform: string): boolean {
+  const a = actual.split('?')[0].replace(/\\/g, '/')
+  const e = expected.split('?')[0].replace(/\\/g, '/')
   // Windows paths are case-insensitive: Vite may report `d:/app` while the process runs in `D:/app`.
-  return platform === 'win32' ? actual.toLowerCase() === expected.toLowerCase() : actual === expected
+  return platform === 'win32' ? a.toLowerCase() === e.toLowerCase() : a === e
+}
+
+/**
+ * True when `id` (a Vite module id) owns the document of a client-routed page.
+ *
+ * In a client project that is `src/routes/layout.<framework>`. In a server project it is the layout
+ * published as a CSR group root, so an opted route can keep its own document without turning every
+ * route into a client route. `platform` only decides whether path case matters.
+ */
+export function isRootLayout(
+  id: string,
+  framework: string,
+  cwd: string,
+  platform: string = process.platform,
+  mode: Mode = readMode()
+): boolean {
+  const actual = id.split('?')[0].replace(/\\/g, '/')
+  if (!mode.csr && (mode.csrLayouts ?? []).length > 0) {
+    return (mode.csrLayouts ?? []).some(file =>
+      sameFile(actual, path.resolve(cwd, normaliseRoute(file)), platform)
+    )
+  }
+  const expected = `${path.resolve(cwd, 'src/routes').replace(/\\/g, '/')}/layout.${framework}`
+  return sameFile(actual, expected, platform)
+}
+
+/** True when a dev render request belongs to a route that owns a document in this mode. */
+export function canRenderDocument(mode: Mode, request: RenderRequest): boolean {
+  if (!DOCUMENT_FRAMEWORKS.includes(mode.framework)) return false
+  if (mode.csr) return true
+  if (request.page) return isCsrRoute(mode, request.page)
+  return request.layouts.some(layout => isCsrLayout(mode, layout))
 }
 
 /** The URL a page is rendered for: what `usePathname()` and friends answer during the render. */
@@ -325,11 +374,14 @@ function staticFilePath(route: ClientRoute, pathname: string): string {
 /** Pre-render every client route to `__nexy__/client/static/**` for production. */
 export async function writeDocuments(): Promise<number> {
   const mode = readMode()
-  if (!mode.csr || !DOCUMENT_FRAMEWORKS.includes(mode.framework)) return 0
+  if (!DOCUMENT_FRAMEWORKS.includes(mode.framework)) return 0
+  if (!mode.csr && !(mode.csrRoutes ?? []).length) return 0
 
   const routesFile = path.resolve(process.cwd(), '__nexy__/src/routes.client.auto.ts')
   const { NEXY_ROUTES } = (await import(pathToFileURL(routesFile).href)) as { NEXY_ROUTES: ClientRoute[] }
-  const routes = NEXY_ROUTES.filter(route => /\.(tsx|jsx|vue|svelte)$/.test(route.file))
+  const routes = NEXY_ROUTES.filter(route =>
+    /\.(tsx|jsx|vue|svelte)$/.test(route.file) && isCsrRoute(mode, route.file)
+  )
 
   process.env.NEXY_RENDER_ONLY = '1'
   const { createServer } = await import('vite')
@@ -387,12 +439,13 @@ export async function writeDocuments(): Promise<number> {
       }
 
       // Every dynamic route keeps its shell: the server falls back to it for a path not listed.
+      // The build cannot know that path, so the layout sees the root instead of the route pattern.
       const html = await renderDocument(
         server,
         null,
         route.layouts ?? [],
         {},
-        { pathname: route.path, search: '' }
+        { pathname: '/', search: '' }
       )
       const out = path.resolve(
         process.cwd(),

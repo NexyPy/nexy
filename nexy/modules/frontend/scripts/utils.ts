@@ -7,6 +7,53 @@ import { EXCLUDES } from './excludes'
 
 export type Framework = 'react' | 'preact' | 'solid' | 'vue' | 'svelte'
 
+export type BuildMode = {
+  csr: boolean
+  framework?: string
+  basePath?: string
+  csrRoutes?: string[]
+  csrLayouts?: string[]
+}
+
+const normaliseEntryPath = (file: string): string =>
+  file.split('?')[0].replace(/\\/g, '/').replace(/^\/+/, '')
+
+/** The mode written by Python for the Node build scripts. */
+export function readBuildMode(): BuildMode {
+  try {
+    return JSON.parse(fs.readFileSync(path.resolve(process.cwd(), '__nexy__/mode.auto.json'), 'utf8'))
+  } catch {
+    return { csr: false, framework: '', basePath: '', csrRoutes: [], csrLayouts: [] }
+  }
+}
+
+/** A route file opted into CSR, or a layout that owns its document. */
+export function isCsrSource(file: string, mode: BuildMode): boolean {
+  const source = normaliseEntryPath(file)
+  return [...(mode.csrRoutes ?? []), ...(mode.csrLayouts ?? [])].some(
+    entry => normaliseEntryPath(entry) === source
+  )
+}
+
+/** Directories holding at least one opted route: one client entry per directory. */
+export function csrGroupDirs(mode: BuildMode): string[] {
+  const dirs = (mode.csrRoutes ?? []).map(file => path.posix.dirname(normaliseEntryPath(file)))
+  return [...new Set(dirs)].sort()
+}
+
+/** Sources a group entry imports: its layouts, then its opted pages. */
+export function csrGroupSources(dir: string, mode: BuildMode): string[] {
+  const target = normaliseEntryPath(dir)
+  const layouts = (mode.csrLayouts ?? []).filter(file => {
+    const parent = path.posix.dirname(normaliseEntryPath(file))
+    return parent === target || target.startsWith(parent + '/')
+  })
+  const routes = (mode.csrRoutes ?? []).filter(
+    file => path.posix.dirname(normaliseEntryPath(file)) === target
+  )
+  return [...layouts, ...routes].map(normaliseEntryPath)
+}
+
 export const c = {
   reset:  '\x1b[0m',
   dim:    '\x1b[2m',
@@ -121,7 +168,7 @@ export function detectTsxFramework(filePath: string): 'react' | 'preact' | 'soli
   if (content.includes("from 'solid-js'") || content.includes('from "solid-js"')) return 'solid'
   if (content.includes("from 'preact'")   || content.includes('from "preact"'))   return 'preact'
 
-  // Vérifier aussi le dossier parent - si le fichier est dans un template preact/solid
+  // Also check the parent folder: the file may live in a preact or solid template
   const normalizedPath = filePath.replace(/\\/g, '/')
   if (normalizedPath.includes('web-fbr-preact') || normalizedPath.includes('/preact/')) return 'preact'
   if (normalizedPath.includes('web-fbr-solid')  || normalizedPath.includes('/solid/'))  return 'solid'

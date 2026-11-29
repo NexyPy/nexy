@@ -1,3 +1,4 @@
+// @nexy csr
 export default function DeepDocs({ path }: { path: string }) {
   return (
     <main>

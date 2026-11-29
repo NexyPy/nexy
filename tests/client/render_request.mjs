@@ -1,6 +1,13 @@
 // Calls the request guards of document.ts with a JSON list of cases: { fn, args } -> result or error.
-import { isLoopback, isRootLayout, parseRenderRequest, withLocation } from "../../nexy/modules/frontend/document.ts";
-const fns = { isLoopback, isRootLayout, parseRenderRequest };
+import {
+  canRenderDocument,
+  isCsrRoute,
+  isLoopback,
+  isRootLayout,
+  parseRenderRequest,
+  withLocation
+} from "../../nexy/modules/frontend/document.ts";
+const fns = { canRenderDocument, isCsrRoute, isLoopback, isRootLayout, parseRenderRequest };
 const cases = JSON.parse(process.argv[2]);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 if (process.argv[3] === "concurrent") {

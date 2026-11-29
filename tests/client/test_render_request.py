@@ -112,6 +112,54 @@ def test_nested_or_foreign_layouts_are_not_the_root_layout(layout):
     assert _call("isRootLayout", layout, "vue", str(HERE)) == {"ok": False}
 
 
+_MIXED_MODE = {
+    "csr": False,
+    "framework": "react",
+    "basePath": "",
+    "csrRoutes": ["/src/routes/dashboard/index.tsx"],
+    "csrLayouts": ["/src/routes/dashboard/layout.tsx"],
+}
+
+
+def test_a_marked_route_can_be_rendered_in_a_server_project():
+    request = {
+        "page": "/src/routes/dashboard/index.tsx",
+        "layouts": ["/src/routes/dashboard/layout.tsx"],
+        "props": {},
+    }
+    assert _call("canRenderDocument", _MIXED_MODE, request) == {"ok": True}
+
+
+def test_a_server_route_cannot_be_rendered_as_a_document():
+    request = {"page": "/src/routes/index.tsx", "layouts": [], "props": {}}
+    assert _call("canRenderDocument", _MIXED_MODE, request) == {"ok": False}
+
+
+def test_a_document_shell_can_be_rendered_from_a_csr_layout():
+    request = {"page": None, "layouts": ["/src/routes/dashboard/layout.tsx"], "props": {}}
+    assert _call("canRenderDocument", _MIXED_MODE, request) == {"ok": True}
+
+
+def test_only_a_framework_can_render_a_document():
+    mode = {**_MIXED_MODE, "framework": ""}
+    request = {"page": "/src/routes/dashboard/index.tsx", "layouts": [], "props": {}}
+    assert _call("canRenderDocument", mode, request) == {"ok": False}
+
+
+def test_a_marked_route_is_recognised_in_the_mode():
+    assert _call("isCsrRoute", _MIXED_MODE, "/src/routes/dashboard/index.tsx") == {"ok": True}
+
+
+def test_the_root_layout_of_a_csr_group_is_recognised():
+    layout = f"{CWD}/src/routes/dashboard/layout.tsx"
+    assert _call("isRootLayout", layout, "react", str(HERE), "linux", _MIXED_MODE) == {"ok": True}
+
+
+def test_a_layout_outside_the_csr_group_is_not_the_root_layout():
+    layout = f"{CWD}/src/routes/layout.tsx"
+    assert _call("isRootLayout", layout, "react", str(HERE), "linux", _MIXED_MODE) == {"ok": False}
+
+
 def test_concurrent_renders_each_see_their_own_request_location():
     done = subprocess.run(
         [NODE, str(HERE / "render_request.mjs"), "[]", "concurrent"],
