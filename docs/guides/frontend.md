@@ -58,7 +58,7 @@ Vite builds the client bundle; the server HTML of each component page is written
 
 `nexy new` asks for a style mode and sets it up for the client framework you pick: Tailwind,
 UnoCSS or plain CSS. The design tokens (colours, fonts, the dark theme) are CSS variables in
-`src/globale.css`, the file the scaffold creates.
+`src/globale.css`, the file the scaffold creates. In development Nexy links that file as a stylesheet in the page head, so the browser paints a styled page instead of showing the HTML before the CSS arrives. UnoCSS keeps a short boot gate because its utilities live in a virtual module the browser only gets from the client.
 
 | Mode | The starter pages are written with |
 |---|---|
