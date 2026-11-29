@@ -5,8 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from typer.testing import CliRunner
 
+from nexy.helpers.fs.vfs import VFS
 from nexy.modules.cli import CLI
 
 runner = CliRunner()
@@ -35,6 +37,31 @@ def test_routes_lists_the_project_routes(
     assert "/users" in result.stdout
     assert "index.nexy" in result.stdout
     assert "users.py" in result.stdout
+
+
+def test_routes_ignore_a_stale_vfs_index(
+    nexy_project,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A `.nexy` page is found after another cwd indexed its own `__nexy__` files."""
+    first = tmp_path / "first"
+    (first / "__nexy__").mkdir(parents=True)
+    (first / "__nexy__" / "__init__.py").write_text("", encoding="utf-8")
+
+    monkeypatch.setattr(VFS, "_instance", None)
+    monkeypatch.chdir(first)
+    VFS()  # Index `first/__nexy__` paths in the shared singleton.
+
+    second = tmp_path / "second"
+    (second / "src" / "routes").mkdir(parents=True)
+    (second / "src" / "routes" / "index.nexy").write_text("<h1>Home</h1>", encoding="utf-8")
+    monkeypatch.chdir(second)
+
+    nexy_project()
+    result = runner.invoke(CLI, ["routes"])
+
+    assert "index.nexy" in result.stdout
 
 
 def test_routes_are_sorted_by_path(nexy_project, tmp_path: Path) -> None:
