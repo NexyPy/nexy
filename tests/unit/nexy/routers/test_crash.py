@@ -136,6 +136,51 @@ def test_a_generated_template_frame_uses_the_nexy_source(tmp_path, monkeypatch):
     assert (frame.location, frame.line) == ("src/components/Header.nexy", 5)
 
 
+def test_the_full_traceback_names_the_nexy_source(tmp_path, monkeypatch):
+    source = tmp_path / "src" / "components" / "Header.nexy"
+    source.parent.mkdir(parents=True)
+    source.write_text("---\n---\n<header>\n  {{ Logo() }}\n</header>\n", encoding="utf-8")
+    generated = str(tmp_path / "__nexy__" / "src" / "components" / "Header.html")
+
+    class _VFS:
+        def read(self, _path: str) -> str:
+            return "<header>\n  {{ Logo() }}\n</header>"
+
+    monkeypatch.setattr(source_map, "VFS", lambda: _VFS())
+    try:
+        exec(compile("raise ValueError('boom')", generated, "exec"), {})
+    except ValueError as error:
+        crash = inspect_crash(error, tmp_path)
+    assert "__nexy__" not in crash.text and "src/components/Header.nexy" in crash.text
+
+
+def test_a_relative_generated_frame_in_the_traceback_names_the_nexy_source(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    source = tmp_path / "src" / "components" / "Header.nexy"
+    source.parent.mkdir(parents=True)
+    source.write_text("---\n---\n<header>{{ Logo() }}</header>\n", encoding="utf-8")
+
+    class _VFS:
+        def read(self, _path: str) -> str:
+            return "<header>{{ Logo() }}</header>"
+
+    monkeypatch.setattr(source_map, "VFS", lambda: _VFS())
+    try:
+        exec(compile("raise ValueError('boom')", "__nexy__/src/components/Header.html", "exec"), {})
+    except ValueError as error:
+        report = inspect_crash(error)
+    assert "src/components/Header.nexy" in report.text
+
+
+def test_the_full_traceback_keeps_frames_outside_the_project(tmp_path):
+    outside = str(tmp_path.parent / "outside-nexy.py")
+    try:
+        exec(compile("raise ValueError('boom')", outside, "exec"), {})
+    except ValueError as error:
+        report = inspect_crash(error, tmp_path)
+    assert "outside-nexy.py" in report.text
+
+
 def test_a_crash_on_the_last_line_of_a_file_still_has_its_code(tmp_path):
     source = tmp_path / "last.py"
     source.write_text("def f():" + chr(10) + "    raise ValueError('x')", encoding="utf-8")
