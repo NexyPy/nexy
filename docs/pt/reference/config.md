@@ -22,10 +22,11 @@ class NexyConfig(NexyConfigModel):
 | `useHost` | `"0.0.0.0"` | endereço de ligação |
 | `useSslKeyfile`, `useSslCertfile` | `None` | servir HTTPS diretamente |
 | `useDevTools` | `True` | a barra de ferramentas `nexy dev` adiciona informações a cada página (informações da página, rotas, erros, configuração); `False` remove-o. Nunca presente na produção |
+| `usePoweredByHeader` | `True` | adicione `x-powered-by: Nexy <version>` a cada resposta HTTP; `False` deixa o cabeçalho de fora. Um cabeçalho que o próprio aplicativo define é mantido |
 | `useHealth` | `False` | servir `GET /health/live` e `GET /health/ready` para balanceadores de carga e testes do Kubernetes; consulte [Implantar](../deployment/README.md#built-in-endpoints) |
 | `useMaxBodySize` | `1048576` | o maior corpo de solicitação que um trabalhador lê, em bytes (1 MiB); um maior é um `413` e `0` desativa o limite. Eleve-o para uma rota que faça upload de arquivos |
 | `useSiteUrl` | `None` | a origem pública do site, como `"https://example.com"`; uma vez definido, Nexy serve `/sitemap.xml` e `/robots.txt`. Consulte [Sitemap e robots.txt](../guides/sitemap.md) |
-| `useWorkers` | `0` | processa `nx start` execuções; `0` é um por CPU no Linux e macOS, um no Windows |
+| `useWorkers` | `0` | processos `nx start` executados; `0` é um por CPU no Linux e macOS, um no Windows |
 | `useCSR` | `False` | modo de roteamento do lado do cliente; `.nexy` rotas estão desativadas |
 | `useBasePath` | `None` | prefixo público para todo o aplicativo, como `"/app"`; solicitações fora dele respondem 404, e links gerados, rotas de clientes, chamadas de ação e ativos carregam o prefixo. Consulte [Implantar](../deployment/README.md#serve-under-a-sub-path) |
 | `useImageWidths` | `[320, 640, 960, 1280]` | larguras de pixels `nx build` geradas para imagens locais; a conversão precisa de `Pillow`, e sem ela as imagens mantêm sua URL original. Veja [Imagem](../routing/fbr/navigation/linking-and-navigating.md#image) |
@@ -50,7 +51,7 @@ class NexyConfig(NexyConfigModel):
 |---|---|---|
 | `useRouter` | `None` | uma instância ou classe `APIRouter` montada próxima às rotas baseadas em arquivo; `None` significa apenas baseado em arquivo |
 | `excludeDirs` | `["templates", "extension", "docs"]` | diretórios ignorados ao verificar rotas |
-| `useAliases` | `None` | aliases de importação, por ex. `{"@": "src"}` (`@/components/Counter.tsx` significa `src/components/Counter.tsx`); `nx new` escreve o que você escolheu, e Vite e `tsconfig.json` seguem-no |
+| `useAliases` | `None` | aliases de importação, por ex. `{"@": "src"}` (`@/components/Counter.tsx` significa `src/components/Counter.tsx`); `nx new` escreve o que você escolheu e Vite e `tsconfig.json` seguem-no |
 
 ## Interface
 
@@ -81,7 +82,7 @@ Cada campo adiciona extensões a uma função reservada. `useLayoutExtensions = 
 
 | Campo | Padrão | Significado |
 |---|---|---|
-| `useDocs` | `"dev"` | onde a página de referência escalar e `/openapi.json` são veiculadas: `"dev"` somente em `nx dev`, `True` em produção também (o esquema lista todas as rotas e ações do servidor), `False` em lugar nenhum |
+| `useDocs` | `"dev"` | onde a página de referência escalar e `/openapi.json` são veiculadas: `"dev"` apenas em `nx dev`, `True` em produção também (o esquema lista todas as rotas e ações do servidor), `False` em nenhum lugar |
 | `useDocsUrl` | `"/docs"` | caminho da página de referência da API |
 | `useRedocsUrl` | `"/redocs"` | declarada mas nenhuma rota está montada |
 | `useTitle` | `"Nexy App"` | OpenAPI título e título da página (`"Nexy"` em `NexyConfigModel`) |
@@ -111,7 +112,7 @@ Ou desligue-o com `useDocs = False`, que também para de veicular `/openapi.json
 | `useSession` | `None` | kwargs para `SessionMiddleware` |
 | `useAuth` | `None` | configuração de middleware de autenticação |
 | `useHTTPSRedirect` | `False` | redirecionar HTTP para HTTPS |
-| `useRateLimit` | `None` | as solicitações que um endereço de cliente pode enviar por janela, como `{"requests": 60, "per": 60}`; mais um é um `429` com `Retry-After` e `"paths": ["/api/"]` limita apenas esses prefixos. Cada trabalhador conta por conta própria. Consulte [Limitação de taxa](../guides/middleware-and-security.md#rate-limiting) |
+| `useRateLimit` | `None` | as solicitações que um endereço de cliente pode enviar por janela, como `{"requests": 60, "per": 60}`; mais um é um `429` com `Retry-After`, e `"paths": ["/api/"]` limita apenas esses prefixos. Cada trabalhador conta por conta própria. Consulte [Limitação de taxa](../guides/middleware-and-security.md#rate-limiting) |
 
 ## Markdown
 

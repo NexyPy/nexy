@@ -22,14 +22,15 @@ class NexyConfig(NexyConfigModel):
 | `useHost` | `"0.0.0.0"` | 绑定地址 |
 | `useSslKeyfile`，`useSslCertfile` | `None` | 直接提供HTTPS服务 |
 | `useDevTools` | `True` | 工具栏 `nexy dev` 添加到每个页面（页面信息、路由、错误、配置）； `False` 将其删除。从未出现在生产中 |
+| `usePoweredByHeader` | `True` | 将 `x-powered-by: Nexy <version>` 添加到每个 HTTP 响应； `False` 省略标题。保留应用程序自行设置的标头 |
 | `useHealth` | `False` | 为负载均衡器和 Kubernetes 探测器提供 `GET /health/live` 和 `GET /health/ready` 服务；请参阅[部署](../deployment/README.md#built-in-endpoints) |
-| `useMaxBodySize` | `1048576` | 工作线程读取的最大请求正文，以字节为单位 (1 MiB)；较大的为 `413`，`0` 则关闭限制。为需要文件上传的路由提高它 |
-| `useSiteUrl` | `None` | 网站的公共来源，例如 `"https://example.com"`；一旦设置，Nexy 将服务 `/sitemap.xml` 和 `/robots.txt`。请参阅[站点地图和 robots.txt](../guides/sitemap.md) |
-| `useWorkers` | `0` | 进程 `nx start` 运行； `0` 是 Linux 和 macOS 上每个 CPU 一个，Windows 上一个 |
+| `useMaxBodySize` | `1048576` | 工作线程读取的最大请求正文，以字节为单位 (1 MiB)；较大的是 `413`，`0` 则关闭限制。为需要文件上传的路由提高它 |
+| `useSiteUrl` | `None` | 该网站的公共来源，例如 `"https://example.com"`；一旦设置，Nexy 将服务 `/sitemap.xml` 和 `/robots.txt`。请参阅[站点地图和 robots.txt](../guides/sitemap.md) |
+| `useWorkers` | `0` | 进程 `nx start` 运行； `0` 在 Linux 和 macOS 上是每个 CPU 一个，在 Windows 上是一个 |
 | `useCSR` | `False` | 客户端路由模式； `.nexy` 路线已禁用 |
 | `useBasePath` | `None` | 整个应用程序的公共前缀，例如 `"/app"`；外部的请求回答 404，生成的链接、客户端路由、操作调用和资产都带有前缀。请参阅[部署](../deployment/README.md#serve-under-a-sub-path) |
 | `useImageWidths` | `[320, 640, 960, 1280]` | 像素宽度 `nx build` 为局部图像生成；转换需要 `Pillow`，如果没有它，图像将保留其原始 URL。请参阅[图片](../routing/fbr/navigation/linking-and-navigating.md#image) |
-| `useISRCache` | `None` | ISR 存储：`None` 或 `"memory"` 用于一个进程，`"file"` 用于一台主机，`"redis"` 用于多个工作进程，带有 `type` 和选项的映射，或者带有 `get`、`set` 和 `invalidate` 的对象。参见[ISR](../rendering/isr.md#choose-a-store) |
+| `useISRCache` | `None` | ISR 存储：`None` 或 `"memory"` 用于一个进程，`"file"` 用于一台主机，`"redis"` 用于多个工作进程，带有 `type` 和选项的映射，或者带有 `get`、`set` 和 `invalidate` 的对象。参见 [ISR](../rendering/isr.md#choose-a-store) |
 
 ## 模块
 
@@ -66,7 +67,7 @@ class NexyConfig(NexyConfigModel):
 
 ## 保留文件名
 
-每个字段都会为保留角色添加扩展。 `useLayoutExtensions = ["md"]` 保留 `layout.md`，与 `layout.nexy` 完全相同。
+每个字段都会为保留角色添加扩展。 `useLayoutExtensions = ["md"]` 使 `layout.md` 保留，与 `layout.nexy` 完全相同。
 
 | 领域 | 添加扩展 |
 |---|---|

@@ -23,6 +23,7 @@ class NexyConfig(NexyConfigModel):
 | `useHost` | `"0.0.0.0"` | bind address |
 | `useSslKeyfile`, `useSslCertfile` | `None` | serve HTTPS directly |
 | `useDevTools` | `True` | the toolbar `nexy dev` adds to every page (page info, routes, errors, config); `False` removes it. Never present in production |
+| `usePoweredByHeader` | `True` | add `x-powered-by: Nexy <version>` to every HTTP response; `False` leaves the header out. A header the application sets itself is kept |
 | `useHealth` | `False` | serve `GET /health/live` and `GET /health/ready` for load balancers and Kubernetes probes; see [Deploy](../deployment/README.md#built-in-endpoints) |
 | `useMaxBodySize` | `1048576` | the largest request body a worker reads, in bytes (1 MiB); a larger one is a `413`, and `0` turns the limit off. Raise it for a route that takes file uploads |
 | `useSiteUrl` | `None` | the public origin of the site, such as `"https://example.com"`; once set, Nexy serves `/sitemap.xml` and `/robots.txt`. See [Sitemap and robots.txt](../guides/sitemap.md) |

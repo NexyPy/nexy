@@ -22,6 +22,7 @@ class NexyConfig(NexyConfigModel):
 | `useHost` | `"0.0.0.0"` | lier l'adresse |
 | `useSslKeyfile`, `useSslCertfile` | `None` | servir HTTPS directement |
 | `useDevTools` | `True` | la barre d'outils `nexy dev` ajoute à chaque page (informations sur la page, itinéraires, erreurs, configuration) ; `False` le supprime. Jamais présent en production |
+| `usePoweredByHeader` | `True` | ajoutez `x-powered-by: Nexy <version>` à chaque réponse HTTP ; `False` laisse l'en-tête de côté. Un en-tête que l'application définit elle-même est conservé |
 | `useHealth` | `False` | servir `GET /health/live` et `GET /health/ready` pour les équilibreurs de charge et les sondes Kubernetes ; voir [Déployer](../deployment/README.md#built-in-endpoints) |
 | `useMaxBodySize` | `1048576` | le plus grand corps de requête lu par un travailleur, en octets (1 Mio) ; un plus grand est un `413`, et `0` désactive la limite. Élevez-le pour un itinéraire qui prend en charge les téléchargements de fichiers |
 | `useSiteUrl` | `None` | l'origine publique du site, telle que `"https://example.com"` ; une fois réglé, Nexy sert `/sitemap.xml` et `/robots.txt`. Voir [Plan du site et robots.txt](../guides/sitemap.md) |
@@ -48,7 +49,7 @@ class NexyConfig(NexyConfigModel):
 
 | Champ | Par défaut | Signification |
 |---|---|---|
-| `useRouter` | `None` | une instance ou une classe `APIRouter` montée à côté des routes basées sur des fichiers ; `None` signifie basé sur un fichier uniquement |
+| `useRouter` | `None` | une `APIRouter` instance ou classe montée à côté des routes basées sur des fichiers ; `None` signifie basé sur un fichier uniquement |
 | `excludeDirs` | `["templates", "extension", "docs"]` | répertoires ignorés lors de l'analyse des itinéraires |
 | `useAliases` | `None` | importer des alias, par ex. `{"@": "src"}` (`@/components/Counter.tsx` signifie `src/components/Counter.tsx`) ; `nx new` écrit celui que vous avez choisi, et Vite et `tsconfig.json` le suivent |
 
@@ -152,5 +153,5 @@ Ces champs existent dans `NexyConfigModel` mais aucun code ne les consomme. Leur
 ## Prochaines étapes
 
 - [i18n](../guides/i18n.md) : internationalisation
-- [Frontend](../guides/frontend.md) : `useFF` et la version client
+- [Frontend](../guides/frontend.md) : `useFF` et le build client
 - [Déployer](../deployment/README.md) : options de production
