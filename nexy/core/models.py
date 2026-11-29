@@ -173,6 +173,8 @@ class NexyConfigModel:
     useSslCertfile: str | None = None
     useWorkers: int = 0
     useDevTools: bool = True
+    # Name the framework in the X-Powered-By header of every HTTP response.
+    usePoweredByHeader: bool = True
     useHealth: bool = False
     # The largest request body a worker reads, in bytes (1 MiB); larger is a 413. 0: no limit.
     useMaxBodySize: int = 1024 * 1024
