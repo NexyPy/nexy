@@ -12,6 +12,8 @@ _MANIFEST = _CLIENT / ".vite" / "manifest.json"
 _PRODUCTION_MARKER = Path("__nexy__/nexy.prod")
 _HMR_CLIENT = Path(__file__).parent / "modules" / "runtime" / "hmr_client.html"
 _ENTRY_KEYS = ("__nexy__/main.ts", "/__nexy__/main.ts")
+_DEV_STYLESHEET = Path("src/globale.css")
+_UNO_CONFIG = Path("uno.config.ts")
 
 
 def Vite() -> str:
@@ -43,10 +45,10 @@ def _hmr_client() -> str:
     return _hmr_template().replace("/_nexy/hmr", public_url("/_nexy/hmr"))
 
 
-# The stylesheet needs to block the first paint in dev too, so the page is styled as soon as it is
-# visible. Vite serves a CSS request with an Accept of text/css as CSS, and the JS import in main.ts
-# keeps CSS hot reload working.
-_DEV_STYLESHEET = "/src/globale.css"
+# Vite injects CSS from JavaScript, after the first paint. The boot gate is the fallback for styles
+# that only exist in a virtual module (UnoCSS): the page stays hidden until main.ts has run, and the
+# timer lets a broken client show it anyway. A real stylesheet does not need the gate: a link holds
+# rendering until the CSS is there.
 BOOT_GATE_ID = "nexy-boot"
 _BOOT_GATE = (
     f'<style id="{BOOT_GATE_ID}">html{{visibility:hidden}}</style>'
@@ -55,21 +57,22 @@ _BOOT_GATE = (
 )
 
 
-def _needs_gate() -> bool:
-    """UnoCSS utilities only exist as a virtual module, so they still need the gate."""
-    return Path("uno.config.ts").is_file()
-
-
 def _development_tags() -> str:
-    stylesheet = public_url(_DEV_STYLESHEET)
-    gate = _BOOT_GATE if _needs_gate() else ""
     return f"""
-    <link rel="stylesheet" href="{stylesheet}" />
-    {gate}
+    {_dev_styles()}
     {_hmr_client()}
     <script type="module" src="{public_url("/@vite/client")}"></script>
     <script type="module" src="{public_url("/__nexy__/main.ts")}"></script>
     """
+
+
+def _dev_styles() -> str:
+    """A render-blocking stylesheet, or the gate when Vite only injects styles by script."""
+    if _UNO_CONFIG.is_file():
+        return _BOOT_GATE
+    if not _DEV_STYLESHEET.is_file():
+        return ""
+    return f'<link rel="stylesheet" href="{public_url("/src/globale.css?direct")}" />'
 
 
 def _production_tags() -> str:
