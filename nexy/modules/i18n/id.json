@@ -292,6 +292,11 @@
     "running_client": "Menjalankan tes klien dengan vitest",
     "ran_client": "Tes klien dijalankan dengan vitest"
   },
+  "telemetry": {
+    "disabled": "Telemetri dinonaktifkan",
+    "enabled": "Telemetri diaktifkan",
+    "help": "Telemetri penggunaan anonim"
+  },
   "tui": {
     "keys": {
       "back": "kembali",

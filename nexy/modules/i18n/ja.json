@@ -292,6 +292,11 @@
     "running_client": "vitest でクライアントのテストを実行中",
     "ran_client": "vitest でクライアントのテストを実行しました"
   },
+  "telemetry": {
+    "disabled": "テレメトリを無効化しました",
+    "enabled": "テレメトリを有効化しました",
+    "help": "匿名の利用状況テレメトリ"
+  },
   "tui": {
     "keys": {
       "back": "戻る",

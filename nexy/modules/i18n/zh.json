@@ -292,6 +292,11 @@
     "running_client": "正在用 vitest 运行客户端测试",
     "ran_client": "已用 vitest 运行客户端测试"
   },
+  "telemetry": {
+    "disabled": "遥测已禁用",
+    "enabled": "遥测已启用",
+    "help": "匿名使用遥测"
+  },
   "tui": {
     "keys": {
       "back": "返回",

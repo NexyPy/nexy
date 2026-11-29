@@ -292,6 +292,11 @@
     "running_client": "vitest से क्लाइंट टेस्ट चल रहे हैं",
     "ran_client": "vitest से क्लाइंट टेस्ट चल गए"
   },
+  "telemetry": {
+    "disabled": "टेलीमेट्री बंद",
+    "enabled": "टेलीमेट्री सक्षम",
+    "help": "अनाम उपयोग टेलीमेट्री"
+  },
   "tui": {
     "keys": {
       "back": "पीछे",
