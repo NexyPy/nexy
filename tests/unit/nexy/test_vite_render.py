@@ -10,6 +10,8 @@ from nexy.vite import Vite
 def vite_project(nexy_project, tmp_path: Path) -> Path:
     nexy_project("useVite = True")
     (tmp_path / "vite.config.ts").write_text("", encoding="utf-8")
+    (tmp_path / "src").mkdir(exist_ok=True)
+    (tmp_path / "src" / "globale.css").write_text("body{}", encoding="utf-8")
     return tmp_path
 
 
@@ -49,7 +51,7 @@ def test_dev_mode_serves_hmr_script() -> None:
 
 @pytest.mark.usefixtures("vite_project")
 def test_dev_mode_links_the_project_stylesheet() -> None:
-    assert '<link rel="stylesheet" href="/src/globale.css" />' in Vite()
+    assert '<link rel="stylesheet" href="/src/globale.css?direct" />' in Vite()
 
 
 @pytest.mark.usefixtures("vite_project")
