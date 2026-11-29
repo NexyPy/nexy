@@ -4,6 +4,7 @@ from typing import Any
 import typer
 
 from nexy.__version__ import __version__
+from nexy.helpers import telemetry
 from nexy.helpers.common.console import console
 from nexy.modules.cli.commands import (
     add,
@@ -21,6 +22,7 @@ from nexy.modules.cli.commands.migrate import migrate
 from nexy.modules.cli.commands.new import new
 from nexy.modules.cli.commands.routes import routes
 from nexy.modules.cli.commands.skills import skills
+from nexy.modules.cli.commands.telemetry import app as telemetry_app
 from nexy.modules.cli.overview import print_overview
 from nexy.modules.cli.terminal import keep_unicode_boxes, use_utf8_streams
 from nexy.modules.i18n import t
@@ -49,6 +51,9 @@ def main(
         raise typer.Exit
     if ctx.invoked_subcommand is None:
         print_overview()
+        return
+    if ctx.invoked_subcommand != "telemetry":
+        telemetry.record("command", command=ctx.invoked_subcommand)
 
 
 # (command, name when it is not the function's own, one-letter alias or None)
@@ -78,5 +83,6 @@ def _register(app: typer.Typer) -> None:
 
 
 _register(CLI)
+CLI.add_typer(telemetry_app, name="telemetry")
 
 __all__ = ["CLI"]
