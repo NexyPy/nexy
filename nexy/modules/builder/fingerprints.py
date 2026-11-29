@@ -35,6 +35,11 @@ def layout_chain_fingerprint(directory: Path) -> str:
     return _layout_chain_cache[key]
 
 
+def clear_layout_chain_cache() -> None:
+    """Drop layout stamps after a layout file changed, so pages see the new chain."""
+    _layout_chain_cache.clear()
+
+
 def file_fingerprint(file_path: Path) -> str:
     """Change fingerprint of a route file: stat plus its layout chain."""
     base = stat_fingerprint(file_path)
