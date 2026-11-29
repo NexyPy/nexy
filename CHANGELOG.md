@@ -5,6 +5,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versioning f
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-11-29
+
+### Added
+
+- **A single route can opt into client navigation in a server project.** A `.nexy` page sets `csr = True` in its frontmatter and a framework route starts with `// @nexy csr`. The mode travels through `meta.json`, the route table and `mode.auto.json`, and Nexy writes one client entry per CSR route group. Other pages keep full document responses (#661).
+- **A marked route group can own its document with a framework layout** while the root `layout.nexy` still serves the server pages. Navigation crosses the server and CSR boundary in both directions (#661).
+
+### Changed
+
+- **ISR entries are keyed by URL plus a fingerprint of layouts and CSS.** A layout or CSS edit makes a cached page stale immediately, `revalidate` purges the same key, and the watcher drops the layout chain stamps when a layout changes (#717).
+- **Dev CSS is linked in the head before first paint.** The boot gate is gone for ordinary projects. It stays only for UnoCSS, whose utilities exist as a virtual module (#715).
+- **A layout change reloads the page on HMR** instead of swapping the body, so the head and body stay in sync. Page edits keep the partial body update (#716).
+
+### Fixed
+
+- **Dev errors point at the `.nexy` source the developer edits.** Generated frames map back to the editable file and line, and a changed component drops its importers from `sys.modules` so Jinja no longer builds a stale context (#710).
+
+### Documentation
+
+- **`docs/routing/fbr/modes.md` and `docs/rendering/README.md` explain route-level CSR**, with regenerated translations for every site language (#661).
+
 ## [2.12.0] - 2026-11-28
 
 ### Added
