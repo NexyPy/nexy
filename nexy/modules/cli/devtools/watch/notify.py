@@ -7,6 +7,7 @@ import os
 import re
 import sys
 import time
+from pathlib import Path
 from typing import Any
 
 from rich.markup import escape
@@ -18,6 +19,7 @@ from nexy.helpers.common.console import console
 from nexy.helpers.common.log_line import tagged
 from nexy.helpers.fs.vfs import VFS
 from nexy.helpers.server.access_log import format_duration
+from nexy.modules.builder import fingerprints
 from nexy.modules.i18n import t
 from nexy.modules.runtime.hmr import HMR_MANAGER
 
@@ -62,6 +64,8 @@ def _dependent_modules(module: str) -> set[str]:
 
 def forget_compiled_page(path: str) -> None:
     """Drop a compiled module and every module that imports it, so requests reload them."""
+    if Path(path).name.startswith("layout."):
+        fingerprints.clear_layout_chain_cache()
     if not path.endswith(PAGE_SUFFIXES):
         return
     stale = {_compiled_module(path), *_dependent_modules(_compiled_module(path))}
