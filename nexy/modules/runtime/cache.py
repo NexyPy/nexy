@@ -40,6 +40,28 @@ def _path_key(path: str) -> str:
     return hashlib.sha256(path.encode("utf-8")).hexdigest()
 
 
+def _project_fingerprint() -> str:
+    """Hash the files whose change alters rendered HTML outside a page itself."""
+    digest = hashlib.sha256()
+    files: list[Path] = []
+    source = Path("src")
+    if source.is_dir():
+        files.extend(sorted(source.rglob("*.css")))
+    routes = Path(Config.ROUTER_PATH)
+    if routes.is_dir():
+        files.extend(sorted(routes.rglob("layout.*")))
+    for file in files:
+        if file.is_file():
+            digest.update(file.as_posix().encode("utf-8"))
+            digest.update(file.read_bytes())
+    return digest.hexdigest()[:16]
+
+
+def cache_key(path: str) -> str:
+    """A URL path together with the layout and CSS used to render it."""
+    return f"{path}|{_project_fingerprint()}"
+
+
 _REDIS_PREFIX = "nexy:isr:"
 
 

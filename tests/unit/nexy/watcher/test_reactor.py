@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from nexy.helpers.fs.vfs import VFS
+from nexy.modules.builder import fingerprints
 from nexy.modules.cli.devtools.watch import notify
 from nexy.modules.cli.devtools.watch.changes import FileChange
 from nexy.modules.cli.devtools.watch.reactor import ChangeReactor
@@ -283,6 +284,11 @@ class TestCompiledModules:
         monkeypatch.setattr(notify, "sys", fake)
         notify.forget_compiled_page(path)
         assert list(fake.modules) == ["__nexy__.src"]
+
+    def test_a_layout_change_clears_the_layout_chain_cache(self, monkeypatch):
+        monkeypatch.setitem(fingerprints._layout_chain_cache, "src/routes", "stale")
+        notify.forget_compiled_page("src/routes/layout.nexy")
+        assert "src/routes" not in fingerprints._layout_chain_cache
 
     def test_a_parent_that_imports_the_changed_component_is_forgotten(self, monkeypatch):
         vfs = self._FakeVFS(

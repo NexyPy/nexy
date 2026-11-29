@@ -80,6 +80,36 @@ def fake_redis_import(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
+def test_the_cache_key_tracks_layout_content(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.chdir(tmp_path)
+    routes = tmp_path / "src" / "routes"
+    routes.mkdir(parents=True)
+    layout = routes / "layout.nexy"
+    layout.write_text("first layout", encoding="utf-8")
+    first = cache_module.cache_key("/blog")
+    layout.write_text("second layout", encoding="utf-8")
+    assert cache_module.cache_key("/blog") != first
+
+
+def test_the_cache_key_ignores_layout_directories(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.chdir(tmp_path)
+    routes = tmp_path / "src" / "routes"
+    routes.mkdir(parents=True)
+    first = cache_module.cache_key("/blog")
+    (routes / "layout.backup").mkdir()
+    assert cache_module.cache_key("/blog") == first
+
+
+def test_the_cache_key_tracks_css_content(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "src").mkdir()
+    css = tmp_path / "src" / "globale.css"
+    css.write_text("body{}", encoding="utf-8")
+    first = cache_module.cache_key("/blog")
+    css.write_text("body{color:red}", encoding="utf-8")
+    assert cache_module.cache_key("/blog") != first
+
+
 class TestMemoryStore:
     def test_the_memory_store_satisfies_the_protocol(self):
         assert isinstance(RevalidateCache(), ISRCache)
