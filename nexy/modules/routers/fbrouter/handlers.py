@@ -15,7 +15,7 @@ from fastapi import Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, Response, StreamingResponse
 
-from nexy.modules.runtime.cache import CacheEntry, ISRCache, get_isr_cache
+from nexy.modules.runtime.cache import CacheEntry, ISRCache, cache_key, get_isr_cache
 
 _CASTS: dict[Any, Callable[[str], Any]] = {int: int, float: float}
 _INHERITED = ("__nexy_guards__", "__nexy_middlewares__")
@@ -139,7 +139,7 @@ class _IncrementalPage:
 
     async def handle(self, request: Request) -> HTMLResponse:
         """Serve the page of this URL: each URL of a dynamic route is cached on its own."""
-        key, params = request.scope["path"], dict(request.path_params)
+        key, params = cache_key(request.scope["path"]), dict(request.path_params)
         entry = self._read(key)
         if entry is None:
             return self.response(self._store(key, self._render(params)))

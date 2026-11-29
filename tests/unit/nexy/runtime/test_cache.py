@@ -1,6 +1,7 @@
 import asyncio
 import time
 import types
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -111,6 +112,21 @@ class TestIsrHandler:
         assert second == "<h1>Blog 1</h1>"  # cached, no re-render
         assert len(calls) == 1
 
+    def test_a_layout_change_makes_the_cached_page_stale(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ):
+        monkeypatch.chdir(tmp_path)
+        routes = tmp_path / "src" / "routes"
+        routes.mkdir(parents=True)
+        layout = routes / "layout.nexy"
+        layout.write_text("first layout", encoding="utf-8")
+        self._reset()
+        calls: list[int] = []
+        handler = self._handler(60, calls)
+        assert asyncio.run(self._fetch(handler)) == "<h1>Blog 1</h1>"
+        layout.write_text("second layout", encoding="utf-8")
+        assert asyncio.run(self._fetch(handler)) == "<h1>Blog 2</h1>"
+
     def test_stale_regens_in_background_but_serves_stale(self):
         self._reset()
         calls: list[int] = []
@@ -129,7 +145,7 @@ class TestIsrHandler:
 
     def test_a_stale_page_keeps_the_same_header(self):
         self._reset()
-        REVALIDATE_CACHE._entries["/blog"] = CacheEntry("old", 0.0, 60)
+        REVALIDATE_CACHE._entries[handlers.cache_key("/blog")] = CacheEntry("old", 0.0, 60)
         response = asyncio.run(self._response(self._handler(60, [])))
         assert response.headers["cache-control"] == (
             "public, s-maxage=60, stale-while-revalidate=60"
