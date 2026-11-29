@@ -18,6 +18,7 @@
 | `nx format` | `nx f` | 格式 Python（ruff）、JS/TS（更漂亮）、`.nexy` 文件 |
 | `nx test` | - | 运行 pytest； `--client` 添加 vitest |
 | `nx routes` | - | 列出应用程序路由、HTTP 方法、路径和源文件 |
+| `nx telemetry` | - | 显示、禁用或启用匿名 CLI 事件（`status`、`disable`、`enable`） |
 | `nx skills` | - | 添加或刷新编码代理的技能 `AGENTS.md` 和 `CLAUDE.md` |
 
 ## `nx routes`
@@ -31,6 +32,16 @@ nx routes
 ```
 
 如果没有找到应用程序路径，则打印 `No routes found.`。
+
+## `nx telemetry`
+
+```bash
+nx telemetry status
+nx telemetry disable
+nx telemetry enable
+```
+
+`status` 打印 `enabled` 或 `disabled`。 `disable` 和 `enable` 保留 `~/.nexy/telemetry.json`中的选择。有关记录的内容以及如何使用环境变量选择退出，请参阅[遥测](../guides/telemetry.md)。
 
 ## `nx add` 带有模块
 
@@ -49,7 +60,7 @@ nx routes
 | `dev`，`start` | `--open`，`-o` | off - 服务器应答后在本地地址上打开浏览器 |
 | `build` | `--check` | off - 构建后运行 ruff 和 mypy |
 | `format` | `--check` | off - 报告而不是重写 |
-| `test` | `--client` | off - 还运行 vitest 而不是单独运行 pytest |
+| `test` | `--client` | off - 也运行 vitest 而不是单独运行 pytest |
 | `test` | `--no-server` | on - 当您只想进行客户端测试时跳过 pytest |
 | `new` | `--template`，`-t` | none - 克隆注册模板而不提示 |
 | `new` | `--no-agents` | 特工 - 跳过 `AGENTS.md` 和特工技能 |
@@ -69,7 +80,7 @@ nx routes
 
 ## `nx dev` 运行时出错
 
-保存损坏的文件永远不会停止服务器。报告具有语法错误的 `.py` 文件及其文件和行，并且服务器将继续提供最后一个工作版本，直到您修复它：
+保存损坏的文件永远不会停止服务器。报告带有语法错误的 `.py` 文件及其文件和行，并且服务器将继续提供最后一个工作版本，直到您修复它：
 
 ```text
   nexy » error  src/routes/users.py:3
@@ -89,7 +100,7 @@ nx routes
 
 ## `nx new` 的问题
 
-`nx new` 按此顺序询问：基于文件的路由器、项目类型（Web 或 API）、客户端路由、客户端框架、如何设置应用程序样式、导入别名、ORM、数据库和数据库 URL。每个选项都有一个简短的描述，并且当前选项会突出显示。不适用的问题将被跳过（API 项目没有框架或样式；选择 **无数据库**，因为 ORM 会跳过数据库和 URL）。使用箭头键（或 `j`/`k`或数字）移动，使用 `enter`确认，使用左箭头键或 `esc`返回上一个问题，使用 `ctrl+c`退出。
+`nx new` 按此顺序询问：基于文件的路由器、项目类型（Web 或 API）、客户端路由、客户端框架、如何设置应用程序样式、导入别名、ORM、数据库和数据库 URL。每个选项都有一个简短的描述，并且当前选项会突出显示。不适用的问题将被跳过（API 项目没有框架或样式；选择 **无数据库**，因为 ORM 会跳过数据库和 URL）。使用箭头键（或 `j`/`k`或数字）移动，使用 `enter`确认，使用左箭头键或 `esc`返回上一题，使用 `ctrl+c`退出。
 
 | 问题 | 选择 |
 |---|---|
@@ -118,7 +129,7 @@ nx routes
 
 ## 建立行为
 
-`nx build` 编译路由，然后在 `useVite` 打开时捆绑客户端。
+`nx build` 编译路由，然后在 `useVite` 开启时捆绑客户端。
 
 > [!NOTE]
 > 没有 `--static` 标志。静态托管是一种部署选择，而不是构建模式 - 请参阅[部署](../deployment/README.md)。

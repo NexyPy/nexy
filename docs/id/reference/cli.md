@@ -12,12 +12,13 @@ Binernya adalah `nx` (juga dipasang sebagai `nexy`). `uvx nexy new` membuat proy
 | `nx new` | `nx n` | perancah sebuah proyek |
 | `nx init` | `nx i` | tambahkan Nexy ke proyek yang sudah ada |
 | `nx add` | - | tambahkan komponen UI, modul registri seperti `@acme/auth`, URL, atau platform seperti `vercel` |
-| `nx publish` | - | memvalidasi modul dan menerbitkan satu rilis ke registri |
+| `nx publish` | - | validasi modul dan publikasikan satu rilis ke registri |
 | `nx migrate` | `nx m` | membuat atau menerapkan migrasi database dengan Alembic atau Aerich |
 | `nx check` | `nx c` | ketik-periksa: mypy di Python, `tsc` di TypeScript |
 | `nx format` | `nx f` | format file Python (ruff), JS/TS (lebih cantik), `.nexy` |
 | `nx test` | - | jalankan pytest; `--client` menambahkan vitest |
 | `nx routes` | - | daftar rute aplikasi, metode HTTP, jalur dan file sumber |
+| `nx telemetry` | - | menampilkan, menonaktifkan, atau mengaktifkan peristiwa CLI anonim (`status`, `disable`, `enable`) |
 | `nx skills` | - | menambah atau menyegarkan keterampilan, `AGENTS.md` dan `CLAUDE.md` untuk agen pengkodean |
 
 ## `nx routes`
@@ -31,6 +32,16 @@ nx routes
 ```
 
 Jika tidak ada rute aplikasi yang ditemukan, ia akan mencetak `No routes found.`.
+
+## `nx telemetry`
+
+```bash
+nx telemetry status
+nx telemetry disable
+nx telemetry enable
+```
+
+`status` mencetak `enabled` atau `disabled`. `disable` dan `enable` simpan pilihan di `~/.nexy/telemetry.json`. Lihat [Telemetri](../guides/telemetry.md) untuk mengetahui apa yang dicatat dan cara memilih untuk tidak ikut serta dalam variabel lingkungan.
 
 ## `nx add` dengan modul
 
@@ -50,7 +61,7 @@ Jalankan `nx publish` dari direktori modul dengan `nx.toml` yang valid, token re
 | `build` | `--check` | off - menjalankan ruff dan mypy setelah build |
 | `format` | `--check` | mati - laporkan alih-alih menulis ulang |
 | `test` | `--client` | off - jalankan juga vitest alih-alih pytest saja |
-| `test` | `--no-server` | aktif - lewati pytest bila Anda hanya ingin pengujian klien |
+| `test` | `--no-server` | aktif - lewati pytest bila Anda hanya menginginkan pengujian klien |
 | `new` | `--template`, `-t` | tidak ada - mengkloning templat terdaftar tanpa diminta |
 | `new` | `--no-agents` | agen aktif - lewati `AGENTS.md` dan keterampilan agen |
 | `add` | `--ui`, `--url` | off - memaksakan nama registri atau URL jika tidak jelas |
@@ -135,5 +146,5 @@ python scripts/audit_dependencies.py # supply-chain audit against the lock
 ## Langkah selanjutnya
 
 - [Memulai](../getting-started/quick-start.md): proyek pertama
-- [Pengujian](../guides/testing.md): apa yang `nx test` jalankan
+- [Pengujian](../guides/testing.md): apa yang `nx test` dijalankan
 - [Penerapan](../deployment/README.md): `build` dan `start` dalam produksi

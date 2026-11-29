@@ -18,7 +18,8 @@ O binário é `nx` (também instalado como `nexy`). `uvx nexy new` cria um proje
 | `nx format` | `nx f` | formato Python (ruff), JS/TS (mais bonito), `.nexy` arquivos |
 | `nx test` | - | execute pytest; `--client` adiciona vitest |
 | `nx routes` | - | listar rotas de aplicativos, métodos HTTP, caminhos e arquivos de origem |
-| `nx skills` | - | adicione ou atualize as habilidades `AGENTS.md` e `CLAUDE.md` para agentes de codificação |
+| `nx telemetry` | - | mostrar, desabilitar ou habilitar eventos CLI anônimos (`status`, `disable`, `enable`) |
+| `nx skills` | - | adicione ou atualize as habilidades, `AGENTS.md` e `CLAUDE.md` para agentes de codificação |
 
 ## `nx routes`
 
@@ -31,6 +32,16 @@ nx routes
 ```
 
 Se nenhuma rota de aplicação for encontrada, ele imprime `No routes found.`.
+
+## `nx telemetry`
+
+```bash
+nx telemetry status
+nx telemetry disable
+nx telemetry enable
+```
+
+`status` imprime `enabled` ou `disabled`. `disable` e `enable` mantêm a escolha em `~/.nexy/telemetry.json`. Consulte [Telemetria](../guides/telemetry.md) para saber o que é registrado e como cancelar uma variável de ambiente.
 
 ## `nx add` com um módulo
 
@@ -65,7 +76,7 @@ Execute `nx publish` de um diretório de módulo com um válido `nx.toml`, um to
 
 ## Saída
 
-Etapas longas (instalação de pacotes, compilação, empacotamento) mostram um botão giratório com o tempo decorrido e a última linha que o comando imprimiu, depois deixa uma linha para trás, como uv faz: `Synced .venv with uv in 1.4s`. Um grupo de etapas (as instalações de `nx new`) também mostra uma barra de progresso e o número de etapas concluídas, `2/5`. Uma etapa com falha é uma linha `error:` com sua causa, `cause: exit 1 after 2.1s`, seguida pelas últimas linhas da saída do comando em vez de ocultá-la. Algo para observar diz `warning: ...` e o que fazer a seguir `hint: ...`. Os logs de desenvolvimento são lidos `GET » /about 200 in 12ms` para solicitações e `vite » ...` para Vite.
+Etapas longas (instalação de pacotes, compilação, empacotamento) mostram um botão giratório com o tempo decorrido e a última linha que o comando imprimiu, depois deixa uma linha para trás, como uv faz: `Synced .venv with uv in 1.4s`. Um grupo de etapas (as instalações de `nx new`) também mostra uma barra de progresso e o número de etapas concluídas, `2/5`. Uma etapa com falha é uma linha `error:` com sua causa, `cause: exit 1 after 2.1s`, seguida pelas últimas linhas da saída do comando em vez de ocultá-la. Algo para olhar diz `warning: ...` e o que fazer a seguir `hint: ...`. Os logs de desenvolvimento são lidos `GET » /about 200 in 12ms` para solicitações e `vite » ...` para Vite.
 
 ## Erros durante a execução de `nx dev`
 
@@ -96,7 +107,7 @@ Um arquivo que analisa, mas falha quando o aplicativo é carregado (uma importa�
 | Alias de importação | `@` (`@/components/...` aponta para `src/`) ou outro prefixo como `~` ou `#app` |
 | Estilo | Tailwind CSS, UnoCSS, Vanilla CSS, Outro (sem ferramenta CSS, mesma folha de estilo simples do Vanilla) |
 | ORM | SQLModel, SQLAlchemy, Tortoise-ORM, sem banco de dados |
-| Banco de dados (com um ORM) | SQLite, PostgreSQL, Neon, MySQL/MariaDB, Outro (você digita a URL) |
+| Banco de dados (com um ORM) | SQLite, PostgreSQL, Neon, MySQL / MariaDB, Outro (você digita a URL) |
 
 O driver de banco de dados para o ORM escolhido é instalado com ele (`psycopg`, `pymysql`, `asyncpg` ou `aiomysql`), e a URL é gravada em `.env`.
 

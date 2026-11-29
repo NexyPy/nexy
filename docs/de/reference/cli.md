@@ -18,6 +18,7 @@ Die Binärdatei ist `nx` (auch als `nexy` installiert). `uvx nexy new` erstellt 
 | `nx format` | `nx f` | Formatieren Sie Python (Ruff), JS/TS (hübscher), `.nexy` Dateien |
 | `nx test` | - | lauf pytest; `--client` fügt vitest hinzu |
 | `nx routes` | - | Listen Sie Anwendungsrouten, HTTP-Methoden, Pfade und Quelldateien auf |
+| `nx telemetry` | - | anonyme CLI-Ereignisse anzeigen, deaktivieren oder aktivieren (`status`, `disable`, `enable`) |
 | `nx skills` | - | Fügen Sie die Fähigkeiten `AGENTS.md` und `CLAUDE.md` für Codierungsagenten hinzu oder aktualisieren Sie sie |
 
 ## `nx routes`
@@ -32,9 +33,19 @@ nx routes
 
 Wenn keine Anwendungsrouten gefunden werden, wird `No routes found.` gedruckt.
 
+## `nx telemetry`
+
+```bash
+nx telemetry status
+nx telemetry disable
+nx telemetry enable
+```
+
+`status` druckt `enabled` oder `disabled`. `disable` und `enable` behalten die Auswahl in `~/.nexy/telemetry.json`. Unter [Telemetrie](../guides/telemetry.md) erfahren Sie, was aufgezeichnet wird und wie Sie sich mit einer Umgebungsvariablen abmelden können.
+
 ## `nx add` mit einem Modul
 
-Ein Namespace-Argument wie `@acme/auth` oder `@acme/auth@1.2.0` installiert eine Version aus der Modulregistrierung anstelle einer UI-Komponente. Es überprüft die Prüfsumme und die Kompatibilität, schreibt nur die Dateien, die das Modul deklariert, installiert seine Abhängigkeiten und wendet seine Konfigurations-Hooks an. Die Installation ist in `.nexy/modules.json` aufgezeichnet. Migrationen laufen nur mit `--migrate`. Informationen zu Upgrades, Pins und Vertrauenseinstellungen finden Sie unter [Module installieren](../guides/install-modules.md).
+Ein Namespace-Argument wie `@acme/auth` oder `@acme/auth@1.2.0` installiert eine Version aus der Modulregistrierung anstelle einer UI-Komponente. Es überprüft die Prüfsumme und die Kompatibilität, schreibt nur die Dateien, die das Modul deklariert, installiert seine Abhängigkeiten und wendet seine Konfigurations-Hooks an. Die Installation ist in `.nexy/modules.json` aufgezeichnet. Migrationen laufen nur mit `--migrate`. Siehe [Module installieren](../guides/install-modules.md) für Upgrades, Pins und Vertrauenseinstellungen.
 
 ## `nx publish`
 
@@ -50,7 +61,7 @@ Führen Sie `nx publish` aus einem Modulverzeichnis mit einem gültigen `nx.toml
 | `build` | `--check` | off – führt ruff und mypy nach dem Build aus |
 | `format` | `--check` | aus – melden statt umschreiben |
 | `test` | `--client` | off - Führen Sie auch vitest anstelle von pytest allein aus |
-| `test` | `--no-server` | on – Überspringen Sie pytest, wenn Sie nur Clienttests wünschen |
+| `test` | `--no-server` | on – Überspringen Sie pytest, wenn Sie nur Client-Tests wünschen |
 | `new` | `--template`, `-t` | none – Klonen Sie eine registrierte Vorlage ohne Eingabeaufforderungen |
 | `new` | `--no-agents` | Agenten ein – überspringen `AGENTS.md` und die Agentenfähigkeiten |
 | `add` | `--ui`, `--url` | off – erzwingt einen Registrierungsnamen oder eine URL, wenn diese nicht eindeutig ist |
@@ -65,11 +76,11 @@ Führen Sie `nx publish` aus einem Modulverzeichnis mit einem gültigen `nx.toml
 
 ## Ausgabe
 
-Bei langen Schritten (Pakete installieren, kompilieren, bündeln) wird ein Spinner mit der verstrichenen Zeit und der letzten Zeile angezeigt, die der Befehl ausgegeben hat. Lassen Sie dann eine Zeile stehen, wie es uv tut: `Synced .venv with uv in 1.4s`. Eine Gruppe von Schritten (die Installationen von `nx new`) zeigt auch einen Fortschrittsbalken und die Anzahl der abgeschlossenen Schritte an, `2/5`. Ein fehlgeschlagener Schritt ist eine `error:`-Zeile mit ihrer Ursache, `cause: exit 1 after 2.1s`, gefolgt von den letzten Zeilen der Befehlsausgabe, anstatt sie auszublenden. Etwas, das Sie sich ansehen sollten, lautet `warning: ...` und was als nächstes zu tun ist `hint: ...`. Die Entwicklungsprotokolle lauten `GET » /about 200 in 12ms` für Anfragen und `vite » ...` für Vite.
+Bei langen Schritten (Pakete installieren, kompilieren, bündeln) wird ein Kreisel mit der verstrichenen Zeit und der letzten Zeile angezeigt, die der Befehl ausgegeben hat. Lassen Sie dann eine Zeile stehen, wie es uv tut: `Synced .venv with uv in 1.4s`. Eine Gruppe von Schritten (die Installationen von `nx new`) zeigt auch einen Fortschrittsbalken und die Anzahl der abgeschlossenen Schritte an, `2/5`. Ein fehlgeschlagener Schritt ist eine `error:`-Zeile mit ihrer Ursache, `cause: exit 1 after 2.1s`, gefolgt von den letzten Zeilen der Befehlsausgabe, anstatt sie auszublenden. Etwas, das Sie sich ansehen sollten, lautet `warning: ...` und was als nächstes zu tun ist `hint: ...`. Die Entwicklungsprotokolle lauten `GET » /about 200 in 12ms` für Anfragen und `vite » ...` für Vite.
 
 ## Fehler beim Ausführen von `nx dev`
 
-Das Speichern einer beschädigten Datei stoppt niemals den Server. Eine `.py`-Datei mit einem Syntaxfehler wird mit ihrer Datei und Zeile gemeldet, und der Server stellt weiterhin die letzte funktionierende Version bereit, bis Sie den Fehler beheben:
+Das Speichern einer beschädigten Datei stoppt niemals den Server. Eine `.py`-Datei mit einem Syntaxfehler wird mit ihrer Datei und Zeile gemeldet und der Server stellt weiterhin die letzte funktionierende Version bereit, bis Sie den Fehler beheben:
 
 ```text
   nexy » error  src/routes/users.py:3
