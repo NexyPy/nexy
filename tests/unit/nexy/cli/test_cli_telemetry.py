@@ -16,7 +16,7 @@ _EVENTS = Path(".nexy/telemetry.jsonl")
 
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(telemetry, "_directory", lambda: tmp_path / ".nexy")
     return tmp_path
 
 
