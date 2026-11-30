@@ -20,7 +20,7 @@ class NexyConfig(NexyConfigModel):
 | Ekstensi | Diberikan |
 |---|---|
 | `.nexy`, `.md` | oleh Nexy pada waktu permintaan |
-| `.mdx`, `.tsx`, `.jsx`, `.vue`, `.svelte` | oleh kerangka klien; dipra-render ke HTML pada waktu pembuatan, kemudian diambil alih oleh bundel klien |
+| `.mdx`, `.tsx`, `.jsx`, `.vue`, `.svelte` | oleh kerangka klien; dirender sebelumnya ke HTML pada waktu pembuatan, kemudian diambil alih oleh bundel klien |
 
 Rute kerangka kerja adalah halaman normal, bukan pulau khusus klien: HTML sudah ada sebelum bundel berjalan, jadi pengecatan pertama tidak menunggu JavaScript.
 
@@ -51,7 +51,7 @@ Vite membangun bundel klien; HTML server dari setiap halaman komponen ditulis pa
 
 ## Penataan gaya
 
-`nexy new` meminta mode gaya dan mengaturnya untuk kerangka klien yang Anda pilih: Tailwind, UnoCSS atau CSS biasa. Token desain (warna, font, tema gelap) adalah variabel CSS di `src/globale.css`, file yang dibuat oleh scaffold.
+`nexy new` meminta mode gaya dan mengaturnya untuk kerangka klien yang Anda pilih: Tailwind, UnoCSS atau CSS biasa. Token desain (warna, font, tema gelap) adalah variabel CSS di `src/globale.css`, file yang dibuat oleh scaffold. Dalam pengembangan, Nexy menautkan file tersebut sebagai stylesheet di kepala halaman, sehingga browser melukis halaman yang diberi gaya alih-alih menampilkan HTML sebelum CSS tiba. UnoCSS mempertahankan gerbang boot pendek karena utilitasnya berada dalam modul virtual yang hanya didapat browser dari klien.
 
 | Modus | Halaman awal ditulis dengan |
 |---|---|

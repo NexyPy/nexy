@@ -34,7 +34,7 @@ def test_dev_page_links_the_stylesheet(mixed_stack, page: Page) -> None:
           return link ? link.getAttribute('href') : null;
         }"""
     )
-    assert href == "/src/globale.css"
+    assert href == "/src/globale.css?direct"
 
 
 @pytest.mark.e2e

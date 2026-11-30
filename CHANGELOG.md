@@ -5,6 +5,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versioning f
 
 ## [Unreleased]
 
+## [2.14.0] - 2026-11-29
+
+### Added
+
+- **Every HTTP response names Nexy in `x-powered-by`.** The header carries the running version, and a project can leave it out with `usePoweredByHeader = False` in `nexyconfig.py`. A header the application sets itself is kept.
+- **CLI telemetry stays on the machine.** Each command writes one anonymous event with its name, the framework version and the OS to `~/.nexy/telemetry.jsonl`. Set `NEXY_TELEMETRY_DISABLED=1` or run `nx telemetry disable` to stop it, and `NEXY_TELEMETRY_DEBUG=1` to print an event without writing it. An explicit `NEXY_TELEMETRY_ENDPOINT` is the only way a request leaves the machine.
+- **`nx telemetry status`, `nx telemetry disable` and `nx telemetry enable`** read and change the saved choice.
+
+### Fixed
+
+- **The stylesheet blocks the first paint in `nx dev`.** The generated head links `src/globale.css?direct` before the scripts, so Tailwind styles are there when the page becomes visible. The visibility gate remains only for UnoCSS, whose utilities live in a virtual module.
+
+### Documentation
+
+- **`docs/guides/telemetry.md` explains the local events, the opt-out and the debug mode**; the CLI reference lists the three telemetry commands, the config reference describes `usePoweredByHeader`, and the frontend guide explains the render-blocking stylesheet in dev.
+
 ## [2.13.0] - 2026-11-29
 
 ### Added

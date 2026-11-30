@@ -1,6 +1,6 @@
 # Interfaz
 
-Nexy no envía su propio sistema de componentes para el cliente. Se basa en Vite: React, Vue, Svelte, Solid y Preact son ​​compatibles, y las páginas básicas funcionan sin ningún marco de cliente.
+Nexy no envía su propio sistema de componentes para el cliente. Se basa en Vite: React, Vue, Svelte, Solid y Preact son compatibles, y las páginas básicas funcionan sin ningún marco de cliente.
 
 ## Habilitar un marco
 
@@ -51,14 +51,14 @@ Vite construye el paquete de cliente; El HTML del servidor de cada página compo
 
 ## Estilo
 
-`nexy new` solicita un modo de estilo y lo configura para el marco de trabajo del cliente que elijas: Tailwind, UnoCSS o CSS simple. Los tokens de diseño (colores, fuentes, el tema oscuro) son variables CSS en `src/globale.css`, el archivo que crea el andamio.
+`nexy new` solicita un modo de estilo y lo configura para el marco de trabajo del cliente que elijas: Tailwind, UnoCSS o CSS simple. Los tokens de diseño (colores, fuentes, el tema oscuro) son variables CSS en `src/globale.css`, el archivo que crea el andamio. En desarrollo, Nexy vincula ese archivo como una hoja de estilo en el encabezado de la página, por lo que el navegador pinta una página con estilo en lugar de mostrar el HTML antes de que llegue el CSS. UnoCSS mantiene una puerta de arranque corta porque sus utilidades se encuentran en un módulo virtual que el navegador solo obtiene del cliente.
 
 | Modo | Las páginas iniciales están escritas con |
 |---|---|
 | Tailwind, UnoCSS | clases de utilidad en el marcado, con los tokens asignados a nombres de clases |
 | CSS simple | nombres de clases semánticas y CSS en `src/globale.css` |
 
-Siga el modo de su proyecto cuando agregue una página: clases de utilidad en un proyecto de utilidad, CSS en uno de CSS simple. Mantenga el CSS del componente que las utilidades no puedan expresar en el bloque `<style>` del componente. En un proyecto de servidor (`.nexy` páginas) UnoCSS lee los `.nexy` archivos de clases; Tailwind los encuentra por sí solo.
+Siga el modo de su proyecto cuando agregue una página: clases de utilidad en un proyecto de utilidad, CSS en uno de CSS simple. Mantenga el CSS del componente que las utilidades no puedan expresar en el bloque `<style>` del componente. En un proyecto de servidor (`.nexy` páginas) UnoCSS lee los `.nexy` archivos de las clases; Tailwind los encuentra por sí solo.
 
 ## Fuentes, imágenes, guiones.
 

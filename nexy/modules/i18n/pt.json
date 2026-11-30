@@ -292,6 +292,11 @@
     "running_client": "Executando os testes do cliente com vitest",
     "ran_client": "Testes do cliente executados com vitest"
   },
+  "telemetry": {
+    "disabled": "Telemetria desativada",
+    "enabled": "Telemetria ativada",
+    "help": "Telemetria de uso anônima"
+  },
   "tui": {
     "keys": {
       "back": "voltar",

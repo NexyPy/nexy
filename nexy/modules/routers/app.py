@@ -23,6 +23,7 @@ from nexy.helpers.server.devtools import DevToolsMiddleware
 from nexy.helpers.server.devtools.state import setup_devtools
 from nexy.helpers.server.head_requests import HeadRequestsMiddleware
 from nexy.helpers.server.health import HealthMiddleware
+from nexy.helpers.server.powered_by import PoweredByMiddleware
 from nexy.helpers.server.rate_limit import RateLimitMiddleware
 from nexy.helpers.server.security_headers import SecurityHeadersMiddleware
 from nexy.modules.routers.actions.engine import ACTION_ENGINE
@@ -98,6 +99,12 @@ def _add_rate_limit(server: FastAPI, setting: dict[str, Any] | None) -> None:
     """Over the body limit: a refused client costs nothing. Under the log: it shows the 429."""
     if setting:
         server.add_middleware(RateLimitMiddleware, **setting)
+
+
+def _add_powered_by(server: FastAPI, enabled: bool) -> None:
+    """Name the framework on every response, unless the application opts out."""
+    if enabled:
+        server.add_middleware(PoweredByMiddleware)
 
 
 def _with_base_path(app: ASGIApp) -> ASGIApp:
@@ -186,6 +193,7 @@ class AppServer:
         _add_rate_limit(server, self.config.useRateLimit)
         # Added last, so outermost: it times everything below it.
         _add_access_log(server)
+        _add_powered_by(server, self.config.usePoweredByHeader)
         if not is_dev():
             server.add_middleware(SecurityHeadersMiddleware)
         # Outermost of all: a probe is answered before the host check and the HTTPS redirect.

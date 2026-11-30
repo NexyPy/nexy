@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from nexy.core.config import Config
+from nexy.helpers.fs.vfs import VFS
 
 # The CLI speaks the language of the shell; the tests read its English messages, whatever the
 # locale of the machine that runs them. Set here so subprocesses inherit it too.
@@ -25,19 +26,25 @@ def nexy_project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
       user config stays local to its test;
     - class attributes mutated by Config._load are restored from a snapshot;
     - the synthetic ``nexyconfig`` module is dropped from sys.modules;
-    - cached ``src`` project modules are cleared between temporary projects.
+    - cached ``src`` and ``__nexy__`` modules and the VFS are cleared between projects.
     """
     class_snapshot = {k: v for k, v in vars(Config).items() if not k.startswith("__")}
     monkeypatch.chdir(tmp_path)
 
-    def clear_project_modules() -> None:
-        """Remove cached modules belonging to temporary ``src`` projects."""
+    def clear_project_state() -> None:
+        """Drop everything a previous temporary project left behind.
+
+        Compiled pages live in the virtual package, and the VFS indexes ``__nexy__`` paths
+        from the cwd when its singleton is created. Keeping either makes the next `nx routes`
+        read a source that is no longer in the new project's VFS.
+        """
         for name in list(sys.modules):
-            if name == "src" or name.startswith("src."):
+            if name.split(".", 1)[0] in {"src", "__nexy__"}:
                 sys.modules.pop(name, None)
+        VFS().clear()
 
     def configure(attrs: str = "", imports: str = "") -> None:
-        clear_project_modules()
+        clear_project_state()
 
         Config._instance = None
         Config._loaded = False
@@ -61,7 +68,7 @@ def nexy_project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
     yield configure
 
-    clear_project_modules()
+    clear_project_state()
     sys.modules.pop("nexyconfig", None)
 
     current_keys = {k for k in vars(Config) if not k.startswith("__")}

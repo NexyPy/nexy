@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from nexy.modules.cli.init.template_setup import _render_local_template
-from nexy.vite import _development_tags
+from nexy.vite import _BOOT_GATE, _development_tags
 
 FRAMEWORKS = [("none", False), ("react", False), ("react", True), ("vue", True), ("svelte", True)]
 ROUTE_EXT = {"none": "nexy", "react": "tsx", "vue": "vue", "svelte": "svelte"}
@@ -140,18 +140,64 @@ class TestSwitch:
 
 
 class TestNoFlashOfUnstyledPage:
-    def test_development_links_the_stylesheet(self, monkeypatch, tmp_path):
-        monkeypatch.chdir(tmp_path)
-        assert 'href="/src/globale.css"' in _development_tags()
+    def test_the_fallback_gate_hides_the_page(self):
+        assert "visibility:hidden" in _BOOT_GATE
 
-    def test_development_links_the_stylesheet_before_the_scripts(self, monkeypatch, tmp_path):
+    def test_the_fallback_gate_always_has_a_way_out(self):
+        assert "setTimeout" in _BOOT_GATE
+
+    @staticmethod
+    def _project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         monkeypatch.chdir(tmp_path)
+        (tmp_path / "src").mkdir(exist_ok=True)
+        (tmp_path / "src" / "globale.css").write_text("body{}", encoding="utf-8")
+        return tmp_path
+
+    def test_development_links_the_stylesheet_before_the_scripts(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        self._project(tmp_path, monkeypatch)
+
         tags = _development_tags()
-        assert tags.index("<link") < tags.index("/@vite/client")
 
-    def test_development_does_not_hide_the_page(self, monkeypatch, tmp_path):
+        assert tags.index('rel="stylesheet"') < tags.index("/@vite/client")
+
+    def test_the_link_asks_vite_for_css_and_not_a_module(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        self._project(tmp_path, monkeypatch)
+
+        tags = _development_tags()
+
+        assert 'href="/src/globale.css?direct"' in tags
+
+    def test_a_render_blocking_link_replaces_the_script_gate(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        self._project(tmp_path, monkeypatch)
+
+        tags = _development_tags()
+
+        assert "visibility:hidden" not in tags
+
+    def test_unocss_keeps_the_gate_until_its_virtual_stylesheet_is_in(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        project = self._project(tmp_path, monkeypatch)
+        (project / "uno.config.ts").write_text("export default {}", encoding="utf-8")
+
+        tags = _development_tags()
+
+        assert "visibility:hidden" in tags
+
+    def test_a_project_without_a_stylesheet_gets_no_link(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         monkeypatch.chdir(tmp_path)
-        assert "visibility:hidden" not in _development_tags()
+
+        tags = _development_tags()
+
+        assert "stylesheet" not in tags
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is not installed")

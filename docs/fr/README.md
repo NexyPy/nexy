@@ -59,7 +59,7 @@ Nouveau ici ? Lisez [Qu'est-ce que Nexy ?](getting-started/what-is-nexy.md), pui
 | Pages | Ce que vous construirez |
 |---|---|
 | [13. Recherchez les notes au fur et à mesure que vous tapez](tutorial/search-the-notes.md) | Filtrez chaque note du navigateur avec un îlot React |
-| [14. Cochez une note sans recharger la page](tutorial/tick-a-note.md) | Marquer une note terminée avec un formulaire que quelques lignes de JavaScript envoient en place |
+| [14. Cochez une note sans recharger la page](tutorial/tick-a-note.md) | Marquer une note comme terminée avec un formulaire que quelques lignes de JavaScript envoient en place |
 
 ## Routage
 
@@ -175,6 +175,7 @@ Contrôleurs et modules.
 | Pages | Ce que tu feras |
 |---|---|
 | [Barre d'outils de développement](guides/devtools.md) | Utilisez la barre d'outils de `nexy dev` et désactivez-la |
+| [Télémétrie](guides/telemetry.md) | Découvrez ce que Nexy enregistre, désactivez-le et envoyez des événements à votre propre collecteur |
 | [Débogage](guides/debugging.md) | Arrêtez-vous dans le code de votre serveur avec `breakpoint()` ou VS Code |
 | [Agents de codage](guides/ai-agents.md) | Donnez à Claude Code, Codex et OpenCode les règles de votre projet |
 | [Installer des modules](guides/install-modules.md) | Installer, mettre à niveau et épingler les modules à partir du registre |
@@ -188,7 +189,7 @@ Contrôleurs et modules.
 |---|---|
 | [SQLite](databases/sqlite.md) | Utiliser un seul fichier, pas de serveur : moteur, pragmas, migrations et tests |
 | [PostgreSQL](databases/postgresql.md) | Connectez-vous avec psycopg, utilisez JSONB, les tableaux, la recherche et les upserts |
-| [Néon](databases/neon.md) | Utiliser sans serveur PostgreSQL : hôte poolé, suspension automatique et branches |
+| [Néon](databases/neon.md) | Utiliser sans serveur PostgreSQL : hôte mutualisé, suspension automatique et branches |
 | [MySQL et MariaDB](databases/mysql-mariadb.md) | Connectez-vous avec pymysql, utilisez utf8mb4, upserts et recherche en texte intégral |
 
 ## Venant de
@@ -210,7 +211,7 @@ Les mêmes tâches, écrites dans le framework que vous connaissez puis dans Nex
 ### JavaScript backends {fbr}
 | Pages | Ce que tu feras |
 |---|---|
-| [Depuis Express](coming-from/express.md) | Traduire les routes, les middlewares et les `req`/`res` en gestionnaires Python |
+| [Depuis Express](coming-from/express.md) | Traduire les routes, les middlewares et les `req`/`res` en Python gestionnaires |
 | [De Fastify](coming-from/fastify.md) | Transformez les schémas, plugins et hooks en modèles, dossiers et fichiers |
 | [D'Élysée](coming-from/elysia.md) | Mapper les schémas `t`, les gardes et l'Eden aux Pydantic et aux actions typées |
 | [De Hono](coming-from/hono.md) | Mapper les routes, le middleware et le client `hc` vers Nexy |
@@ -226,7 +227,7 @@ Les mêmes tâches, écrites dans le framework que vous connaissez puis dans Nex
 | [De Laravel](coming-from/laravel.md) | Cartographier les itinéraires, les contrôleurs, Blade, Eloquent et les files d'attente vers Nexy |
 | [De Ruby sur Rails](coming-from/rails.md) | Cartographier les itinéraires, les contrôleurs, l'ERB, l'Active Record et les tâches vers Nexy |
 
-### Frameworks de contrôleurs {modular}
+### Cadres de contrôleurs {modular}
 | Pages | Ce que tu feras |
 |---|---|
 | [De NestJS](coming-from/nestjs.md) | Déplacez les contrôleurs, les modules, les fournisseurs et les gardes vers le routeur modulaire |

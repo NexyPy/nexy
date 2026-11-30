@@ -181,6 +181,7 @@ Controllers and modules.
 | Page | What you will do |
 |---|---|
 | [Dev toolbar](guides/devtools.md) | Use the toolbar of `nexy dev`, and turn it off |
+| [Telemetry](guides/telemetry.md) | See what Nexy records, turn it off, and send events to your own collector |
 | [Debugging](guides/debugging.md) | Stop in your server code with `breakpoint()` or VS Code |
 | [Coding agents](guides/ai-agents.md) | Give Claude Code, Codex and OpenCode the rules of your project |
 | [Install modules](guides/install-modules.md) | Install, upgrade and pin modules from the registry |

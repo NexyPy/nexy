@@ -292,6 +292,11 @@
     "running_client": "Running the client tests with vitest",
     "ran_client": "Ran the client tests with vitest"
   },
+  "telemetry": {
+    "disabled": "Telemetry disabled",
+    "enabled": "Telemetry enabled",
+    "help": "Anonymous usage telemetry"
+  },
   "tui": {
     "keys": {
       "back": "back",

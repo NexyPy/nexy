@@ -51,14 +51,14 @@ Vite constrói o pacote do cliente; o HTML do servidor de cada página do compon
 
 ## Estilo
 
-`nexy new` solicita um modo de estilo e o configura para a estrutura do cliente que você escolher: Tailwind, UnoCSS ou CSS simples. Os tokens de design (cores, fontes, tema escuro) são variáveis ​​CSS em `src/globale.css`, o arquivo que o andaime cria.
+`nexy new` solicita um modo de estilo e o configura para a estrutura do cliente que você escolher: Tailwind, UnoCSS ou CSS simples. Os tokens de design (cores, fontes, tema escuro) são variáveis CSS em `src/globale.css`, o arquivo que o andaime cria. No desenvolvimento, o Nexy vincula esse arquivo como uma folha de estilo no cabeçalho da página, para que o navegador pinte uma página estilizada em vez de mostrar o HTML antes que o CSS chegue. UnoCSS mantém um portão de inicialização curto porque seus utilitários residem em um módulo virtual que o navegador obtém apenas do cliente.
 
 | Modo | As páginas iniciais são escritas com |
 |---|---|
 | Tailwind, UnoCSS | classes utilitárias na marcação, com os tokens mapeados para nomes de classes |
 | CSS simples | nomes de classes semânticas e CSS em `src/globale.css` |
 
-Siga o modo do seu projeto ao adicionar uma página: classes utilitárias em um projeto utilitário, CSS em um projeto CSS simples. Mantenha o CSS do componente que os utilitários não podem expressar no bloco `<style>` do componente. Em um projeto de servidor (`.nexy` páginas) UnoCSS lê os `.nexy` arquivos para classes; Tailwind os encontra por conta própria.
+Siga o modo do seu projeto ao adicionar uma página: classes utilitárias em um projeto utilitário, CSS em um projeto CSS simples. Mantenha o CSS do componente que os utilitários não podem expressar no bloco `<style>` do componente. Em um projeto de servidor (`.nexy` páginas) UnoCSS lê os arquivos `.nexy` para classes; Tailwind os encontra por conta própria.
 
 ## Fontes, imagens, scripts
 

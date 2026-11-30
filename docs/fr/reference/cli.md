@@ -18,7 +18,8 @@ Le binaire est `nx` (également installé sous le nom `nexy`). `uvx nexy new` cr
 | `nx format` | `nx f` | format Python (ruff), JS/TS (plus joli), `.nexy` fichiers |
 | `nx test` | - | exécuter pytest; `--client` ajoute vitest |
 | `nx routes` | - | répertorier les routes d'application, les méthodes HTTP, les chemins et les fichiers sources |
-| `nx skills` | - | ajouter ou rafraîchir les compétences, `AGENTS.md` et `CLAUDE.md` pour les agents de codage |
+| `nx telemetry` | - | afficher, désactiver ou activer les événements CLI anonymes (`status`, `disable`, `enable`) |
+| `nx skills` | - | ajouter ou actualiser les compétences, `AGENTS.md` et `CLAUDE.md` pour les agents de codage |
 
 ## `nx routes`
 
@@ -31,6 +32,16 @@ nx routes
 ```
 
 Si aucune route d'application n'est trouvée, il imprime `No routes found.`.
+
+## `nx telemetry`
+
+```bash
+nx telemetry status
+nx telemetry disable
+nx telemetry enable
+```
+
+`status` imprime `enabled` ou `disabled`. `disable` et `enable` conservent le choix dans `~/.nexy/telemetry.json`. Voir [Télémétrie](../guides/telemetry.md) pour savoir ce qui est enregistré et comment se désinscrire avec une variable d'environnement.
 
 ## `nx add` avec un module
 
@@ -51,7 +62,7 @@ Exécutez `nx publish` à partir d'un répertoire de module avec un `nx.toml` va
 | `format` | `--check` | off - rapport au lieu de réécrire |
 | `test` | `--client` | off - exécute également Vitest au lieu de pytest seul |
 | `test` | `--no-server` | on - ignorer pytest lorsque vous souhaitez uniquement des tests clients |
-| `new` | `--template`, `-t` | aucun - cloner un modèle enregistré sans invite |
+| `new` | `--template`, `-t` | aucun - clone un modèle enregistré sans invite |
 | `new` | `--no-agents` | agents activés - ignorer `AGENTS.md` et les compétences de l'agent |
 | `add` | `--ui`, `--url` | off - force un nom de registre ou une URL lorsqu'il est ambigu |
 | `add` | `--all`, `-a` | off - ajoute tous les composants du registre |
@@ -59,7 +70,7 @@ Exécutez `nx publish` à partir d'un répertoire de module avec un `nx.toml` va
 | `add` | `--migrate` | off - exécute les migrations déclarées par un module de registre |
 | `publish` | `--dry-run` | off : valider et archiver sans uploader |
 | `publish` | `--registry` | `https://registry.nexypy.dev` : registre sur lequel publier |
-| `migrate` | `--init` | off - écriture de la configuration Alembic ou Aerich |
+| `migrate` | `--init` | off - écrit la configuration Alembic ou Aerich |
 | `migrate` | `--upgrade`, `-u` | off - appliquer les migrations au lieu d'en écrire une nouvelle |
 | `migrate` | `--message`, `-m` | vide - nom de la nouvelle révision |
 
@@ -85,7 +96,7 @@ L'enregistrement d'un fichier cassé n'arrête jamais le serveur. Un fichier `.p
   Fix it and save: the server keeps its last working version.
 ```
 
-Un fichier qui analyse mais échoue au chargement de l'application (une importation manquante, une erreur au niveau du module) est signalé de la même manière et `nx dev` attend votre prochaine sauvegarde ; rien n'est servi jusqu'à ce que l'application se charge à nouveau. Une sauvegarde valide indique `nexy » update <file>` pendant le rechargement du serveur. Les fichiers Markdown en dehors de `src/routes`, tels que `README.md`, ne sont pas des pages et ne déclenchent rien. `nx start` est plus strict : il se termine avec le code 1, et ne démarre rien, si un fichier de route ne peut pas se charger ou si `nx build` n'a pas encore construit le projet.
+Un fichier qui analyse mais échoue au chargement de l'application (une importation manquante, une erreur au niveau du module) est signalé de la même manière et `nx dev` attend votre prochaine sauvegarde ; rien n'est servi jusqu'à ce que l'application se charge à nouveau. Une sauvegarde valide lit `nexy » update <file>` pendant le rechargement du serveur. Les fichiers Markdown en dehors de `src/routes`, tels que `README.md`, ne sont pas des pages et ne déclenchent rien. `nx start` est plus strict : il se termine avec le code 1, et ne démarre rien, si un fichier de route ne peut pas se charger ou si `nx build` n'a pas encore construit le projet.
 
 ## Questions de `nx new`
 
@@ -98,13 +109,13 @@ Un fichier qui analyse mais échoue au chargement de l'application (une importat
 | ORM | SQLModel, SQLAlchemy, Tortue-ORM, Aucune base de données |
 | Base de données (avec un ORM) | SQLite, PostgreSQL, Neon, MySQL / MariaDB, Autre (vous tapez l'URL) |
 
-Le pilote de base de données de l'ORM choisi est installé avec celui-ci (`psycopg`, `pymysql`, `asyncpg` ou `aiomysql`), et l'URL est écrite dans `.env`.
+Le pilote de base de données pour l'ORM choisi est installé avec celui-ci (`psycopg`, `pymysql`, `asyncpg` ou `aiomysql`), et l'URL est écrite dans `.env`.
 
 Avant d'installer les packages, `nx new` vérifie la connexion. Sans cela, il ignore les installations et vous demande d'exécuter `uv sync` et l'installation de votre gestionnaire de packages plus tard. Avec un, il imprime la latence et la vitesse de téléchargement, et avertit lorsque la connexion est lente (plus de 400 ms ou moins de 100 Ko/s). Chaque ligne d'installation nomme l'outil et le dossier qu'il remplit, par exemple `pnpm install node_modules` ou `uv sync .venv`.
 
 ## Ce que `dev`, `build` et `start` créent
 
-Avant de s'exécuter, les trois commandes créent un `__init__.py` vide dans `src/` et dans chaque dossier situé en dessous contenant un fichier `.py` ou `.nexy`, donc une route telle que `src/routes/users.py` est importée de la même manière dans chacun d'eux. Les fichiers existants ne sont jamais modifiés et `nx dev` fait de même lorsque vous ajoutez un dossier. Le bytecode Python va à `__nexy__/__pycache__`, donc aucun dossier `__pycache__` n'apparaît à côté de vos sources.
+Avant de s'exécuter, les trois commandes créent un `__init__.py` vide dans `src/` et dans chaque dossier en dessous contenant un fichier `.py` ou `.nexy`, donc une route telle que `src/routes/users.py` est importée de la même manière dans chacun d'eux. Les fichiers existants ne sont jamais modifiés et `nx dev` fait de même lorsque vous ajoutez un dossier. Le bytecode Python va à `__nexy__/__pycache__`, donc aucun dossier `__pycache__` n'apparaît à côté de vos sources.
 
 ## Langue
 

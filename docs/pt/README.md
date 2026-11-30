@@ -2,7 +2,7 @@
 
 **Uma Python estrutura para aplicações web fullstack.**
 
-Nexy coloca suas páginas e sua API em um Python projeto, servido por um servidor. A versão 2.2 é construída em FastAPI: cada rota de API é uma rota FastAPI, listada em um esquema OpenAPI que Scalar mostra em `/docs`.
+Nexy coloca suas páginas e sua API em um Python projeto, servido por um servidor. A versão 2.2 é construída em FastAPI: cada rota API é uma rota FastAPI, listada em um esquema OpenAPI que Scalar mostra em `/docs`.
 
 - **Python primeiro.** Páginas, endpoints, formulários e ações são Python, e uma página não precisa de JavaScript.
 - **Um frontend quando você quiser.** React, Vue, Svelte, Solid ou Preact, para um componente ou para todo o site.
@@ -175,6 +175,7 @@ Controladores e módulos.
 | Página | O que você fará |
 |---|---|
 | [Barra de ferramentas de desenvolvimento](guides/devtools.md) | Use a barra de ferramentas de `nexy dev` e desligue-a |
+| [Telemetria](guides/telemetry.md) | Veja o que Nexy registra, desligue-o e envie eventos para seu próprio coletor |
 | [Depuração](guides/debugging.md) | Pare no código do seu servidor com `breakpoint()` ou VS Code |
 | [Agentes de codificação](guides/ai-agents.md) | Dê Claude Code, Codex e OpenCode as regras do seu projeto |
 | [Instalar módulos](guides/install-modules.md) | Instale, atualize e fixe módulos do registro |
@@ -212,7 +213,7 @@ As mesmas tarefas, escritas no framework que você conhece e depois no Nexy.
 |---|---|
 | [Do Expresso](coming-from/express.md) | Traduzir rotas, middleware e `req`/`res` em manipuladores Python |
 | [Do Fastify](coming-from/fastify.md) | Transforme esquemas, plugins e ganchos em modelos, pastas e arquivos |
-| [De Elísia](coming-from/elysia.md) | Mapeie `t` esquemas, guardas e Eden para Pydantic e ações digitadas |
+| [De Elísia](coming-from/elysia.md) | Mapear `t` esquemas, guardas e Eden para Pydantic e ações digitadas |
 | [De Hono](coming-from/hono.md) | Mapeie rotas, middleware e o cliente `hc` para Nexy |
 
 ### Estruturas Fullstack {fbr}
@@ -230,7 +231,7 @@ As mesmas tarefas, escritas no framework que você conhece e depois no Nexy.
 | Página | O que você fará |
 |---|---|
 | [De NestJS](coming-from/nestjs.md) | Mova controladores, módulos, provedores e proteções para o roteador modular |
-| [Da inicialização do Spring](coming-from/spring-boot.md) | Mova controladores, serviços e filtros para o roteador modular |
+| [Do Spring Boot](coming-from/spring-boot.md) | Mova controladores, serviços e filtros para o roteador modular |
 
 ## Referência
 

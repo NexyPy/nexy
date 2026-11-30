@@ -18,6 +18,7 @@ El binario es `nx` (también instalado como `nexy`). `uvx nexy new` crea un proy
 | `nx format` | `nx f` | formato Python (ruff), JS/TS (más bonito), archivos `.nexy` |
 | `nx test` | - | ejecutar pytest; `--client` agrega vitest |
 | `nx routes` | - | enumerar rutas de aplicaciones, métodos HTTP, rutas y archivos fuente |
+| `nx telemetry` | - | mostrar, deshabilitar o habilitar eventos CLI anónimos (`status`, `disable`, `enable`) |
 | `nx skills` | - | agregar o actualizar las habilidades, `AGENTS.md` y `CLAUDE.md` para agentes de codificación |
 
 ## `nx routes`
@@ -32,13 +33,23 @@ nx routes
 
 Si no se encuentran rutas de aplicación, imprime `No routes found.`.
 
+## `nx telemetry`
+
+```bash
+nx telemetry status
+nx telemetry disable
+nx telemetry enable
+```
+
+`status` imprime `enabled` o `disabled`. `disable` y `enable` mantienen la elección en `~/.nexy/telemetry.json`. Consulte [Telemetría](../guides/telemetry.md) para saber qué se registra y cómo excluirse con una variable de entorno.
+
 ## `nx add` con un módulo
 
-Un argumento con espacio de nombres como `@acme/auth` o `@acme/auth@1.2.0` instala una versión del registro del módulo en lugar de un componente de la interfaz de usuario. Comprueba la suma de comprobación y la compatibilidad, escribe sólo los archivos que declara el módulo, instala sus dependencias y aplica sus ganchos de configuración. La instalación está registrada en `.nexy/modules.json`. Las migraciones se ejecutan solo con `--migrate`. Consulte [Instalar módulos](../guides/install-modules.md) para obtener actualizaciones, pines y configuraciones de confianza.
+Un argumento con espacio de nombres como `@acme/auth` o `@acme/auth@1.2.0` instala una versión del registro del módulo en lugar de un componente de la interfaz de usuario. Comprueba la suma de comprobación y la compatibilidad, escribe sólo los archivos que declara el módulo, instala sus dependencias y aplica sus ganchos de configuración. La instalación está registrada en `.nexy/modules.json`. Las migraciones se ejecutan únicamente con `--migrate`. Consulte [Instalar módulos](../guides/install-modules.md) para obtener actualizaciones, pines y configuraciones de confianza.
 
 ## `nx publish`
 
-Ejecute `nx publish` desde un directorio de módulo con un `nx.toml` válido, un token de registro y todos los archivos declarados. El comando archiva `nx.toml` y los archivos declarados, los publica en el registro e imprime el nombre, la versión y la suma de comprobación SHA-256 de la versión. Un par de nombre y versión no se puede publicar dos veces. El token se lee desde `NEXY_REGISTRY_TOKEN` o `~/.config/nexy/registry-token` y nunca se imprime. Consulte [Publicar módulos](../guides/publish-modules.md) para conocer el manifiesto, los simulacros y las opciones de registro.
+Ejecute `nx publish` desde un directorio de módulo con un `nx.toml` válido, un token de registro y todos los archivos declarados. El comando archiva `nx.toml` y los archivos declarados, los publica en el registro e imprime el nombre, la versión y la suma de comprobación SHA-256 de la versión. Un par de nombre y versión no se puede publicar dos veces. El token se lee desde `NEXY_REGISTRY_TOKEN` o `~/.config/nexy/registry-token` y nunca se imprime. Consulte [Publicar módulos](../guides/publish-modules.md) para conocer las opciones de manifiesto, simulacros y registro.
 
 ## Banderas
 
@@ -59,7 +70,7 @@ Ejecute `nx publish` desde un directorio de módulo con un `nx.toml` válido, un
 | `add` | `--migrate` | off: ejecuta las migraciones que declara un módulo de registro |
 | `publish` | `--dry-run` | desactivado: validar y archivar sin cargar |
 | `publish` | `--registry` | `https://registry.nexypy.dev`: registro donde publicar |
-| `migrate` | `--init` | desactivado: escriba la configuración Alembic o Aerich |
+| `migrate` | `--init` | desactivado: escribe la configuración Alembic o Aerich |
 | `migrate` | `--upgrade`, `-u` | desactivado: aplica las migraciones en lugar de escribir una nueva |
 | `migrate` | `--message`, `-m` | vacío: nombre de la nueva revisión |
 
@@ -85,11 +96,11 @@ Guardar un archivo roto nunca detiene el servidor. Se informa un archivo `.py` c
   Fix it and save: the server keeps its last working version.
 ```
 
-Un archivo que se analiza pero falla cuando se carga la aplicación (una importación faltante, un error a nivel de módulo) se informa de la misma manera y `nx dev` espera su siguiente guardado; no se sirve nada hasta que la aplicación se carga nuevamente. Un guardado válido dice `nexy » update <file>` mientras el servidor se recarga. Los archivos Markdown fuera de `src/routes`, como `README.md`, no son páginas y no activan nada. `nx start` es más estricto: sale con el código 1 y no inicia nada si no se puede cargar un archivo de ruta o si `nx build` aún no ha creado el proyecto.
+Un archivo que se analiza pero falla cuando se carga la aplicación (una importación faltante, un error a nivel de módulo) se informa de la misma manera y `nx dev` espera su siguiente guardado; no se sirve nada hasta que la aplicación se carga nuevamente. Un guardado válido lee `nexy » update <file>` mientras el servidor se recarga. Los archivos Markdown fuera de `src/routes`, como `README.md`, no son páginas y no activan nada. `nx start` es más estricto: sale con el código 1 y no inicia nada si no se puede cargar un archivo de ruta o si `nx build` aún no ha creado el proyecto.
 
 ## Preguntas de `nx new`
 
-`nx new` pregunta, en este orden: enrutador basado en archivos, tipo de proyecto (web o API), enrutamiento del lado del cliente, marco del cliente, cómo diseñar la aplicación, alias de importación, ORM, base de datos y URL de la base de datos. Cada opción tiene una breve descripción y la actual está resaltada. Las preguntas que no se aplican se omiten (un proyecto API no tiene marco ni estilo; al elegir **Sin base de datos**, el ORM omite la base de datos y la URL). Moverse con las teclas de flecha (o `j`/`k`, o un número), confirmar con `enter`, volver a la pregunta anterior con la tecla de flecha izquierda o `esc`, salir con `ctrl+c`.
+`nx new` pregunta, en este orden: enrutador basado en archivos, tipo de proyecto (web o API), enrutamiento del lado del cliente, marco del cliente, cómo diseñar la aplicación, alias de importación, ORM, base de datos y URL de la base de datos. Cada opción tiene una breve descripción y la actual está resaltada. Las preguntas que no aplican se omiten (un proyecto API no tiene marco ni estilo; al elegir **Sin base de datos** ya que el ORM omite la base de datos y la URL). Moverse con las teclas de flecha (o `j`/`k`, o un número), confirmar con `enter`, volver a la pregunta anterior con la tecla de flecha izquierda o `esc`, salir con `ctrl+c`.
 
 | Pregunta | Opciones |
 |---|---|
@@ -100,7 +111,7 @@ Un archivo que se analiza pero falla cuando se carga la aplicación (una importa
 
 El controlador de base de datos para el ORM elegido se instala con él (`psycopg`, `pymysql`, `asyncpg` o `aiomysql`), y la URL se escribe en `.env`.
 
-Antes de instalar paquetes, `nx new` verifica la conexión. Sin uno, omite las instalaciones y le indica que ejecute `uv sync` y la instalación del administrador de paquetes más tarde. Con uno, imprime la latencia y la velocidad de descarga, y avisa cuando la conexión es lenta (más de 400 ms o menos de 100 KB/s). Cada línea de instalación nombra la herramienta y la carpeta que llena, por ejemplo `pnpm install node_modules` o `uv sync .venv`.
+Antes de instalar paquetes, `nx new` verifica la conexión. Sin uno, omite las instalaciones y le indica que ejecute `uv sync` y la instalación de su administrador de paquetes más tarde. Con uno, imprime la latencia y la velocidad de descarga, y avisa cuando la conexión es lenta (más de 400 ms o menos de 100 KB/s). Cada línea de instalación nombra la herramienta y la carpeta que llena, por ejemplo `pnpm install node_modules` o `uv sync .venv`.
 
 ## Qué crean `dev`, `build` y `start`
 

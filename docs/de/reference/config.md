@@ -22,13 +22,14 @@ class NexyConfig(NexyConfigModel):
 | `useHost` | `"0.0.0.0"` | Bindungsadresse |
 | `useSslKeyfile`, `useSslCertfile` | `None` | HTTPS direkt bereitstellen |
 | `useDevTools` | `True` | die Symbolleiste `nexy dev` fügt zu jeder Seite hinzu (Seiteninformationen, Routen, Fehler, Konfiguration); `False` entfernt es. Niemals in der Produktion vorhanden |
+| `usePoweredByHeader` | `True` | `x-powered-by: Nexy <version>` zu jeder HTTP-Antwort hinzufügen; `False` lässt den Header weg. Ein von der Anwendung selbst festgelegter Header wird beibehalten |
 | `useHealth` | `False` | dienen `GET /health/live` und `GET /health/ready` für Load Balancer und Kubernetes-Probes; siehe [Bereitstellen](../deployment/README.md#built-in-endpoints) |
 | `useMaxBodySize` | `1048576` | der größte Anforderungstext, den ein Worker liest, in Bytes (1 MiB); ein größerer Wert ist ein `413`, und `0` schaltet die Begrenzung aus. Erhöhen Sie es für eine Route, die Datei-Uploads ermöglicht |
 | `useSiteUrl` | `None` | die öffentliche Herkunft der Website, z. B. `"https://example.com"`; Einmal gesetzt, bedient Nexy `/sitemap.xml` und `/robots.txt`. Siehe [Sitemap und robots.txt](../guides/sitemap.md) |
 | `useWorkers` | `0` | Prozesse `nx start` läuft; `0` ist einer pro CPU unter Linux und macOS, einer unter Windows |
 | `useCSR` | `False` | Client-seitiger Routing-Modus; `.nexy` Routen sind deaktiviert |
 | `useBasePath` | `None` | öffentliches Präfix für die gesamte Anwendung, z. B. `"/app"`; Anfragen außerhalb antworten mit 404 und generierte Links, Client-Routen, Aktionsaufrufe und Assets tragen das Präfix. Siehe [Bereitstellen](../deployment/README.md#serve-under-a-sub-path) |
-| `useImageWidths` | `[320, 640, 960, 1280]` | Pixelbreiten `nx build` werden für lokale Bilder generiert; Die Konvertierung erfordert `Pillow`, und ohne sie behalten Bilder ihre ursprüngliche URL. Siehe [Bild](../routing/fbr/navigation/linking-and-navigating.md#image) |
+| `useImageWidths` | `[320, 640, 960, 1280]` | Pixelbreiten `nx build` werden für lokale Bilder generiert; Die Konvertierung erfordert `Pillow`, und ohne diese Konvertierung behalten Bilder ihre ursprüngliche URL. Siehe [Bild](../routing/fbr/navigation/linking-and-navigating.md#image) |
 | `useISRCache` | `None` | ISR-Speicher: `None` oder `"memory"` für einen Prozess, `"file"` für einen Host, `"redis"` für mehrere Worker, eine Zuordnung mit `type` und Optionen oder ein Objekt mit `get`, `set` und `invalidate`. Siehe [ISR](../rendering/isr.md#choose-a-store) |
 
 ## Module
@@ -57,7 +58,7 @@ class NexyConfig(NexyConfigModel):
 | Feld | Standard | Bedeutung |
 |---|---|---|
 | `useFF` | `None` | Client-Framework-Fabrik: `react()`, `vue()`, `svelte()`, `solid()`, `preact()` |
-| `useVite` | `True` | Erstellen und Bereitstellen von Kundenpaketen mit Vite |
+| `useVite` | `True` | Erstellen und Bereitstellen von Client-Bundles mit Vite |
 | `useMarkdownExtensions` | `[]` | Zusätzliche Erweiterungen für das Rendern von `.md`/`.mdx`. |
 | `useWatchExtensions` | `None` | Zusätzliche Erweiterungen, die der Entwicklungsserver überwacht |
 | `useWatchExcludePatterns` | `None` | Glob-Muster, die der Entwicklungsserver ignoriert |

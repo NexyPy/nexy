@@ -51,7 +51,7 @@ Vite erstellt das Client-Bundle; Der Server-HTML-Code jeder Komponentenseite wir
 
 ## Styling
 
-`nexy new` fragt nach einem Stilmodus und richtet ihn für das von Ihnen ausgewählte Client-Framework ein: Tailwind, UnoCSS oder einfaches CSS. Die Design-Tokens (Farben, Schriftarten, das dunkle Thema) sind CSS-Variablen in `src/globale.css`, der Datei, die das Gerüst erstellt.
+`nexy new` fragt nach einem Stilmodus und richtet ihn für das von Ihnen ausgewählte Client-Framework ein: Tailwind, UnoCSS oder einfaches CSS. Die Design-Tokens (Farben, Schriftarten, das dunkle Thema) sind CSS-Variablen in `src/globale.css`, der Datei, die das Gerüst erstellt. In der Entwicklung verknüpft Nexy diese Datei als Stylesheet im Seitenkopf, sodass der Browser eine gestaltete Seite zeichnet, anstatt den HTML-Code anzuzeigen, bevor das CSS eintrifft. UnoCSS behält ein kurzes Boot-Gate bei, da seine Dienstprogramme in einem virtuellen Modul gespeichert sind, das der Browser nur vom Client erhält.
 
 | Modus | Die Startseiten werden mit geschrieben |
 |---|---|

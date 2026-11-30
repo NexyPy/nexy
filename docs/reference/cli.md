@@ -20,6 +20,7 @@ example `uv run nexy dev`: that is where your own packages are.
 | `nx format` | `nx f` | format Python (ruff), JS/TS (prettier), `.nexy` files |
 | `nx test` | - | run pytest; `--client` adds vitest |
 | `nx routes` | - | list application routes, HTTP methods, paths and source files |
+| `nx telemetry` | - | show, disable or enable anonymous CLI events (`status`, `disable`, `enable`) |
 | `nx skills` | - | add or refresh the skills, `AGENTS.md` and `CLAUDE.md` for coding agents |
 
 ## `nx routes`
@@ -33,6 +34,16 @@ nx routes
 ```
 
 If no application routes are found, it prints `No routes found.`.
+
+## `nx telemetry`
+
+```bash
+nx telemetry status
+nx telemetry disable
+nx telemetry enable
+```
+
+`status` prints `enabled` or `disabled`. `disable` and `enable` keep the choice in `~/.nexy/telemetry.json`. See [Telemetry](../guides/telemetry.md) for what is recorded and how to opt out with an environment variable.
 
 ## `nx add` with a module
 
