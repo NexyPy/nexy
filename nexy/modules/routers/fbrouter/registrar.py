@@ -105,6 +105,7 @@ class RouteRegistrar:
         component = lazy_component(route.import_path, route.comp_name, component)
         handler = _page_handler(route, component)
         _remember_source(handler, route.source)
+        _tag(handler, "__nexy_module__", route.import_path)
         self._router.get(
             route.pathname,
             response_class=HTMLResponse,
