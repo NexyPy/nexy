@@ -11,6 +11,7 @@ from typing import Any, TypeGuard
 from urllib.parse import quote
 
 from fastapi import FastAPI
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from fastapi.routing import APIRoute
 from starlette.routing import BaseRoute
@@ -68,8 +69,10 @@ async def static_params_of(route: APIRoute) -> list[dict[str, Any]]:
     )
     if function is None:
         return []
-    result = function()
-    return list(await result if inspect.isawaitable(result) else result)
+    if inspect.iscoroutinefunction(function):
+        return list(await function())
+    # A sync function may wait on a database: in a thread, it does not stall other requests.
+    return list(await run_in_threadpool(function))
 
 
 async def _paths_of(route: APIRoute, reported: set[str]) -> list[str]:

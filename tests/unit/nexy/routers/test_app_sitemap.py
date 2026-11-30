@@ -95,6 +95,22 @@ def test_the_sitemap_awaits_an_async_static_params(nexy_project):
     assert "https://example.com/blog/later" in _locs(_sitemap(nexy_project, source))
 
 
+ON_THE_LOOP = """import asyncio
+
+
+def static_params():
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return [{'slug': 'in-a-thread'}]
+    return [{'slug': 'on-the-loop'}]
+"""
+
+
+def test_the_sitemap_runs_a_sync_static_params_in_a_thread(nexy_project):
+    assert "https://example.com/blog/in-a-thread" in _locs(_sitemap(nexy_project, ON_THE_LOOP))
+
+
 def test_the_sitemap_encodes_a_value_for_a_url(nexy_project):
     source = "def static_params():\n    return [{'slug': 'a b/c'}]\n"
     assert "https://example.com/blog/a%20b%2Fc" in _locs(_sitemap(nexy_project, source))
