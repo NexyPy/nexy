@@ -12,6 +12,7 @@ from pathlib import Path
 from nexy.core.config import Config
 from nexy.core.models import NexyProp, ParserModel
 from nexy.core.string import StringTransform
+from nexy.helpers.common.source_map import MARKER
 from nexy.helpers.fs.vfs import VFS
 from nexy.modules.compiler.document_shell import is_route_file, layout_parts
 from nexy.modules.routers.fbrouter.layout import RouteLayout
@@ -23,7 +24,7 @@ _SLOT = (
 )
 _INJECTED_PROPS = {"caller": "caller: Any = None", "children": "children: str = ''"}
 
-_MODULE = """from typing import *
+_MODULE = """{source_marker}from typing import *
 from fastapi import *
 from pathlib import Path as __Path
 from nexy import Template as __Template
@@ -198,12 +199,21 @@ def module_path(template_path: str) -> str:
     return Path(template_path).with_suffix(".py").as_posix()
 
 
+def _source_marker(source_path: str | None, template_path: str) -> str:
+    """The first line of the module: the .nexy file a traceback frame points back to."""
+    path = (source_path or template_path).replace("\\", "/")
+    prefix = Config.NAMESPACE.strip("/") + "/"
+    relative = path[len(prefix) :] if path.startswith(prefix) else path
+    return f"{MARKER}{Path(relative).with_suffix('.nexy').as_posix()}\n"
+
+
 def render_module(template_path: str, source: ParserModel, source_path: str | None = None) -> str:
     """The Python module that renders the component: pure, nothing is written."""
     imports, body = split_frontmatter(source.frontmatter)
     shell = layout_shell(source_path or str(Config.PROJECT_ROOT))
     names = template_names(source.frontmatter, source.props)
     return _MODULE.format(
+        source_marker=_source_marker(source_path, template_path),
         layout_header=shell.header,
         module_imports=imports,
         name=function_name(template_path),
