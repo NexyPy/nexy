@@ -67,11 +67,15 @@ def split_imports(frontmatter: str) -> tuple[str, str]:
 
 
 # Names a router reads from the module of a page, not from inside its component.
+# `static_params` is a function: the router calls it to list the pages of a dynamic route.
 ROUTE_EXPORTS = ("revalidate", "metadata", "csr")
+ROUTE_FUNCTION_EXPORTS = ("static_params",)
 
 
 def _is_route_export(node: ast.stmt) -> bool:
-    """A top-level `revalidate = 60` or `metadata = {...}`: only a literal value can be exported."""
+    """A top-level `revalidate = 60` or `def static_params()`; an assignment must be a literal."""
+    if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+        return node.name in ROUTE_FUNCTION_EXPORTS
     if not isinstance(node, ast.Assign) or len(node.targets) != 1:
         return False
     target = node.targets[0]
@@ -88,7 +92,8 @@ def split_route_exports(frontmatter: str) -> tuple[str, str]:
     """The route exports of the frontmatter, and the rest.
 
     The frontmatter runs inside the component function, so `revalidate = 60` written there is a
-    local variable no router can see. These literals are written at module level instead.
+    local variable no router can see. These literals, and a `static_params` function, are written
+    at module level instead.
     """
     try:
         body = ast.parse(frontmatter).body
