@@ -9,10 +9,13 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from nexy.core.models import ParserModel
 from nexy.helpers.common import source_map
 from nexy.helpers.server.dev_mode import DEV_ENV_VAR
+from nexy.modules.compiler.generator.logic import render_module
 from nexy.modules.routers import crash
 from nexy.modules.routers.crash import handle_crash, inspect_crash, missing_table
+from nexy.modules.routers.fbrouter.layout import RouteLayout
 
 SECRET = "database password is hunter2"
 
@@ -170,6 +173,29 @@ def test_a_relative_generated_frame_in_the_traceback_names_the_nexy_source(tmp_p
     except ValueError as error:
         report = inspect_crash(error)
     assert "src/components/Header.nexy" in report.text
+
+
+def test_the_full_traceback_names_the_nexy_source_of_a_python_frame(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    page = tmp_path / "src" / "routes" / "demo.nexy"
+    page.parent.mkdir(parents=True)
+    page.write_text("---\nraise ValueError('boom')\n---\n<p></p>\n", encoding="utf-8")
+    parsed = ParserModel(frontmatter="raise ValueError('boom')\n", template="<p></p>", props=[])
+    monkeypatch.setattr(RouteLayout, "get_closest_import", staticmethod(lambda *_a, **_k: None))
+    module = render_module("__nexy__/src/routes/demo.nexy", parsed)
+
+    class _VFS:
+        def read(self, _path: str) -> str:
+            return module
+
+    monkeypatch.setattr(source_map, "VFS", lambda: _VFS())
+    namespace: dict = {}
+    exec(compile(module, "__nexy__/src/routes/demo.py", "exec"), namespace)  # noqa: S102
+    try:
+        namespace["Demo"]()
+    except ValueError as error:
+        report = inspect_crash(error, tmp_path)
+    assert "src/routes/demo.nexy" in report.text and "__nexy__" not in report.text
 
 
 def test_the_full_traceback_keeps_frames_outside_the_project(tmp_path):

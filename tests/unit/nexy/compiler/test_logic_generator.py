@@ -100,6 +100,14 @@ def test_rendering_a_module_does_not_touch_the_file_system(monkeypatch):
     assert "def Page(" in render_module("__nexy__/page.nexy", source)
 
 
+def test_the_module_names_the_nexy_source_it_came_from(monkeypatch):
+    monkeypatch.setattr(RouteLayout, "get_closest_import", staticmethod(lambda *_a, **_k: None))
+    monkeypatch.setattr(Config, "useRouter", None)
+    source = ParserModel(frontmatter="x = 1\n", template="<p></p>", props=[])
+    module = render_module("__nexy__/src/routes/my_page.nexy", source, "src/routes/my-page.nexy")
+    assert module.startswith("# nexy-source: src/routes/my-page.nexy\n")
+
+
 def test_the_module_is_importable_python():
     assert hasattr(logic_module, "LogicGenerator")
 
