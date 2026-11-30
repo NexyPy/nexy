@@ -17,14 +17,19 @@ from nexy.modules.routers.base_path import normalize_base_path
 SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 
-def _is_page(route: BaseRoute) -> TypeGuard[APIRoute]:
-    """A GET route that answers HTML on a fixed path and is not hidden from the schema."""
+def _is_html_get(route: BaseRoute) -> TypeGuard[APIRoute]:
+    """A GET route that answers HTML and is not hidden from the schema."""
     if not isinstance(route, APIRoute) or "GET" not in (route.methods or ()):
         return False
     answers_html = isinstance(route.response_class, type) and issubclass(
         route.response_class, HTMLResponse
     )
-    return answers_html and route.include_in_schema and "{" not in route.path
+    return answers_html and route.include_in_schema
+
+
+def _is_page(route: BaseRoute) -> TypeGuard[APIRoute]:
+    """An HTML page on a fixed path."""
+    return _is_html_get(route) and "{" not in route.path
 
 
 def page_paths(routes: Iterable[BaseRoute]) -> list[str]:
