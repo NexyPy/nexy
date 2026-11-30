@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -51,3 +52,67 @@ def test_a_file_in_public_wins(nexy_project):
     Path("public").mkdir()
     Path("public/robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     assert "Disallow: /" in _client(nexy_project).get("/robots.txt").text
+
+
+def _sitemap(nexy_project, frontmatter: str, attrs: str = 'useSiteUrl = "https://example.com"'):
+    """A client whose project has a dynamic page `blog/[slug]` with the given frontmatter."""
+    from nexy.modules.routers.app import AppServer
+
+    _client(nexy_project, attrs)
+    page = Path("src/routes/blog")
+    page.mkdir(parents=True)
+    source = "---\n" + frontmatter + "---\n<p>post</p>\n"
+    (page / "[slug].nexy").write_text(source, encoding="utf-8")
+    return TestClient(AppServer().run(), raise_server_exceptions=False)
+
+
+SLUGS = "def static_params():\n    return [{'slug': 'hello'}, {'slug': 'second-post'}]\n"
+FAILING = "def static_params():\n    raise RuntimeError('no database')\n"
+
+
+def _locs(client: TestClient, url: str = "/sitemap.xml") -> list[str]:
+    return re.findall(r"<loc>(.*?)</loc>", client.get(url).text)
+
+
+def test_the_sitemap_lists_each_set_of_static_params(nexy_project):
+    locs = _locs(_sitemap(nexy_project, SLUGS))
+    assert [loc for loc in locs if "/blog/" in loc] == [
+        "https://example.com/blog/hello",
+        "https://example.com/blog/second-post",
+    ]
+
+
+def test_the_sitemap_answers_when_static_params_raises(nexy_project):
+    assert _sitemap(nexy_project, FAILING).get("/sitemap.xml").status_code == 200
+
+
+def test_the_sitemap_leaves_out_a_page_whose_static_params_raises(nexy_project):
+    assert "/blog/" not in _sitemap(nexy_project, FAILING).get("/sitemap.xml").text
+
+
+def test_the_sitemap_awaits_an_async_static_params(nexy_project):
+    source = "async def static_params():\n    return [{'slug': 'later'}]\n"
+    assert "https://example.com/blog/later" in _locs(_sitemap(nexy_project, source))
+
+
+def test_the_sitemap_encodes_a_value_for_a_url(nexy_project):
+    source = "def static_params():\n    return [{'slug': 'a b/c'}]\n"
+    assert "https://example.com/blog/a%20b%2Fc" in _locs(_sitemap(nexy_project, source))
+
+
+def test_the_sitemap_leaves_out_a_dynamic_page_without_static_params(nexy_project):
+    assert "/blog/" not in _sitemap(nexy_project, "x = 1\n").get("/sitemap.xml").text
+
+
+def test_the_sitemap_lists_static_params_under_the_base_path(nexy_project):
+    attrs = 'useSiteUrl = "https://example.com"\nuseBasePath = "/app"'
+    client = _sitemap(nexy_project, SLUGS, attrs)
+    assert "https://example.com/app/blog/hello" in _locs(client, "/app/sitemap.xml")
+
+
+def test_a_failing_static_params_is_reported_once(nexy_project, capsys):
+    client = _sitemap(nexy_project, FAILING)
+    capsys.readouterr()
+    client.get("/sitemap.xml")
+    client.get("/sitemap.xml")
+    assert capsys.readouterr().out.count("static_params failed") == 1
