@@ -31,17 +31,55 @@ A route is listed when it answers HTML to a `GET` on a fixed path:
 
 <!-- router:fbr,custom -->
 - a page (`.nexy`, `.md`, `.mdx`, `.tsx`, `.jsx`, `.vue`, `.svelte`) is listed;
-- a dynamic page, such as `src/routes/users/[id].nexy`, is left out: Nexy cannot know its values;
+- a dynamic page, such as `src/routes/blog/[slug].nexy`, is listed when it defines `static_params()`
+  (see below), and left out otherwise: Nexy cannot know its values;
 - a Python route handler answers JSON, so it is left out.
 <!-- /router -->
 
 <!-- router:modular -->
 - a controller route that answers HTML, with `@UseResponse(response_class=HTMLResponse)`, is listed;
-- a route with a path parameter, such as `/users/{id}`, is left out: Nexy cannot know its values;
+- a route with a path parameter, such as `/users/{id}`, is left out: Nexy cannot know its values, so
+  [write your own sitemap](#write-your-own-instead);
 - a route that answers JSON is left out.
 <!-- /router -->
 
 A route hidden from the API schema (`include_in_schema=False`) is left out too.
+
+## List the pages of a dynamic route with static_params
+
+A dynamic page has no fixed path, so the sitemap needs its values. Define `static_params()` in the
+frontmatter of the page and return one dict per page, with one key per parameter:
+
+<!-- router:fbr,custom -->
+```nexy filename="src/routes/blog/[slug].nexy"
+---
+slug: prop[str]
+
+
+def static_params():
+    return [{"slug": "hello"}, {"slug": "second-post"}]
+---
+<h1>{{ slug }}</h1>
+```
+
+The sitemap then lists one URL per dict:
+
+```xml
+<url><loc>https://example.com/blog/hello</loc></url><url><loc>https://example.com/blog/second-post</loc></url>
+```
+
+- `static_params()` can be `async`, to read the values from a database or an API.
+- Each value is URL-encoded. A catch-all page, such as `[...path].nexy`, keeps the `/` of its value.
+- If the function raises, or a dict lacks a parameter, the page is left out. Nexy prints one warning
+  in the terminal and the sitemap still answers.
+- Nexy moves the function to the top of the generated module. It sees the imports of the frontmatter
+  and the names defined at module level, not the other variables of the frontmatter.
+<!-- /router -->
+
+<!-- router:modular -->
+`static_params()` belongs to the pages of `src/routes`. A controller route with a path parameter is
+not covered: [write your own sitemap](#write-your-own-instead) to list its URLs.
+<!-- /router -->
 
 ## The `robots.txt` it serves
 
@@ -59,7 +97,8 @@ Your own file always wins, and Nexy never overwrites it:
 - `public/robots.txt` or `public/sitemap.xml` is served as it is, the way every file of `public/` is;
 - a route of the project at `/robots.txt` or `/sitemap.xml` keeps its path.
 
-Write your own sitemap to list dynamic pages, such as one URL per blog post.
+Write your own sitemap for the pages `static_params()` cannot list, such as a controller route with a
+path parameter.
 
 ## Next steps
 

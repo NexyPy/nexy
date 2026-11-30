@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+import pytest
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.testclient import TestClient
 
-from nexy.modules.routers.sitemap import page_paths, robots_txt, setup_sitemap, sitemap_xml
+from nexy.modules.routers.sitemap import (
+    fill_path,
+    page_paths,
+    robots_txt,
+    setup_sitemap,
+    sitemap_xml,
+)
 
 
 def _page() -> str:
@@ -103,3 +110,29 @@ class TestSetupSitemap:
         setup_sitemap(app, "https://example.com")
         app.get("/late", response_class=HTMLResponse)(_page)
         assert "/late</loc>" in TestClient(app).get("/sitemap.xml").text
+
+
+class TestFillPath:
+    def test_a_value_is_encoded(self):
+        assert fill_path("/blog/{slug}", {"slug": "a b/c"}) == "/blog/a%20b%2Fc"
+
+    def test_a_catch_all_keeps_its_slashes(self):
+        assert fill_path("/docs/{rest:path}", {"rest": "a/b c"}) == "/docs/a/b%20c"
+
+    def test_a_typed_parameter_is_filled(self):
+        assert fill_path("/post/{id:int}", {"id": 7}) == "/post/7"
+
+    def test_a_missing_key_raises(self):
+        with pytest.raises(KeyError):
+            fill_path("/blog/{slug}", {})
+
+
+class TestDynamicWithoutModule:
+    def test_a_dynamic_page_without_a_module_is_left_out(self):
+        client = TestClient(setup_and_return(_app("/users/{id}")))
+        assert "/users/" not in client.get("/sitemap.xml").text
+
+
+def setup_and_return(app: FastAPI) -> FastAPI:
+    setup_sitemap(app, "https://example.com")
+    return app
