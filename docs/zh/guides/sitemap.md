@@ -29,17 +29,49 @@ class NexyConfig(NexyConfigModel):
 
 <!-- router:fbr,custom -->
 - 列出页面（`.nexy`、`.md`、`.mdx`、`.tsx`、`.jsx`、`.vue`、`.svelte`）；
-- 动态页面，例如 `src/routes/users/[id].nexy`，被忽略：Nexy 无法知道其值；
-- Python 路由处理程序回答 JSON，因此它被省略。
+- 动态页面，例如 `src/routes/blog/[slug].nexy`，在定义 `static_params()` 时列出（见下文），否则会被忽略：Nexy 无法知道其值；
+- Python 路由处理程序回答 JSON，因此它被忽略。
 <!-- /router -->
 
 <!-- router:modular -->
 - 列出了一个响应 HTML 的控制器路由，带有 `@UseResponse(response_class=HTMLResponse)`；
-- 带有路径参数的路由，例如 `/users/{id}`，被忽略：Nexy 无法知道其值；
+- 带有路径参数的路由，例如 `/users/{id}`，被忽略：Nexy 无法知道其值，因此 [编写自己的站点地图 ](#write-your-own-instead)；
 - 回答 JSON 的路由被省略。
 <!-- /router -->
 
 API 模式中隐藏的路由 (`include_in_schema=False`) 也被忽略。
+
+## 使用 static_params 列出动态路由的页面
+
+动态页面没有固定路径，因此站点地图需要其值。在页面的 frontmatter 中定义 `static_params()` 并每页返回一个字典，每个参数一个键：
+
+<!-- router:fbr,custom -->
+```nexy filename="src/routes/blog/[slug].nexy"
+---
+slug: prop[str]
+
+
+def static_params():
+    return [{"slug": "hello"}, {"slug": "second-post"}]
+---
+<h1>{{ slug }}</h1>
+```
+
+然后，站点地图会列出每个字典的一个 URL：
+
+```xml
+<url><loc>https://example.com/blog/hello</loc></url><url><loc>https://example.com/blog/second-post</loc></url>
+```
+
+- `static_params()` 可以是 `async`，以从数据库或 API 读取值。
+- 每个值都是 URL 编码的。包罗万象的页面，例如 `[...path].nexy`，保留其值的 `/`。
+- 如果函数引发，或者字典缺少参数，则该页面将被忽略。 Nexy 在终端中打印一条警告，而站点地图仍然有响应。
+- Nexy 将函数移至生成模块的顶部。它看到 frontmatter 的导入和在模块级别定义的名称，而不是 frontmatter 的其他变量。
+<!-- /router -->
+
+<!-- router:modular -->
+`static_params()` 属于 `src/routes` 的页面。不包括带有路径参数的控制器路由：[编写您自己的站点地图](#write-your-own-instead) 以列出其 URL。
+<!-- /router -->
 
 ## 它所服务的 `robots.txt`
 
@@ -55,9 +87,9 @@ Sitemap: https://example.com/sitemap.xml
 您自己的文件总是获胜，并且 Nexy 永远不会覆盖它：
 
 - `public/robots.txt` 或 `public/sitemap.xml` 按原样提供，就像 `public/` 的每个文件一样；
-- `/robots.txt` 或 `/sitemap.xml` 处的项目路线保留其路径。
+- `/robots.txt` 或 `/sitemap.xml` 处的项目路线保持其路径。
 
-编写您自己的站点地图来列出动态页面，例如每个博客文章一个 URL。
+为 `static_params()` 无法列出的页面编写自己的站点地图，例如带有路径参数的控制器路由。
 
 ## 后续步骤
 
