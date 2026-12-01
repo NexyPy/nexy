@@ -92,6 +92,33 @@ def test_remember_imports_sets_fp_and_imports(tmp_path: Path):
     assert lc.imports_of("src/routes/a.nexy") == ["src/components/x.nexy"]
 
 
+def test_ensure_route_skips_clean_route_when_only_dep_dirty(tmp_path: Path, monkeypatch):
+    import nexy.modules.builder.lazy as lazy_mod
+
+    (tmp_path / "src/routes").mkdir(parents=True)
+    (tmp_path / "src/components").mkdir(parents=True)
+    _write(tmp_path, "src/components/shared.nexy", "<p>shared</p>\n")
+    _write(
+        tmp_path,
+        "src/routes/index.nexy",
+        "---\nfrom '../components/shared.nexy' import Shared\n---\n<Shared />\n",
+    )
+    lc = LazyCompiler()
+    lc.mark_compiled("src/routes/index.nexy")
+    VFS().write("__nexy__/src/routes/index.py", "")
+    lc.invalidate("src/components/shared.nexy")
+    calls: list[str] = []
+
+    class FakeCompiler:
+        def compile_with_deps(self, *, input: str, cache: object) -> None:
+            _ = cache
+            calls.append(input)
+
+    monkeypatch.setattr(lazy_mod, "Compiler", FakeCompiler)
+    lc.ensure_route("src/routes/index.nexy")
+    assert calls == ["src/components/shared.nexy"]
+
+
 def test_collect_skips_seen_and_missing():
     lc = LazyCompiler()
     seen = {"src/routes/a.nexy"}
@@ -188,7 +215,7 @@ def test_imports_of_returns_none_when_fp_changed(tmp_path: Path):
     src = _write(tmp_path, "src/routes/a.nexy", "---\n---\n<p>a</p>\n")
     lc = LazyCompiler()
     lc.remember_imports("src/routes/a.nexy", [])
-    src.write_text("---\n---\n<p>b</p>\n")
+    src.write_text("---\n---\n<p>changed</p>\n")
     assert lc.imports_of("src/routes/a.nexy") is None
 
 
