@@ -32,6 +32,8 @@ from nexy.helpers.server.devtools.state import record_error
 from nexy.helpers.server.security_headers import DEFAULT_HEADERS
 from nexy.modules.i18n import t
 
+_TRACEBACK_FRAME = re.compile(r'  File "(?P<path>[^"]+)", line (?P<line>\d+)')
+
 
 @dataclass(frozen=True)
 class Frame:
@@ -88,11 +90,21 @@ def _frame(entry: traceback.FrameSummary, root: Path) -> Frame:
     return Frame(inside or entry.filename, entry.name, entry.lineno or 0, code)
 
 
+def _map_text_frame(match: re.Match[str], root: Path) -> str:
+    inside = project_path(str(root / match.group("path")), root) or ""
+    mapped = source_map.nexy_source(inside, int(match.group("line")), root)
+    if mapped is None:
+        return match.group(0)
+    location, line = mapped
+    return f'  File "{location}", line {line}'
+
+
 def inspect_crash(error: BaseException, root: Path | None = None) -> Crash:
-    """Read an exception into a `Crash`; the traceback text is kept for the production log."""
+    """Read an exception into a `Crash`; the traceback text names the editable sources."""
     root = root or Path.cwd()
     frames = tuple(_frame(entry, root) for entry in traceback.extract_tb(error.__traceback__))
-    text = "".join(traceback.format_exception(type(error), error, error.__traceback__))
+    raw = "".join(traceback.format_exception(type(error), error, error.__traceback__))
+    text = _TRACEBACK_FRAME.sub(lambda match: _map_text_frame(match, root), raw)
     return Crash(secrets.token_hex(4), type(error).__name__, str(error), frames, text)
 
 

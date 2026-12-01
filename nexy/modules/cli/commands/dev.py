@@ -8,6 +8,7 @@ import webbrowser
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Annotated, Any
 
 import typer
@@ -76,13 +77,27 @@ def _await_compile(build: "Future[BuildResult]") -> BuildResult:
     return result
 
 
+def _prewarm_index() -> None:
+    """Compile `/` at startup so the first page budget stays unchanged (#735)."""
+    index = Path("src/routes/index.nexy")
+    if not index.is_file():
+        return
+    from nexy.modules.builder.lazy import ensure_route_compiled
+
+    try:
+        ensure_route_compiled(index.as_posix())
+    except Exception as problem:
+        reason = t("dev.prewarm_failed", "Could not prewarm the home page: {error}")
+        warning(reason.format(error=escape(str(problem))))
+
+
 def _generate_and_compile(
     config: Config, client_port: int, ssl: bool, session: _Session
 ) -> BuildResult:
     """Generate the client files and compile the routes in parallel; start Vite meanwhile."""
     with ThreadPoolExecutor(max_workers=2) as pool:
         frontend = pool.submit(FrontendGenerator().generate)
-        build = pool.submit(Builder().build, showlog=False)
+        build = pool.submit(Builder().build, showlog=False, skip_suffixes=(".nexy",))
 
         frontend.result()
         # Before Vite: a page that imports `@nexy/actions` must find it on its first transform.
@@ -90,7 +105,9 @@ def _generate_and_compile(
 
         if config.useVite:
             session.vite = Server.vite(port=client_port, ssl=ssl)
-        return _await_compile(build)
+        result = _await_compile(build)
+    _prewarm_index()
+    return result
 
 
 def _drop_vite(session: _Session) -> None:

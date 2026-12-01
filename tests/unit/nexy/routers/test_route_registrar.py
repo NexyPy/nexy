@@ -156,6 +156,20 @@ class TestSource:
         router = _register(_route(_module(Page=Page), "/", kind="page", source="src/routes/x.nexy"))
         assert router.routes[0].endpoint.__nexy_source__ == "src/routes/x.nexy"
 
+    def test_a_page_remembers_the_module_it_is_imported_from(self):
+        def Page() -> str:
+            return ""
+
+        route = _route(_module(Page=Page), "/", kind="page", import_path="route_under_test")
+        assert _register(route).routes[0].endpoint.__nexy_module__ == "route_under_test"
+
+    def test_a_revalidating_page_remembers_the_module_it_is_imported_from(self):
+        def Page() -> str:
+            return ""
+
+        route = _route(_module(Page=Page, revalidate=60), "/", kind="page")
+        assert _register(route).routes[0].endpoint.__nexy_module__ == "route_under_test"
+
     def test_an_endpoint_remembers_the_file_it_comes_from(self):
         router = _register(_route(_module(GET=_hello), "/hello", source="src/routes/hello.py"))
         assert router.routes[0].endpoint.__nexy_source__ == "src/routes/hello.py"

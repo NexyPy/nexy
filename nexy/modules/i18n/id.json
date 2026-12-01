@@ -120,7 +120,8 @@
     "server_failed": "Server berhenti ({reason}): menunggu perbaikan.",
     "port_in_use": "Port {asked} sedang dipakai, memakai {port}.",
     "help_open": "Buka browser setelah server merespons",
-    "port_freed": "Freed port {port}: stopped process {pid}."
+    "port_freed": "Freed port {port}: stopped process {pid}.",
+    "prewarm_failed": "Tidak dapat melakukan prapemanasan halaman beranda: {error}"
   },
   "format": {
     "failed": "{count} berkas gagal",

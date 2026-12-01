@@ -29,19 +29,51 @@ Eine Route wird aufgelistet, wenn sie HTML auf einen `GET` auf einem festen Pfad
 
 <!-- router:fbr,custom -->
 - eine Seite (`.nexy`, `.md`, `.mdx`, `.tsx`, `.jsx`, `.vue`, `.svelte`) wird aufgelistet;
-- eine dynamische Seite wie `src/routes/users/[id].nexy` wird weggelassen: Nexy kann ihre Werte nicht kennen;
+- Eine dynamische Seite wie `src/routes/blog/[slug].nexy` wird aufgelistet, wenn sie `static_params()` definiert (siehe unten), andernfalls wird sie weggelassen: Nexy kann ihre Werte nicht kennen;
 - Ein Python-Routenhandler antwortet JSON, daher wird er weggelassen.
 <!-- /router -->
 
 <!-- router:modular -->
 - eine Controller-Route, die HTML mit `@UseResponse(response_class=HTMLResponse)` antwortet, wird aufgelistet;
-- eine Route mit einem Pfadparameter wie `/users/{id}` wird weggelassen: Nexy kann seine Werte nicht kennen;
+- Eine Route mit einem Pfadparameter wie `/users/{id}` wird weggelassen: Nexy kann ihre Werte nicht kennen, also [schreiben Sie Ihre eigene Sitemap](#write-your-own-instead);
 - Eine Route, die JSON antwortet, wird weggelassen.
 <!-- /router -->
 
 Eine im API-Schema verborgene Route (`include_in_schema=False`) wird ebenfalls weggelassen.
 
-## Dem `robots.txt` dient es
+## Listen Sie die Seiten einer dynamischen Route mit static_params auf
+
+Eine dynamische Seite hat keinen festen Pfad, daher benötigt die Sitemap ihre Werte. Definieren Sie `static_params()` im Titelblatt der Seite und geben Sie ein Diktat pro Seite mit einem Schlüssel pro Parameter zurück:
+
+<!-- router:fbr,custom -->
+```nexy filename="src/routes/blog/[slug].nexy"
+---
+slug: prop[str]
+
+
+def static_params():
+    return [{"slug": "hello"}, {"slug": "second-post"}]
+---
+<h1>{{ slug }}</h1>
+```
+
+Die Sitemap listet dann eine URL pro Diktat auf:
+
+```xml
+<url><loc>https://example.com/blog/hello</loc></url><url><loc>https://example.com/blog/second-post</loc></url>
+```
+
+- `static_params()` kann `async` sein, um die Werte aus einer Datenbank oder einer API zu lesen.
+- Jeder Wert ist URL-codiert. Eine Catch-All-Seite wie `[...path].nexy` behält die `/` ihres Wertes.
+- Wenn die Funktion auslöst oder einem Diktat ein Parameter fehlt, wird die Seite weggelassen. Nexy gibt eine Warnung im Terminal aus und die Sitemap antwortet weiterhin.
+- Nexy verschiebt die Funktion an den Anfang des generierten Moduls. Es sieht die Importe des Frontmatters und die auf Modulebene definierten Namen, nicht die anderen Variablen des Frontmatters.
+<!-- /router -->
+
+<!-- router:modular -->
+`static_params()` gehört zu den Seiten von `src/routes`. Eine Controller-Route mit einem Pfadparameter wird nicht abgedeckt: [schreiben Sie Ihre eigene Sitemap](#write-your-own-instead), um ihre URLs aufzulisten.
+<!-- /router -->
+
+## Die `robots.txt`, denen es dient
 
 ```text
 User-agent: *
@@ -55,9 +87,9 @@ Sitemap: https://example.com/sitemap.xml
 Ihre eigene Datei gewinnt immer und Nexy überschreibt sie nie:
 
 - `public/robots.txt` oder `public/sitemap.xml` wird so serviert, wie es ist, so wie jede Datei von `public/` ist;
-- Eine Route des Projekts bei `/robots.txt` oder `/sitemap.xml` behält ihren Pfad bei.
+- Eine Route des Projekts bei `/robots.txt` oder `/sitemap.xml` behält ihren Pfad.
 
-Schreiben Sie Ihre eigene Sitemap, um dynamische Seiten aufzulisten, beispielsweise eine URL pro Blog-Beitrag.
+Schreiben Sie Ihre eigene Sitemap für die Seiten, die `static_params()` nicht auflisten kann, z. B. eine Controller-Route mit einem Pfadparameter.
 
 ## Nächste Schritte
 

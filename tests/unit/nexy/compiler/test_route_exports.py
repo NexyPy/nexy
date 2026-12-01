@@ -60,6 +60,22 @@ class TestSplit:
         exports, body = logic_module.split_route_exports("revalidate = 60\nx = 1\n")
         assert (exports, body) == ("revalidate = 60", "x = 1")
 
+    def test_a_sync_static_params_is_an_export(self):
+        exports, _ = logic_module.split_route_exports("def static_params():\n    return []\n")
+        assert exports.startswith("def static_params():")
+
+    def test_an_async_static_params_is_an_export(self):
+        exports, _ = logic_module.split_route_exports("async def static_params():\n    return []\n")
+        assert exports.startswith("async def static_params():")
+
+    def test_another_function_stays_in_the_body(self):
+        exports, body = logic_module.split_route_exports("def helper():\n    return 1\n")
+        assert (exports, body) == ("", "def helper():\n    return 1\n")
+
+    def test_static_params_is_a_module_attribute(self, module_of):
+        module = module_of("def static_params():\n    return [{'slug': 'a'}]\n")
+        assert module.static_params() == [{"slug": "a"}]
+
     def test_a_frontmatter_without_exports_is_left_alone(self):
         assert logic_module.split_route_exports("x = 1\n") == ("", "x = 1\n")
 

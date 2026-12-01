@@ -29,17 +29,49 @@ Una ruta aparece cuando responde HTML a un `GET` en una ruta fija:
 
 <!-- router:fbr,custom -->
 - se enumera una página (`.nexy`, `.md`, `.mdx`, `.tsx`, `.jsx`, `.vue`, `.svelte`);
-- una página dinámica, como `src/routes/users/[id].nexy`, queda fuera: Nexy no puede conocer sus valores;
+- una página dinámica, como `src/routes/blog/[slug].nexy`, aparece en la lista cuando define `static_params()` (ver más abajo) y se omite en caso contrario: Nexy no puede conocer sus valores;
 - un controlador de ruta Python responde a JSON, por lo que se omite.
 <!-- /router -->
 
 <!-- router:modular -->
 - se enumera una ruta de controlador que responde a HTML, con `@UseResponse(response_class=HTMLResponse)`;
-- una ruta con un parámetro de ruta, como `/users/{id}`, queda fuera: Nexy no puede conocer sus valores;
+- una ruta con un parámetro de ruta, como `/users/{id}`, se omite: Nexy no puede conocer sus valores, por lo que [escribe tu propio mapa del sitio](#write-your-own-instead);
 - se omite una ruta que responde a JSON.
 <!-- /router -->
 
 También se omite una ruta oculta del esquema API (`include_in_schema=False`).
+
+## Listar las páginas de una ruta dinámica con static_params
+
+Una página dinámica no tiene una ruta fija, por lo que el mapa del sitio necesita sus valores. Defina `static_params()` al principio de la página y devuelva un dict por página, con una clave por parámetro:
+
+<!-- router:fbr,custom -->
+```nexy filename="src/rutas/blog/[slug].nexy"
+---
+slug: prop[str]
+
+
+def static_params():
+    return [{"slug": "hello"}, {"slug": "second-post"}]
+---
+<h1>{{ slug }}</h1>
+```
+
+Luego, el mapa del sitio enumera una URL por dictado:
+
+```xml
+<url><loc>https://example.com/blog/hello</loc></url><url><loc>https://example.com/blog/second-post</loc></url>
+```
+
+- `static_params()` puede ser `async`, para leer los valores de una base de datos o una API.
+- Cada valor está codificado en URL. Una página general, como `[...path].nexy`, mantiene el `/` de su valor.
+- Si la función se activa o un dict carece de un parámetro, la página queda fuera. Nexy imprime una advertencia en la terminal y el mapa del sitio aún responde.
+- Nexy mueve la función a la parte superior del módulo generado. Ve las importaciones del frontmatter y los nombres definidos a nivel de módulo, no las otras variables del frontmatter.
+<!-- /router -->
+
+<!-- router:modular -->
+`static_params()` pertenece a las páginas de `src/routes`. Una ruta de controlador con un parámetro de ruta no está cubierta: [escriba su propio mapa del sitio](#write-your-own-instead) para enumerar sus URL.
+<!-- /router -->
 
 ## El `robots.txt` al que sirve
 
@@ -57,7 +89,7 @@ Su propio archivo siempre gana y Nexy nunca lo sobrescribe:
 - `public/robots.txt` o `public/sitemap.xml` se sirve tal como está, de la misma manera que cada archivo de `public/`;
 - una ruta del proyecto en `/robots.txt` o `/sitemap.xml` mantiene su camino.
 
-Escriba su propio mapa del sitio para enumerar páginas dinámicas, como una URL por publicación de blog.
+Escriba su propio mapa del sitio para las páginas que `static_params()` no puede enumerar, como una ruta de controlador con un parámetro de ruta.
 
 ## Próximos pasos
 
