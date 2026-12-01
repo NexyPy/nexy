@@ -1,3 +1,4 @@
+import contextlib
 import shutil
 import threading
 from pathlib import Path
@@ -102,6 +103,10 @@ class VFS:
         self._disk_files.clear()
         if clear_disk and Path(self._disk_prefix).exists():
             shutil.rmtree(self._disk_prefix)
+        with contextlib.suppress(Exception):
+            from nexy.modules.builder.lazy import clear_lazy_compiler
+
+            clear_lazy_compiler()
 
     def delete(self, path: str) -> None:
         """Deletes a file from the VFS (memory and disk)."""

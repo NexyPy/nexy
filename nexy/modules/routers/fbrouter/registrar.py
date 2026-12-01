@@ -14,6 +14,7 @@ from nexy.helpers.common.console import console
 from nexy.modules.routers.fbrouter.dependencies import RouteDependencies
 from nexy.modules.routers.fbrouter.handlers import (
     lazy_component,
+    make_dev_lazy_page_handler,
     make_isr_handler,
     make_request_handler,
 )
@@ -95,6 +96,19 @@ class RouteRegistrar:
         )
 
     def _page(self, route: RouteModule, folder: list[Any]) -> None:
+        if route.module is None:
+            handler = make_dev_lazy_page_handler(route.import_path, route.comp_name, route.source)
+            _remember_source(handler, route.source)
+            _tag(handler, "__nexy_module__", route.import_path)
+            self._router.get(
+                route.pathname,
+                response_class=HTMLResponse,
+                dependencies=folder or None,
+                name=route.comp_name,
+                description="",
+                tags=[route.pathname],
+            )(handler)
+            return
         component = getattr(route.module, route.comp_name, None)
         if not component:
             console.print(
@@ -102,7 +116,7 @@ class RouteRegistrar:
                 f"component '{route.comp_name}' not found in {route.source}"
             )
             return
-        component = lazy_component(route.import_path, route.comp_name, component)
+        component = lazy_component(route.import_path, route.comp_name, component, route.source)
         handler = _page_handler(route, component)
         _remember_source(handler, route.source)
         _tag(handler, "__nexy_module__", route.import_path)

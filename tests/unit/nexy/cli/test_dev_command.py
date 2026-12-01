@@ -100,7 +100,7 @@ def world(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
                 raise state.regenerate_error
 
     class FakeBuilder:
-        def build(self, showlog: bool = False) -> FakeBuildResult:
+        def build(self, showlog: bool = False, **kwargs: Any) -> FakeBuildResult:
             rec("build")
             return state.build_result
 
