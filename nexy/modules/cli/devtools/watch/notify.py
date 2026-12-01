@@ -76,6 +76,14 @@ def forget_compiled_page(path: str) -> None:
 
 def compile_page(compiler: Any, path: str) -> None:
     """Compile a page, say how long it took, and make the next request use the result."""
+    if path.endswith(".nexy") and VFS.is_dev_mode():
+        from nexy.modules.builder.lazy import invalidate_source
+
+        invalidate_source(path)
+        forget_compiled_page(path)
+        done = t("watch.compiled", "Compiled {path} in {time}")
+        console.print(done.format(path=escape(path), time="[dim]0ms[/dim]"))
+        return
     started = time.perf_counter()
     compiler.compile(path)
     forget_compiled_page(path)
