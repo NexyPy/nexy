@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib
 import sys
 from pathlib import Path
 
@@ -70,14 +69,21 @@ def _compiled_paths() -> set[str]:
 
 def test_a_request_compiles_only_its_imports_and_layout(tmp_path: Path) -> None:
     _project(tmp_path)
-    _write(tmp_path, "src/routes/layout.nexy", "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n")
+    _write(
+        tmp_path,
+        "src/routes/layout.nexy",
+        "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n",
+    )
     _write(tmp_path, "src/components/shared.nexy", "<i>shared</i>\n")
     _write(tmp_path, "src/components/only_about.nexy", "<b>about-only</b>\n")
     _write(tmp_path, "src/routes/index.nexy", "---\n---\n<h1>home</h1>\n")
     _write(
         tmp_path,
         "src/routes/about.nexy",
-        "---\nfrom '../components/shared.nexy' import Shared\nfrom '../components/only_about.nexy' import Only_about\n---\n<main><Shared /><Only_about /></main>\n",
+        "---\n"
+        "from '../components/shared.nexy' import Shared\n"
+        "from '../components/only_about.nexy' import Only_about\n"
+        "---\n<main><Shared /><Only_about /></main>\n",
     )
 
     client = _app()
@@ -97,9 +103,15 @@ def test_a_request_compiles_only_its_imports_and_layout(tmp_path: Path) -> None:
     assert not any(p.endswith("/routes/index.py") for p in compiled)
 
 
-def test_a_second_request_to_the_same_route_compiles_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_second_request_to_the_same_route_compiles_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     _project(tmp_path)
-    _write(tmp_path, "src/routes/layout.nexy", "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n")
+    _write(
+        tmp_path,
+        "src/routes/layout.nexy",
+        "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n",
+    )
     _write(tmp_path, "src/routes/about.nexy", "---\n---\n<p>about</p>\n")
 
     client = _app()
@@ -119,11 +131,21 @@ def test_a_second_request_to_the_same_route_compiles_nothing(tmp_path: Path, mon
     assert calls == []
 
 
-def test_editing_a_shared_component_invalidates_only_routes_that_use_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_editing_a_shared_component_invalidates_only_routes_that_use_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     _project(tmp_path)
-    _write(tmp_path, "src/routes/layout.nexy", "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n")
+    _write(
+        tmp_path,
+        "src/routes/layout.nexy",
+        "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n",
+    )
     shared = _write(tmp_path, "src/components/shared.nexy", "<i>v1</i>\n")
-    _write(tmp_path, "src/routes/with_shared.nexy", "---\nfrom '../components/shared.nexy' import Shared\n---\n<main><Shared /></main>\n")
+    _write(
+        tmp_path,
+        "src/routes/with_shared.nexy",
+        "---\nfrom '../components/shared.nexy' import Shared\n---\n<main><Shared /></main>\n",
+    )
     _write(tmp_path, "src/routes/no_shared.nexy", "---\n---\n<main>alone</main>\n")
 
     client = _app()
@@ -159,7 +181,11 @@ def test_editing_a_shared_component_invalidates_only_routes_that_use_it(tmp_path
 
 def test_lazy_special_error_page_is_compiled_on_demand(tmp_path: Path) -> None:
     _project(tmp_path)
-    _write(tmp_path, "src/routes/layout.nexy", "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n")
+    _write(
+        tmp_path,
+        "src/routes/layout.nexy",
+        "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n",
+    )
     _write(tmp_path, "src/routes/index.nexy", "---\n---\n<h1>home</h1>\n")
     _write(tmp_path, "src/routes/notfound.nexy", "---\n---\n<h1>missing</h1>\n")
 
@@ -171,9 +197,15 @@ def test_lazy_special_error_page_is_compiled_on_demand(tmp_path: Path) -> None:
     assert "missing" in response.text
 
 
-def test_notify_compile_page_invalidates_in_dev(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_notify_compile_page_invalidates_in_dev(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     _project(tmp_path)
-    _write(tmp_path, "src/routes/layout.nexy", "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n")
+    _write(
+        tmp_path,
+        "src/routes/layout.nexy",
+        "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n",
+    )
     _write(tmp_path, "src/routes/index.nexy", "---\n---\n<h1>home</h1>\n")
     from nexy.modules.builder.lazy import ensure_route_compiled, get_lazy_compiler
     from nexy.modules.cli.devtools.watch import notify
@@ -181,15 +213,24 @@ def test_notify_compile_page_invalidates_in_dev(tmp_path: Path, monkeypatch: pyt
 
     ensure_route_compiled("src/routes/index.nexy")
     calls: list[str] = []
-    monkeypatch.setattr(Compiler, "compile", lambda self, input, output=None: calls.append(input))
+
+    def fake_compile(_self: Compiler, input: str, output: str | None = None) -> None:
+        _ = output
+        calls.append(input)
+
+    monkeypatch.setattr(Compiler, "compile", fake_compile)
     notify.compile_page(Compiler(), "src/routes/index.nexy")
-    assert calls == []
-    assert "src/routes/index.nexy" in get_lazy_compiler()._dirty_sources or True
+    assert "src/routes/index.nexy" in calls
+    assert "src/routes/index.nexy" not in get_lazy_compiler()._dirty_sources
 
 
 def test_lazy_special_error_pages_all_types(tmp_path: Path) -> None:
     _project(tmp_path)
-    _write(tmp_path, "src/routes/layout.nexy", "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n")
+    _write(
+        tmp_path,
+        "src/routes/layout.nexy",
+        "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n",
+    )
     _write(tmp_path, "src/routes/index.nexy", "---\n---\n<h1>home</h1>\n")
     _write(tmp_path, "src/routes/errors.nexy", "---\n---\n<h1>err</h1>\n")
     _write(tmp_path, "src/routes/forbidden.nexy", "---\n---\n<h1>forbid</h1>\n")
@@ -203,10 +244,16 @@ def test_lazy_special_error_pages_all_types(tmp_path: Path) -> None:
 
 def test_lazy_component_without_original_raises_on_missing(tmp_path: Path) -> None:
     from nexy.modules.routers.fbrouter.handlers import lazy_component
+
     _project(tmp_path)
-    _write(tmp_path, "src/routes/layout.nexy", "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n")
+    _write(
+        tmp_path,
+        "src/routes/layout.nexy",
+        "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n",
+    )
     _write(tmp_path, "src/routes/a.nexy", "---\n---\n<p>a</p>\n")
     from nexy.modules.builder.lazy import ensure_route_compiled
+
     ensure_route_compiled("src/routes/a.nexy")
     fn = lazy_component("__nexy__.src.routes.a", "Missing", None, "src/routes/a.nexy")
     with pytest.raises(RuntimeError):
@@ -215,21 +262,39 @@ def test_lazy_component_without_original_raises_on_missing(tmp_path: Path) -> No
 
 def test_dev_lazy_handler_missing_component(tmp_path: Path) -> None:
     from nexy.modules.routers.fbrouter.handlers import make_dev_lazy_page_handler
+
     _project(tmp_path)
-    _write(tmp_path, "src/routes/layout.nexy", "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n")
+    _write(
+        tmp_path,
+        "src/routes/layout.nexy",
+        "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n",
+    )
     _write(tmp_path, "src/routes/a.nexy", "---\n---\n<p>a</p>\n")
     handler = make_dev_lazy_page_handler("__nexy__.src.routes.a", "Missing", "src/routes/a.nexy")
     from starlette.requests import Request
-    scope = {"type": "http", "method": "GET", "path": "/a", "headers": [], "query_string": b"", "app": FastAPI()}
+
+    scope = {
+        "type": "http",
+        "method": "GET",
+        "path": "/a",
+        "headers": [],
+        "query_string": b"",
+        "app": FastAPI(),
+    }
     req = Request(scope)
     import asyncio
+
     with pytest.raises(RuntimeError):
         asyncio.run(handler(req))
 
 
 def test_dev_lazy_handler_isr_revalidate(tmp_path: Path) -> None:
     _project(tmp_path)
-    _write(tmp_path, "src/routes/layout.nexy", "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n")
+    _write(
+        tmp_path,
+        "src/routes/layout.nexy",
+        "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n",
+    )
     _write(tmp_path, "src/routes/a.nexy", "---\nrevalidate = 1\n---\n<p>a</p>\n")
     client = _app()
     r = client.get("/a")
@@ -238,30 +303,39 @@ def test_dev_lazy_handler_isr_revalidate(tmp_path: Path) -> None:
 
 def test_source_fingerprint_missing_file() -> None:
     from nexy.modules.routers.fbrouter.handlers import _source_fingerprint
+
     assert _source_fingerprint("/no/such/file.nexy") == ""
 
 
 def test_lazy_component_without_original_success(tmp_path: Path) -> None:
     from nexy.modules.routers.fbrouter.handlers import lazy_component
+
     _project(tmp_path)
-    _write(tmp_path, "src/routes/layout.nexy", "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n")
+    _write(
+        tmp_path,
+        "src/routes/layout.nexy",
+        "---\nchildren:prop[str]\n---\n<body>{{children|safe}}</body>\n",
+    )
     _write(tmp_path, "src/routes/a.nexy", "---\n---\n<p>a</p>\n")
     from nexy.modules.builder.lazy import ensure_route_compiled
+
     ensure_route_compiled("src/routes/a.nexy")
     fn = lazy_component("__nexy__.src.routes.a", "A", None, "src/routes/a.nexy")
     assert "<p>a</p>" in fn()
     assert fn.__name__ == "A"
 
 
-def test_error_pages_render_lazy_import_failure(tmp_path: Path) -> None:
+def test_error_pages_render_lazy_import_failure() -> None:
     from nexy.modules.routers.fbrouter.error_pages import SpecialPage, render
+
     page = SpecialPage("/", None, "Missing", "__nexy__.src.routes.nope", "src/routes/nope.nexy")
     resp = render(page, 404)
     assert resp.status_code == 404
 
 
-def test_error_pages_render_lazy_non_nexy_source(tmp_path: Path) -> None:
+def test_error_pages_render_lazy_non_nexy_source() -> None:
     from nexy.modules.routers.fbrouter.error_pages import SpecialPage, render
+
     # not .nexy, so should skip ensure_route_compiled branch
     page = SpecialPage("/", None, "Missing", "__nexy__.src.routes.nope", "src/routes/nope.py")
     resp = render(page, 500)
@@ -270,7 +344,9 @@ def test_error_pages_render_lazy_non_nexy_source(tmp_path: Path) -> None:
 
 def test_error_pages_render_with_existing_module() -> None:
     import types
+
     from nexy.modules.routers.fbrouter.error_pages import SpecialPage, render
+
     mod = types.ModuleType("m")
     mod.Page = lambda: "<h1>ok</h1>"
     resp = render(SpecialPage("/", mod, "Page", "", ""), 500)
@@ -279,5 +355,6 @@ def test_error_pages_render_with_existing_module() -> None:
 
 def test_error_pages_render_lazy_no_import_path() -> None:
     from nexy.modules.routers.fbrouter.error_pages import SpecialPage, render
+
     resp = render(SpecialPage("/", None, "Missing", "", "src/routes/x.nexy"), 404)
     assert resp.status_code == 404

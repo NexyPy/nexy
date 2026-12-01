@@ -20,8 +20,10 @@ def _clean(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     VFS.set_dev_mode(True)
     install_vfs_importer()
     from nexy.modules.builder.lazy import clear_lazy_compiler
+
     clear_lazy_compiler()
     import sys
+
     for n in list(sys.modules):
         if n.startswith("__nexy__"):
             del sys.modules[n]
@@ -40,7 +42,9 @@ def _write(root: Path, rel: str, content: str) -> Path:
 
 def test_compile_with_deps_marks_cache(tmp_path: Path):
     _write(tmp_path, "src/components/a.nexy", "<p>a</p>\n")
-    _write(tmp_path, "src/routes/index.nexy", "---\nfrom '../components/a.nexy' import A\n---\n<A />\n")
+    _write(
+        tmp_path, "src/routes/index.nexy", "---\nfrom '../components/a.nexy' import A\n---\n<A />\n"
+    )
     from nexy.modules.builder.lazy import get_lazy_compiler
 
     cache = get_lazy_compiler()
@@ -76,9 +80,12 @@ def test_compile_dependencies_cache_hit_skips_read(tmp_path: Path):
 
 def test_compile_dependencies_skips_compile_when_cache_becomes_current(tmp_path: Path, monkeypatch):
     _write(tmp_path, "src/components/a.nexy", "<p>a</p>\n")
-    _write(tmp_path, "src/routes/index.nexy", "---\nfrom '../components/a.nexy' import A\n---\n<A />\n")
+    _write(
+        tmp_path, "src/routes/index.nexy", "---\nfrom '../components/a.nexy' import A\n---\n<A />\n"
+    )
 
     from nexy.modules.builder.lazy import get_lazy_compiler
+
     cache = get_lazy_compiler()
     calls: list[str] = []
     seen_checks: dict[str, int] = {}
