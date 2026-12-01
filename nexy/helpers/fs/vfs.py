@@ -102,6 +102,12 @@ class VFS:
         self._disk_files.clear()
         if clear_disk and Path(self._disk_prefix).exists():
             shutil.rmtree(self._disk_prefix)
+        try:
+            from nexy.modules.builder.lazy import clear_lazy_compiler
+
+            clear_lazy_compiler()
+        except Exception:
+            pass
 
     def delete(self, path: str) -> None:
         """Deletes a file from the VFS (memory and disk)."""
