@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -50,6 +51,12 @@ def _nexy_imports(path: str, source: str) -> list[str]:
 
 def _compiled_module_path(source: str) -> str:
     return Path(default_output(source)).with_suffix(".py").as_posix()
+
+
+def _read_generated(vfs: VFS, path: str) -> str | None:
+    with contextlib.suppress(Exception):
+        return vfs.read(path)
+    return None
 
 
 def _layout_chain(source: str) -> list[str]:
@@ -179,7 +186,6 @@ class LazyCompiler:
         if state is None or route_source in self._dirty_sources:
             sources = self._collect(route_source, set())
             self.routes[route_source] = _RouteState(sources=sources)
-            self._dirty_sources.discard(route_source)
             for src in sources:
                 self.reverse.setdefault(src, set()).add(route_source)
         return self.routes[route_source].sources
@@ -240,9 +246,8 @@ class LazyCompiler:
             if not path.endswith(".py"):
                 continue
             parent = path.removesuffix(".py").replace("/", ".")
-            try:
-                content = vfs.read(path)
-            except Exception:
+            content = _read_generated(vfs, path)
+            if content is None:
                 continue
             for found in re.finditer(
                 r"^\s*(?:from\s+([\w.]+)\s+import|import\s+([\w.]+))",
