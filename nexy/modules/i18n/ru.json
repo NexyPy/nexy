@@ -120,7 +120,8 @@
     "server_failed": "Сервер остановлен ({reason}): ожидание исправления.",
     "port_in_use": "Порт {asked} занят, используется {port}.",
     "help_open": "Открыть браузер, когда сервер ответит",
-    "port_freed": "Freed port {port}: stopped process {pid}."
+    "port_freed": "Freed port {port}: stopped process {pid}.",
+    "prewarm_failed": "Не удалось предварительно подготовить главную страницу: {error}"
   },
   "format": {
     "failed": "Файлов с ошибками: {count}",
