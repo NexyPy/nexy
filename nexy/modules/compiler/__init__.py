@@ -7,7 +7,7 @@ from nexy.core.string import StringTransform
 from nexy.errors import NexyCompileError, error_position
 from nexy.helpers.common.console import console
 from nexy.helpers.common.log_line import tagged
-from nexy.modules.compiler.dependencies import compile_dependencies
+from nexy.modules.compiler.dependencies import DependencyCache, compile_dependencies
 from nexy.modules.compiler.document_shell import is_route_file
 from nexy.modules.compiler.frontend_route import FrontendRouteCompiler
 from nexy.modules.compiler.generator import Generator
@@ -115,9 +115,20 @@ class Compiler:
         console.print(tagged("nsc", message, "red"))
         return NexyCompileError(source_path=self.input, message=message, hint=_UNSUPPORTED)
 
-    def compile_with_deps(self, input: str, output: str | None = None) -> None:
-        compile_dependencies(input, lambda dependency: Compiler().compile(input=dependency))
+    def compile_with_deps(
+        self, input: str, output: str | None = None, cache: DependencyCache | None = None
+    ) -> None:
+        def _one(dependency: str) -> None:
+            Compiler().compile(input=dependency)
+            mark = getattr(cache, "mark_compiled", None)
+            if callable(mark):
+                mark(dependency)
+
+        compile_dependencies(input, _one, cache=cache)
         self.compile(input=input, output=output)
+        mark = getattr(cache, "mark_compiled", None)
+        if callable(mark):
+            mark(input)
 
 
 __all__ = ["Compiler"]

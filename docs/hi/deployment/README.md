@@ -24,22 +24,31 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /app
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+ENV UV_PYTHON_INSTALL_DIR=/python
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project
 
-COPY . .
-RUN uv sync --frozen && uv run nx build
+COPY package.json package-lock.json ./
+RUN npm ci
 
-FROM python:3.13-slim
+COPY . .
+RUN uv sync --frozen && uv run nx build && rm -rf node_modules
+
+FROM debian:bookworm-slim
 WORKDIR /app
+COPY --from=build /python /python
 COPY --from=build /app /app
 ENV PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 8000
-CMD ["nx", "start", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec nx start --host 0.0.0.0 --port ${PORT:-8000}"]
 ```
 
-`uv` एक प्रबंधित Python लाता है जब आधार छवि में कोई नहीं होता है, यही कारण है कि निर्माण चरण एक नोड छवि से शुरू हो सकता है।
+`uv` एक प्रबंधित Python लाता है जब आधार छवि में कोई नहीं होता है, यही कारण है कि निर्माण चरण एक नोड छवि से शुरू हो सकता है। `UV_PYTHON_INSTALL_DIR` उस Python को `/python` में डालता है। आभासी वातावरण इसे इंगित करता है, इसलिए रनटाइम चरण भी इसकी प्रतिलिपि बनाता है।
+
+`npm ci` Vite स्थापित करता है और क्लाइंट पैकेज `nx build` से पहले स्थापित करता है। यह उदाहरण `package-lock.json` वाले प्रोजेक्ट के लिए है। रनटाइम `node_modules` का उपयोग नहीं करता है, इसलिए बिल्ड चरण इसे हटा देता है।
+
+जब होस्ट एक सेट करता है तो सर्वर `$PORT` पर सुनता है, अन्यथा पोर्ट 8000 पर सुनता है।
 
 ## एक रिवर्स प्रॉक्सी के पीछे
 
@@ -119,7 +128,7 @@ class NexyConfig(NexyConfigModel):
 
 नेक्सी गारंटी देता है कि दोनों समापन बिंदु `useTrustedHost` और `useHTTPSRedirect` से पहले उत्तर देते हैं, इसलिए पॉड के पते पर HTTP पर भेजी गई जांच को अस्वीकार नहीं किया जाता है।
 
-परंपरा के अनुसार आप अपने स्वयं के मार्गों को `/health/live` और `/health/ready` से दूर रखते हैं जबकि `useHealth` चालू है: नेक्सी के अंतिम बिंदु पहले उत्तर देते हैं। `useHealth` डिफ़ॉल्ट रूप से `False` है, इसलिए एक प्रोजेक्ट जो इसे सेट नहीं करता है वह दोनों पथ रखता है।
+परंपरा के अनुसार आप अपने मार्गों को `/health/live` और `/health/ready` से दूर रखते हैं जबकि `useHealth` चालू है: नेक्सी के अंतिम बिंदु पहले उत्तर देते हैं। `useHealth` डिफ़ॉल्ट रूप से `False` है, इसलिए एक प्रोजेक्ट जो इसे सेट नहीं करता है वह दोनों पथ रखता है।
 
 आपका एप्लिकेशन यह जाँचने के लिए ज़िम्मेदार है कि यह किस पर निर्भर करता है: `/health/ready` सर्वर के जीवनचक्र की रिपोर्ट करता है, डेटाबेस की स्थिति की नहीं।
 
@@ -166,7 +175,7 @@ spec:
 
 ## चेकलिस्ट
 
-- [ ] `nx build` सीआई में, उन मार्गों के लिए कोई चेतावनी नहीं है जिन्हें आप सर्वर पर प्रस्तुत करना चाहते हैं
+- [ ] `nx build` सीआई में, उन मार्गों के लिए कोई चेतावनी नहीं है जिन्हें आप सर्वर पर प्रस्तुत करने की उम्मीद करते हैं
 - [ ] `nx start` कोड 1 के साथ बाहर निकलता है, और कुछ भी शुरू नहीं करता है, जब कोई रूट फ़ाइल लोड नहीं हो पाती है
 - [ ] `NEXY_ACTION_SECRET` सेट, या `__nexy__/action.key` बिल्ड के साथ रखा गया
 - [ ] `useDocs` को `"dev"` पर छोड़ दिया गया है, इसलिए उत्पादन न तो `/docs` और न ही `/openapi.json` पर काम करता है।
