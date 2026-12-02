@@ -21,8 +21,10 @@ class SpecialPage:
     """A special page found in the routes: the folder it speaks for and its component."""
 
     scope: str
-    module: ModuleType
+    module: ModuleType | None
     comp: str
+    import_path: str = ""
+    source: str = ""
 
 
 def _contains(scope: str, path: str) -> bool:
@@ -73,17 +75,38 @@ def _default_response(code: int, exc: Exception) -> Response:
 
 def render(page: SpecialPage, status_code: int) -> HTMLResponse:
     """The page as an answer; the page itself failing never shows its exception to the client."""
-    component = getattr(page.module, page.comp, None)
-    if component is None:
-        return HTMLResponse(f"<h1>{status_code}</h1>", status_code=status_code)
     from nexy.modules.runtime.importer import install_vfs_importer
 
     install_vfs_importer()
+    module = page.module
+    if module is None and page.import_path:
+        if page.source.endswith(".nexy") and _vfs_is_dev():
+            try:
+                from nexy.modules.builder.lazy import ensure_route_compiled
+
+                ensure_route_compiled(page.source)
+            except Exception:
+                module = None
+        try:
+            import importlib
+
+            module = importlib.import_module(page.import_path)
+        except Exception:
+            module = None
+    component = getattr(module, page.comp, None) if module is not None else None
+    if component is None:
+        return HTMLResponse(f"<h1>{status_code}</h1>", status_code=status_code)
     try:
         body = component()
     except Exception:
         body = f"<h1>{status_code}</h1>"
     return HTMLResponse(body, status_code=status_code)
+
+
+def _vfs_is_dev() -> bool:
+    from nexy.helpers.fs.vfs import VFS
+
+    return VFS.is_dev_mode()
 
 
 class ErrorPages:

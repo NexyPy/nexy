@@ -120,7 +120,8 @@
     "server_failed": "サーバーが停止しました（{reason}）：修正を待っています。",
     "port_in_use": "ポート {asked} は使用中のため、{port} を使います。",
     "help_open": "サーバーが応答したらブラウザを開く",
-    "port_freed": "Freed port {port}: stopped process {pid}."
+    "port_freed": "Freed port {port}: stopped process {pid}.",
+    "prewarm_failed": "ホームページのプリウォームに失敗しました: {error}"
   },
   "format": {
     "failed": "{count} 件のファイルが失敗しました",
