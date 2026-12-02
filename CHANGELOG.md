@@ -5,6 +5,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versioning f
 
 ## [Unreleased]
 
+## [2.15.0] - 2026-12-01
+
+### Added
+
+- **The sitemap lists one URL per value a dynamic page's `static_params` gives.** The compiler writes the frontmatter value at module level, the router remembers the page module, and the sitemap reuses both instead of listing only the page itself (#737).
+
+### Performance
+
+- **`nx dev` compiles only the routes a request needs.** Startup scans route metadata and prewarms `/`, then the first request compiles its route, imports and layout chain. A per-source fingerprint skips unchanged sources, and a changed component invalidates only the routes that use it (#735).
+
+### Fixed
+
+- **A server traceback names the `.nexy` source the developer edits.** Generated Python frames map back to their source and line, including the full traceback (#711).
+- **New web projects ask for `glob` `14.0.6`.** That is the first release that fixes `GHSA-qxr8-q827-836c`, after the previous floor.
+
+### Thanks
+
+- @PrathamShenoy14: feat: list the pages of a dynamic route in the sitemap with static_params (#737)
+
 ## [2.14.0] - 2026-11-29
 
 ### Added

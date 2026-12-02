@@ -102,9 +102,16 @@ class Builder:
         root = Path("src")
         return self.discovery.scan(root if root.is_dir() else Path(self.config.PROJECT_ROOT))
 
-    def build(self, showlog: bool = False, incremental: bool = True) -> BuildResult:
+    def build(
+        self,
+        showlog: bool = False,
+        incremental: bool = True,
+        skip_suffixes: tuple[str, ...] = (),
+    ) -> BuildResult:
         self.cache.start(config_fingerprint(), incremental)
         files = self._files()
+        if skip_suffixes:
+            files = [f for f in files if f.suffix.lower() not in skip_suffixes]
         result = BuildResult()
         with ThreadPoolExecutor(max_workers=min(os.cpu_count() or 1, len(files) or 1)) as pool:
             for outcome in pool.map(lambda file: _compile(file, self.cache, incremental), files):

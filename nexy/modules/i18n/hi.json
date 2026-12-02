@@ -120,7 +120,8 @@
     "server_failed": "सर्वर रुक गया ({reason}): सुधार की प्रतीक्षा है।",
     "port_in_use": "पोर्ट {asked} उपयोग में है, इसके बजाय {port} का उपयोग हो रहा है।",
     "help_open": "सर्वर के जवाब देते ही ब्राउज़र खोलें",
-    "port_freed": "Freed port {port}: stopped process {pid}."
+    "port_freed": "Freed port {port}: stopped process {pid}.",
+    "prewarm_failed": "मुखपृष्ठ को पहले से तैयार नहीं किया जा सका: {error}"
   },
   "format": {
     "failed": "{count} फ़ाइलें विफल रहीं",
