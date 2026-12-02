@@ -3,6 +3,7 @@
     "module": "Node16",
     "target": "ES2022",
     "lib": ["ES2022", "DOM"],
+    "types": ["node"],
     "sourceMap": true,
     "rootDir": "src",
     "outDir": "out",
