@@ -163,6 +163,7 @@ Controller und Module.
 | [Sitemap und robots.txt](guides/sitemap.md) | Bedienen Sie `/sitemap.xml` und `/robots.txt` von Ihren Routen aus |
 | [Bereitstellen](deployment/README.md) | Zusammenstellen, in Behälter füllen und servieren |
 | [Auf Vercel bereitstellen](deployment/vercel.md) | Fügen Sie den Einstiegspunkt hinzu, schreiben Sie den Build fest und speichern Sie die statischen Assets im Cache |
+| [Auf Dockhold bereitstellen](deployment/dockhold.md) | Führen Sie das Image als anderer Benutzer als Root aus, legen Sie die Worker fest und stellen Sie es von GitHub bereit. |
 | [Leistung](deployment/performance.md) | Messen und optimieren Sie die Standardwerte |
 
 ### Bauen und testen
@@ -189,7 +190,7 @@ Controller und Module.
 |---|---|
 | [SQLite](databases/sqlite.md) | Verwenden Sie eine Datei, keinen Server: Engine, Pragmas, Migrationen und Tests |
 | [PostgreSQL](databases/postgresql.md) | Verbinden Sie sich mit psycopg, verwenden Sie JSONB, Arrays, Suche und Upserts |
-| [Neon](databases/neon.md) | Verwenden Sie serverlosen PostgreSQL: gepoolten Host, automatische Suspendierung und Zweigstellen |
+| [Neon](databases/neon.md) | Verwenden Sie serverlose PostgreSQL: gepoolten Host, automatische Suspendierung und Zweige |
 | [MySQL und MariaDB](databases/mysql-mariadb.md) | Stellen Sie eine Verbindung mit pymysql her, verwenden Sie utf8mb4, Upserts und die Volltextsuche |
 
 ## Kommt von
@@ -239,7 +240,7 @@ Die gleichen Aufgaben, geschrieben in dem Ihnen bekannten Framework und dann in 
 | Seite | Was darin aufgeführt ist |
 |---|---|
 | [CLI](reference/cli.md) | Befehle, Flags, Eingabeaufforderungen und Exit-Codes |
-| [Konfiguration](reference/config.md) | Jedes `nexyconfig.py` Feld und seine Standardeinstellung |
+| [Konfiguration](reference/config.md) | Jedes `nexyconfig.py`-Feld und seine Standardeinstellung |
 
 ### Python API und Fehler
 | Seite | Was darin aufgeführt ist |
