@@ -5,6 +5,7 @@ from __future__ import annotations
 import pathlib
 import re
 from collections.abc import Callable, Iterator
+from typing import Protocol
 
 from nexy.core.config import Config
 from nexy.helpers.fs.vfs import VFS
@@ -16,6 +17,14 @@ _CODE_FENCE = re.compile(
 _IMPORT_FROM = re.compile(r'^\s*from\s+["\'](?P<path>[^"\']+)["\']\s+import', re.MULTILINE)
 _ALIAS = re.compile(r"^[@~$]")
 _NOT_COMPONENT_SOURCES = (".tsx", ".vue", ".svelte", ".md")
+
+
+class DependencyCache(Protocol):
+    def is_current(self, source: str) -> bool: ...
+
+    def imports_of(self, source: str) -> list[str] | None: ...
+
+    def remember_imports(self, source: str, imports: list[str]) -> None: ...
 
 
 def resolve_dependency(current: str, import_path: str) -> str | None:
@@ -36,12 +45,19 @@ def resolve_dependency(current: str, import_path: str) -> str | None:
     return None
 
 
-def _imported_components(path: str, source: str) -> Iterator[str]:
+def nexy_imports(path: str, source: str) -> list[str]:
     """The .nexy files imported by *source*, ignoring examples inside code fences."""
+    deps: list[str] = []
     for found in _IMPORT_FROM.finditer(_CODE_FENCE.sub("\n", source)):
         dependency = resolve_dependency(path, found.group("path"))
         if dependency and dependency.endswith(".nexy"):
-            yield dependency
+            deps.append(dependency)
+    return deps
+
+
+def _imported_components(path: str, source: str) -> Iterator[str]:
+    """The .nexy files imported by *source*, ignoring examples inside code fences."""
+    yield from nexy_imports(path, source)
 
 
 def _compiled_module(dependency: str) -> str:
@@ -51,8 +67,26 @@ def _compiled_module(dependency: str) -> str:
     return str(pathlib.Path(html).with_suffix(".py"))
 
 
+def _deps_of(path: str, cache: DependencyCache | None) -> list[str] | None:
+    if cache is not None:
+        known = cache.imports_of(path)
+        if known is not None and cache.is_current(path):
+            return known
+    try:
+        source = pathlib.Path(path).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return None
+    deps = nexy_imports(path, source)
+    if cache is not None:
+        cache.remember_imports(path, deps)
+    return deps
+
+
 def compile_dependencies(
-    path: str, compile_one: Callable[[str], None], seen: set[str] | None = None
+    path: str,
+    compile_one: Callable[[str], None],
+    seen: set[str] | None = None,
+    cache: DependencyCache | None = None,
 ) -> None:
     """Compile what *path* imports, depth first, each file once; *compile_one* compiles a file."""
     seen = set() if seen is None else seen
@@ -60,12 +94,14 @@ def compile_dependencies(
     if resolved in seen or path.endswith(_NOT_COMPONENT_SOURCES):
         return
     seen.add(resolved)
-    try:
-        source = pathlib.Path(path).read_text(encoding="utf-8")
-    except FileNotFoundError:
+    deps = _deps_of(path, cache)
+    if deps is None:
         return
     vfs = VFS()
-    for dependency in _imported_components(path, source):
-        if not vfs.exists(_compiled_module(dependency)):
-            compile_dependencies(dependency, compile_one, seen)
-            compile_one(dependency)
+    for dependency in deps:
+        compiled = vfs.exists(_compiled_module(dependency))
+        current = cache.is_current(dependency) if cache is not None else compiled
+        if not compiled or not current:
+            compile_dependencies(dependency, compile_one, seen, cache=cache)
+            if not (cache is not None and cache.is_current(dependency)):
+                compile_one(dependency)

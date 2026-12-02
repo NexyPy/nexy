@@ -24,22 +24,31 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /app
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+ENV UV_PYTHON_INSTALL_DIR=/python
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project
 
-COPY . .
-RUN uv sync --frozen && uv run nx build
+COPY package.json package-lock.json ./
+RUN npm ci
 
-FROM python:3.13-slim
+COPY . .
+RUN uv sync --frozen && uv run nx build && rm -rf node_modules
+
+FROM debian:bookworm-slim
 WORKDIR /app
+COPY --from=build /python /python
 COPY --from=build /app /app
 ENV PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 8000
-CMD ["nx", "start", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec nx start --host 0.0.0.0 --port ${PORT:-8000}"]
 ```
 
-`uv` ruft ein verwaltetes Python ab, wenn das Basis-Image keines hat, weshalb die Build-Phase von einem Knoten-Image aus beginnen kann.
+`uv` ruft ein verwaltetes Python ab, wenn das Basis-Image keines hat, weshalb die Build-Phase von einem Knoten-Image beginnen kann. `UV_PYTHON_INSTALL_DIR` fügt das Python in `/python` ein. Die virtuelle Umgebung verweist darauf, sodass die Laufzeitstufe sie ebenfalls kopiert.
+
+`npm ci` installiert Vite und die Client-Pakete vor `nx build`. Dieses Beispiel gilt für ein Projekt mit einem `package-lock.json`. Die Laufzeit verwendet `node_modules` nicht, daher wird es in der Build-Phase entfernt.
+
+Der Server lauscht auf `$PORT`, wenn der Host einen Wert festlegt, andernfalls auf Port 8000.
 
 ## Hinter einem Reverse-Proxy
 
@@ -67,7 +76,7 @@ Jede öffentliche Antwort lebt dann unter `/app`: Seiten, Client-Navigation, Ass
 
 Routendateien behalten Root-relative Pfade bei. Eine Seite, die unter `/app/about` bereitgestellt wird, ist immer noch `src/routes/about.tsx` oder `about.nexy`, und interne Pfade bleiben `/about`. Nexy fügt das Präfix nur URLs hinzu, die in den Browser geschrieben werden.
 
-Konfigurieren Sie den Proxy so, dass er das Präfix unverändert weiterleitet, zum Beispiel `/app/...` an `http://127.0.0.1:8000/app/...`. WebSocket Upgrades benötigen das gleiche Präfix. Nexy entfernt es, nachdem die Anfrage eingegangen ist, sodass keine Umschreiberegel erforderlich ist.
+Konfigurieren Sie den Proxy so, dass er das Präfix unverändert weiterleitet, zum Beispiel `/app/...` an `http://127.0.0.1:8000/app/...`. WebSocket Upgrades benötigen dasselbe Präfix. Nexy entfernt es, nachdem die Anfrage eingegangen ist, sodass keine Umschreiberegel erforderlich ist.
 
 ## Gesundheitscheck
 
@@ -166,7 +175,7 @@ Jede Seite ist HTML, aber Nexy geht von einem Server für das Routing und für A
 
 ## Checkliste
 
-- [ ] `nx build` in CI keine Warnungen für Routen, von denen Sie erwarten, dass sie auf dem Server gerendert werden
+- [ ] `nx build` in CI, keine Warnungen für Routen, von denen Sie erwarten, dass sie auf dem Server gerendert werden
 - [ ] `nx start` wird mit Code 1 beendet und startet nichts, wenn eine Routendatei nicht geladen werden kann
 - [ ] `NEXY_ACTION_SECRET` gesetzt oder `__nexy__/action.key` mit dem Build beibehalten
 - [ ] `useDocs` bleibt bei `"dev"`, daher dient die Produktion weder `/docs` noch `/openapi.json`

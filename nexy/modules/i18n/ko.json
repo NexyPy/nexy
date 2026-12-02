@@ -120,7 +120,8 @@
     "server_failed": "서버가 중지되었습니다({reason}): 수정을 기다리는 중입니다.",
     "port_in_use": "포트 {asked}은(는) 사용 중입니다. {port}을(를) 사용합니다.",
     "help_open": "서버가 응답하면 브라우저 열기",
-    "port_freed": "Freed port {port}: stopped process {pid}."
+    "port_freed": "Freed port {port}: stopped process {pid}.",
+    "prewarm_failed": "홈 페이지를 미리 준비하지 못했습니다: {error}"
   },
   "format": {
     "failed": "파일 {count}개 실패",

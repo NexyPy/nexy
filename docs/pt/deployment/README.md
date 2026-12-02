@@ -24,22 +24,31 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /app
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+ENV UV_PYTHON_INSTALL_DIR=/python
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project
 
-COPY . .
-RUN uv sync --frozen && uv run nx build
+COPY package.json package-lock.json ./
+RUN npm ci
 
-FROM python:3.13-slim
+COPY . .
+RUN uv sync --frozen && uv run nx build && rm -rf node_modules
+
+FROM debian:bookworm-slim
 WORKDIR /app
+COPY --from=build /python /python
 COPY --from=build /app /app
 ENV PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 8000
-CMD ["nx", "start", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec nx start --host 0.0.0.0 --port ${PORT:-8000}"]
 ```
 
-`uv` busca um Python gerenciado quando a imagem base não tem nenhum, e é por isso que o estágio de construção pode começar a partir de uma imagem do Node.
+`uv` busca um Python gerenciado quando a imagem base não tem nenhum, e é por isso que o estágio de construção pode começar a partir de uma imagem do Node. `UV_PYTHON_INSTALL_DIR` coloca isso Python em `/python`. O ambiente virtual aponta para ele, então o estágio de execução também o copia.
+
+`npm ci` instala Vite e os pacotes do cliente antes de `nx build`. Este exemplo é para um projeto com um `package-lock.json`. O tempo de execução não usa `node_modules`, então o estágio de construção o remove.
+
+O servidor escuta em `$PORT` quando o host define um, e na porta 8000 caso contrário.
 
 ## Atrás de um proxy reverso
 
@@ -119,7 +128,7 @@ Nexy garante que ambos os endpoints fiquem fora do log de acesso e do esquema Op
 
 Nexy garante que ambos os endpoints respondam antes de `useTrustedHost` e `useHTTPSRedirect`, portanto, uma investigação enviada por HTTP para o endereço de um pod não é recusada.
 
-Por convenção, você mantém suas próprias rotas desativadas `/health/live` e `/health/ready` enquanto `useHealth` está ativado: os pontos finais do Nexy respondem primeiro. `useHealth` é `False` por padrão, então um projeto que não o define mantém os dois caminhos.
+Por convenção, você mantém suas próprias rotas desativadas `/health/live` e `/health/ready` enquanto `useHealth` está ativado: os pontos finais do Nexy respondem primeiro. `useHealth` é `False` por padrão, portanto, um projeto que não o define mantém os dois caminhos.
 
 Sua aplicação é responsável por verificar do que depende: `/health/ready` relata o ciclo de vida do servidor, não o estado de um banco de dados.
 

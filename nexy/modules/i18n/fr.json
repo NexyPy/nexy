@@ -120,7 +120,8 @@
     "server_failed": "Le serveur s'est arrêté ({reason}) : en attente d'une correction.",
     "port_in_use": "Le port {asked} est pris, utilisation du port {port}.",
     "help_open": "Ouvrir le navigateur dès que le serveur répond",
-    "port_freed": "Freed port {port}: stopped process {pid}."
+    "port_freed": "Freed port {port}: stopped process {pid}.",
+    "prewarm_failed": "Impossible de préchauffer la page d'accueil : {error}"
   },
   "format": {
     "failed": "{count} fichier(s) en échec",
