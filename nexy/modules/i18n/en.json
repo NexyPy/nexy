@@ -120,7 +120,8 @@
     "server_failed": "The server stopped ({reason}): waiting for a fix.",
     "port_in_use": "Port {asked} is in use, using {port} instead.",
     "port_freed": "Freed port {port}: stopped process {pid}.",
-    "help_open": "Open the browser once the server answers"
+    "help_open": "Open the browser once the server answers",
+    "prewarm_failed": "Could not prewarm the home page: {error}"
   },
   "format": {
     "failed": "{count} file(s) failed",

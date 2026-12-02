@@ -21,8 +21,21 @@ _CASTS: dict[Any, Callable[[str], Any]] = {int: int, float: float}
 _INHERITED = ("__nexy_guards__", "__nexy_middlewares__")
 
 
+def _ensure_route_compiled(source_path: str | None) -> None:
+    if source_path and source_path.endswith(".nexy"):
+        from nexy.helpers.fs.vfs import VFS
+
+        if VFS.is_dev_mode():
+            from nexy.modules.builder.lazy import ensure_route_compiled
+
+            ensure_route_compiled(source_path)
+
+
 def lazy_component(
-    import_path: str, comp_name: str, original: Callable[..., str]
+    import_path: str,
+    comp_name: str,
+    original: Callable[..., str] | None = None,
+    source_path: str | None = None,
 ) -> Callable[..., str]:
     """A wrapper that imports the compiled module when the page is requested.
 
@@ -30,12 +43,20 @@ def lazy_component(
     from the VFS: no server restart for .nexy/.md/.mdx edits.
     """
 
-    @functools.wraps(original)
     def wrapper(**kwargs: Any) -> str:
+        _ensure_route_compiled(source_path)
         module = importlib.import_module(import_path)
         component = getattr(module, comp_name, None) or original
+        if component is None:
+            raise RuntimeError(f"Component '{comp_name}' not found in {import_path}")
         return component(**kwargs)
 
+    if original is not None:
+        functools.update_wrapper(wrapper, original)
+    else:
+        wrapper.__name__ = comp_name
+        wrapper.__doc__ = ""
+        wrapper.__qualname__ = comp_name
     return wrapper
 
 
@@ -158,3 +179,47 @@ def make_isr_handler(component: Callable[..., str], revalidate: int) -> Callable
     handler.__name__ = component.__name__
     handler.__doc__ = component.__doc__
     return handler
+
+
+def make_dev_lazy_page_handler(
+    import_path: str, comp_name: str, source_path: str
+) -> Callable[..., Any]:
+    """A dev handler that compiles a .nexy route on first request, then serves it."""
+    state: dict[str, Any] = {}
+
+    def _resolve() -> Callable[..., Any]:
+        _ensure_route_compiled(source_path)
+        module = importlib.import_module(import_path)
+        component = getattr(module, comp_name, None)
+        if component is None:
+            raise RuntimeError(f"Component '{comp_name}' not found in {import_path}")
+        component = lazy_component(import_path, comp_name, component, source_path)
+        window = getattr(module, "revalidate", None)
+        if isinstance(window, int) and window > 0:
+            return make_isr_handler(component, window)
+        return make_request_handler(component)
+
+    async def handler(request: Request) -> Response:
+        inner = state.get("handler")
+        fp = _source_fingerprint(source_path)
+        if inner is None or state.get("fp") != fp:
+            inner = _resolve()
+            state["handler"] = inner
+            state["fp"] = fp
+        response: Response = await inner(request)
+        return response
+
+    handler.__name__ = comp_name
+    handler.__doc__ = ""
+    handler.__qualname__ = comp_name
+    return handler
+
+
+def _source_fingerprint(source_path: str) -> str:
+    try:
+        from pathlib import Path
+
+        stat = Path(source_path).stat()
+        return f"{stat.st_mtime_ns}:{stat.st_size}"
+    except OSError:
+        return ""

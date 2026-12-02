@@ -13,7 +13,7 @@ nx start --host 0.0.0.0 --port 8000
 
 ## 构建产生什么
 
-`__nexy__/` 包含已编译的路由模块、`__nexy__/client/` 下的客户端包以及框架路由的预渲染 HTML。复制项目 - 源加上 `__nexy__/` - 或在图像内构建。
+`__nexy__/` 包含已编译的路由模块、`__nexy__/client/` 下的客户端包以及框架路由的预渲染 HTML。复制项目 - 源加 `__nexy__/` - 或在图像内构建。
 
 ## Docker
 
@@ -24,22 +24,31 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /app
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+ENV UV_PYTHON_INSTALL_DIR=/python
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project
 
-COPY . .
-RUN uv sync --frozen && uv run nx build
+COPY package.json package-lock.json ./
+RUN npm ci
 
-FROM python:3.13-slim
+COPY . .
+RUN uv sync --frozen && uv run nx build && rm -rf node_modules
+
+FROM debian:bookworm-slim
 WORKDIR /app
+COPY --from=build /python /python
 COPY --from=build /app /app
 ENV PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 8000
-CMD ["nx", "start", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec nx start --host 0.0.0.0 --port ${PORT:-8000}"]
 ```
 
-当基础镜像没有时，`uv` 会获取托管的 Python，这就是构建阶段可以从 Node 镜像开始的原因。
+当基础镜像没有时，`uv` 会获取托管的 Python，这就是构建阶段可以从 Node 镜像开始的原因。 `UV_PYTHON_INSTALL_DIR` 将 Python 放入 `/python` 中。虚拟环境指向它，因此运行时阶段也会复制它。
+
+`npm ci` 在 `nx build` 之前安装 Vite 和客户端软件包。此示例适用于具有 `package-lock.json` 的项目。运行时不使用 `node_modules`，因此构建阶段将其删除。
+
+当主机设置为 1 时，服务器侦听 `$PORT`，否则侦听端口 8000。
 
 ## 在反向代理后面
 
@@ -63,7 +72,7 @@ class NexyConfig(NexyConfigModel):
     useBasePath = "/app"
 ```
 
-每个公共答案都位于 `/app` 下：页面、客户端导航、资产、服务器操作、API 文档、站点地图和运行状况探测。对 `/` 的请求回答404。Nexy接受 `app/`、`/app/` 和 `/app` 作为相同的设置并将其标准化为 `/app`。
+每个公共答案都位于 `/app` 下：页面、客户端导航、资产、服务器操作、API 文档、站点地图和运行状况探测。对 `/` 的请求回答 404。Nexy 接受 `app/`、`/app/` 和 `/app` 作为相同的设置，并将其标准化为 `/app`。
 
 路由文件保留根相对路径。在 `/app/about` 上提供的页面仍然是 `src/routes/about.tsx` 或 `about.nexy`，并且内部路径仍然是 `/about`。 Nexy 仅将前缀添加到写入浏览器的 URL。
 
@@ -93,7 +102,7 @@ class HealthController:
         return {"status": "ok"}
 ```
 
-将其列出在根模块的 `controllers` 中。
+将其列在根模块的 `controllers` 中。
 <!-- /router -->
 
 ### 内置端点
@@ -119,7 +128,7 @@ Nexy 保证两个端点都不在访问日志和 OpenAPI 模式之外。
 
 Nexy 保证两个端点在 `useTrustedHost` 和 `useHTTPSRedirect` 之前应答，因此通过 HTTP 发送到 pod 地址的探测不会被拒绝。
 
-按照惯例，当 `useHealth` 打开时，您将自己的路由保持在 `/health/live` 和 `/health/ready` 关闭状态：Nexy 的端点首先应答。默认情况下，`useHealth` 为 `False`，因此未设置它的项目会保留这两个路径。
+按照惯例，当 `useHealth` 打开时，您将自己的路由保持在 `/health/live` 和 `/health/ready` 关闭状态：Nexy 的端点首先应答。默认情况下，`useHealth` 为 `False`，因此未设置它的项目将保留这两个路径。
 
 您的应用程序负责检查它所依赖的内容：`/health/ready` 报告服务器的生命周期，而不是数据库的状态。
 
@@ -176,6 +185,6 @@ spec:
 
 ## 后续步骤
 
-- [配置](../reference/config.md)：HTTPS、可信主机、会话
+- [配置](../reference/config.md)：HTTPS、受信任的主机、会话
 - [前端](../guides/frontend.md)：Vite 构建什么
 - [测试](../guides/testing.md)：在 CI 中运行的命令
