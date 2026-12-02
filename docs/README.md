@@ -169,6 +169,7 @@ Controllers and modules.
 | [Sitemap and robots.txt](guides/sitemap.md) | Serve `/sitemap.xml` and `/robots.txt` from your routes |
 | [Deploy](deployment/README.md) | Build, containerise and serve |
 | [Deploy on Vercel](deployment/vercel.md) | Add the entry point, commit the build and cache static assets |
+| [Deploy on Dockhold](deployment/dockhold.md) | Run the image as a user other than root, set the workers and deploy from GitHub |
 | [Performance](deployment/performance.md) | Measure and tune the defaults |
 
 ### Build and test

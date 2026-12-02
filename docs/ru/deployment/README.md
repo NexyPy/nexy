@@ -24,22 +24,31 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /app
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+ENV UV_PYTHON_INSTALL_DIR=/python
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project
 
-COPY . .
-RUN uv sync --frozen && uv run nx build
+COPY package.json package-lock.json ./
+RUN npm ci
 
-FROM python:3.13-slim
+COPY . .
+RUN uv sync --frozen && uv run nx build && rm -rf node_modules
+
+FROM debian:bookworm-slim
 WORKDIR /app
+COPY --from=build /python /python
 COPY --from=build /app /app
 ENV PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 8000
-CMD ["nx", "start", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec nx start --host 0.0.0.0 --port ${PORT:-8000}"]
 ```
 
-`uv` извлекает управляемый Python, когда в базовом образе его нет, поэтому этап сборки может начаться с образа узла.
+`uv` извлекает управляемый Python, когда в базовом образе его нет, поэтому этап сборки может начаться с образа узла. `UV_PYTHON_INSTALL_DIR` помещает это Python в `/python`. Виртуальная среда указывает на него, поэтому этап выполнения тоже копирует его.
+
+`npm ci` устанавливает Vite и клиентские пакеты перед `nx build`. Этот пример относится к проекту с `package-lock.json`. Среда выполнения не использует `node_modules`, поэтому на этапе сборки он удаляется.
+
+Сервер прослушивает порт `$PORT`, если хост устанавливает его, и порт 8000 в противном случае.
 
 ## За обратным прокси
 
@@ -166,8 +175,8 @@ spec:
 
 ## Контрольный список
 
-- [ ] `nx build` в CI нет предупреждений для маршрутов, которые вы планируете отображать на сервере.
-- [ ] `nx start` завершает работу с кодом 1 и ничего не запускает, если файл маршрута не может загрузиться
+- [ ] `nx build` в CI, нет предупреждений для маршрутов, которые вы планируете отображать на сервере
+- [ ] `nx start` завершается с кодом 1 и ничего не запускает, если файл маршрута не может загрузиться
 - [ ] `NEXY_ACTION_SECRET` установлено или `__nexy__/action.key` сохраняется вместе со сборкой
 - [ ] `useDocs` осталось в `"dev"`, поэтому продукция не служит ни `/docs`, ни `/openapi.json`
 - [ ] `useTrustedHost` и `useHTTPSRedirect` установлены для публичного развертывания.

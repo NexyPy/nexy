@@ -120,7 +120,8 @@
     "server_failed": "توقف الخادم ({reason}): في انتظار الإصلاح.",
     "port_in_use": "المنفذ {asked} مستخدم، يتم استخدام {port} بدلاً منه.",
     "help_open": "فتح المتصفح بمجرد استجابة الخادم",
-    "port_freed": "Freed port {port}: stopped process {pid}."
+    "port_freed": "Freed port {port}: stopped process {pid}.",
+    "prewarm_failed": "تعذر التسخين المسبق للصفحة الرئيسية: {error}"
   },
   "format": {
     "failed": "فشل {count} ملف",

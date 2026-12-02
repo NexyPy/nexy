@@ -24,22 +24,31 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /app
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+ENV UV_PYTHON_INSTALL_DIR=/python
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project
 
-COPY . .
-RUN uv sync --frozen && uv run nx build
+COPY package.json package-lock.json ./
+RUN npm ci
 
-FROM python:3.13-slim
+COPY . .
+RUN uv sync --frozen && uv run nx build && rm -rf node_modules
+
+FROM debian:bookworm-slim
 WORKDIR /app
+COPY --from=build /python /python
 COPY --from=build /app /app
 ENV PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 8000
-CMD ["nx", "start", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec nx start --host 0.0.0.0 --port ${PORT:-8000}"]
 ```
 
-`uv` mengambil Python yang dikelola ketika gambar dasar tidak memilikinya, itulah sebabnya tahap pembangunan dapat dimulai dari gambar Node.
+`uv` mengambil Python yang dikelola ketika gambar dasar tidak memilikinya, itulah sebabnya tahap pembangunan dapat dimulai dari gambar Node. `UV_PYTHON_INSTALL_DIR` menempatkan Python di `/python`. Lingkungan virtual menunjuk ke sana, sehingga tahap runtime juga menyalinnya.
+
+`npm ci` menginstal Vite dan paket klien sebelum `nx build`. Contoh ini untuk proyek dengan `package-lock.json`. Runtime tidak menggunakan `node_modules`, jadi tahap build menghapusnya.
+
+Server mendengarkan pada `$PORT` ketika host menetapkannya, dan pada port 8000 sebaliknya.
 
 ## Di belakang proxy terbalik
 
@@ -65,14 +74,14 @@ class NexyConfig(NexyConfigModel):
 
 Setiap jawaban publik kemudian berada di bawah `/app`: halaman, navigasi klien, aset, tindakan server, dokumentasi API, peta situs, dan pemeriksaan kesehatan. Permintaan untuk `/` menjawab 404. Nexy menerima `app/`, `/app/` dan `/app` sebagai pengaturan yang sama dan menormalkannya ke `/app`.
 
-File rute menyimpan jalur relatif root. Laman yang disajikan di `/app/about` tetap `src/routes/about.tsx` atau `about.nexy`, dan jalur internal tetap `/about`. Nexy menambahkan awalan hanya ke URL yang ditulis ke browser.
+File rute menyimpan jalur relatif root. Laman yang ditayangkan di `/app/about` tetap `src/routes/about.tsx` atau `about.nexy`, dan jalur internal tetap `/about`. Nexy menambahkan awalan hanya ke URL yang ditulis ke browser.
 
 Konfigurasikan proxy untuk meneruskan awalan tanpa perubahan, misalnya `/app/...` ke `http://127.0.0.1:8000/app/...`. WebSocket peningkatan memerlukan awalan yang sama. Nexy menghapusnya setelah permintaan tiba, jadi tidak diperlukan aturan penulisan ulang.
 
 ## Pemeriksaan kesehatan
 
 <!-- router:fbr,custom -->
-Tambahkan file handler, `src/routes/api/health.py`, dan selidiki `/api/health` - daripada halaman yang mungkin dirender dengan lambat:
+Tambahkan file pengendali, `src/routes/api/health.py`, dan selidiki `/api/health` - daripada halaman yang mungkin dirender dengan lambat:
 
 ```python filename="src/routes/api/health.py"
 async def GET():
@@ -117,7 +126,7 @@ Nexy menjamin bahwa `/health/ready` mengikuti startup dan shutdown server.
 
 Nexy menjamin bahwa kedua titik akhir tetap berada di luar log akses dan skema OpenAPI.
 
-Nexy menjamin bahwa kedua endpoint menjawab sebelum `useTrustedHost` dan `useHTTPSRedirect`, sehingga penyelidikan yang dikirim melalui HTTP ke alamat sebuah pod tidak ditolak.
+Nexy menjamin bahwa kedua endpoint menjawab sebelum `useTrustedHost` dan `useHTTPSRedirect`, sehingga probe yang dikirim melalui HTTP ke alamat pod tidak ditolak.
 
 Berdasarkan konvensi, Anda menonaktifkan rute Anda sendiri `/health/live` dan `/health/ready` saat `useHealth` aktif: titik akhir jawaban Nexy terlebih dahulu. `useHealth` adalah `False` secara default, jadi proyek yang tidak menyetelnya akan mempertahankan kedua jalur.
 
@@ -166,7 +175,7 @@ Setiap halaman adalah HTML, tetapi Nexy mengasumsikan server untuk perutean dan 
 
 ## Daftar periksa
 
-- [ ] `nx build` di CI, tidak ada peringatan untuk rute yang Anda harapkan akan dirender di server
+- [ ] `nx build` di CI, tidak ada peringatan untuk rute yang Anda harapkan dirender di server
 - [ ] `nx start` keluar dengan kode 1, dan tidak memulai apa pun, ketika file rute tidak dapat dimuat
 - [ ] `NEXY_ACTION_SECRET` disetel, atau `__nexy__/action.key` disimpan dengan build
 - [ ] `useDocs` tersisa di `"dev"`, jadi produksi tidak melayani `/docs` maupun `/openapi.json`
