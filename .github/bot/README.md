@@ -9,7 +9,7 @@ A workflow that speaks for the project asks for a token of the app in its first 
 - name: Act as the Nexy bot
   id: bot
   if: ${{ vars.NEXY_BOT_CLIENT_ID != '' }}
-  uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+  uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
   with:
     client-id: ${{ vars.NEXY_BOT_CLIENT_ID }}
     private-key: ${{ secrets.NEXY_BOT_PRIVATE_KEY }}

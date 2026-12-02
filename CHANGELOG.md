@@ -5,6 +5,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versioning f
 
 ## [Unreleased]
 
+## [2.15.1] - 2026-12-02
+
+### Changed
+
+- **Locked Python dependencies move forward.** `fastapi` 0.165.0, `httpx` 0.29.0, `uvicorn` 0.55.0, `typer` 0.29.3, `scalar-fastapi` 1.12.0 and `ruff` 0.17.6 (#746).
+- **The VS Code extension builds against newer tools.** `@vscode/vsce` 4.1.1, `@types/node` 25.9.12, `vscode-languageclient` 12.0.0, `eslint` 10.16.0 and the updated JavaScript group (#740, #742, #743, #744, #745). The client now declares the Node types the language client no longer references.
+- **Pinned GitHub Actions move forward.** The group bump covers checkout, setup-uv, CodeQL, Scorecard and the app token action; the bot test pins the new token action SHA (#741).
+
+### Fixed
+
+- **Dependency pull requests no longer fail the linked issue check.** A pull request authored by a bot passes; a person still needs a `Closes #N` line (#754).
+
+### Documentation
+
+- **The Docker example installs frontend dependencies and reads `$PORT`.** A project with a `package-lock.json` builds with `npm ci`, and the start command uses the port the host gives (#747).
+- **A new page explains deployment on Dockhold.** It covers the runtime user, `useWorkers = 1` and deploying from a repository (#751).
+
+### Thanks
+
+- @Maziar110: the Docker example and the Dockhold deployment page (#747, #751).
+
 ## [2.15.0] - 2026-12-01
 
 ### Added
