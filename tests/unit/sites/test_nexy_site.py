@@ -123,7 +123,7 @@ def _progress_scripts(text: str) -> list[str]:
     """The inline scripts that carry the reading state, dedented: what both sites must share."""
     return [
         textwrap.dedent(block)
-        for block in re.findall(r"<script>(.*?)</script>", text, re.S)
+        for block in re.findall(r"<script>(.*?)</script\s*>", text, re.S)
         if "seen" in block
     ]
 
