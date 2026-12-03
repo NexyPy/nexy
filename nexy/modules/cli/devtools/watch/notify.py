@@ -91,7 +91,12 @@ def compile_page(compiler: Any, path: str) -> None:
 
 
 def _run_on_hmr_loop(coroutine: Any) -> None:
-    asyncio.run_coroutine_threadsafe(coroutine, HMR_MANAGER.loop)  # type: ignore[arg-type]
+    """Run *coroutine* on the loop that serves the browsers; drop it when that loop is gone."""
+    loop = HMR_MANAGER.loop
+    if loop is None or loop.is_closed():
+        coroutine.close()
+        return
+    asyncio.run_coroutine_threadsafe(coroutine, loop)
 
 
 def broadcast_reload(path: str, started: float | None = None) -> None:
