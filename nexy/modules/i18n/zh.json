@@ -308,6 +308,7 @@
   },
   "watch": {
     "compile_failed": "编译 {path} 失败",
+    "reaction_failed": "无法应用对 {path} 的更改",
     "compiled": "已编译 {path}，用时 {time}",
     "error_kept": "修复后保存：服务器继续运行上一个可用版本。",
     "restart_failed": "无法重启服务器",

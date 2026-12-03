@@ -308,6 +308,7 @@
   },
   "watch": {
     "compile_failed": "{path} konnte nicht kompiliert werden",
+    "reaction_failed": "Die Änderung an {path} konnte nicht angewendet werden",
     "compiled": "{path} in {time} kompiliert",
     "error_kept": "Beheben und speichern: Der Server behält seine letzte funktionierende Version.",
     "restart_failed": "Der Server konnte nicht neu gestartet werden",

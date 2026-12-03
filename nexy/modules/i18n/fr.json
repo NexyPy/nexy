@@ -308,6 +308,7 @@
   },
   "watch": {
     "compile_failed": "Échec de la compilation de {path}",
+    "reaction_failed": "Impossible d'appliquer la modification de {path}",
     "compiled": "{path} compilé en {time}",
     "error_kept": "Corrigez et enregistrez : le serveur garde sa dernière version qui fonctionnait.",
     "restart_failed": "Impossible de redémarrer le serveur",

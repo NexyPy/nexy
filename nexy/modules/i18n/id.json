@@ -308,6 +308,7 @@
   },
   "watch": {
     "compile_failed": "Gagal mengompilasi {path}",
+    "reaction_failed": "Tidak dapat menerapkan perubahan pada {path}",
     "compiled": "{path} dikompilasi dalam {time}",
     "error_kept": "Perbaiki lalu simpan: server tetap memakai versi terakhir yang berfungsi.",
     "restart_failed": "Gagal memulai ulang server",

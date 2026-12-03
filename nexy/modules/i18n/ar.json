@@ -308,6 +308,7 @@
   },
   "watch": {
     "compile_failed": "فشل تجميع {path}",
+    "reaction_failed": "تعذر تطبيق التغيير على {path}",
     "compiled": "تم تجميع {path} في {time}",
     "error_kept": "أصلح الخطأ واحفظ: يحتفظ الخادم بآخر نسخة كانت تعمل.",
     "restart_failed": "تعذّرت إعادة تشغيل الخادم",

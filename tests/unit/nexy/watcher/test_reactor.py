@@ -397,3 +397,41 @@ class TestCompiledModules:
         monkeypatch.setattr(notify, "sys", fake)
         notify.forget_compiled_page("src/routes/app.tsx")
         assert "__nexy__.src.routes.app" in fake.modules
+
+
+class TestPythonOutsideTheApplication:
+    @pytest.mark.parametrize("folder", ["tests", "tools", "scripts"])
+    def test_a_script_beside_the_app_does_not_restart_the_server(
+        self, reactor, calls, project, folder
+    ):
+        rel = _file(project, f"{folder}/check.py", "x = 1\n")
+        reactor.react(FileChange("modified", rel))
+        assert calls.restarts == 0
+
+    def test_the_project_config_restarts_the_server(self, reactor, calls, project):
+        rel = _file(project, "nexyconfig.py", "x = 1\n")
+        reactor.react(FileChange("modified", rel))
+        assert calls.restarts == 1
+
+    def test_a_module_the_application_imported_restarts_the_server(
+        self, reactor, calls, project, monkeypatch
+    ):
+        rel = _file(project, "helpers/shared.py", "x = 1\n")
+        loaded = type("Loaded", (), {"__file__": str(project / rel)})()
+        monkeypatch.setitem(__import__("sys").modules, "helpers_shared_probe", loaded)
+        reactor.react(FileChange("modified", rel))
+        assert calls.restarts == 1
+
+
+class TestAFailingReactionKeepsTheWatcherAlive:
+    def test_the_next_change_of_the_batch_is_still_applied(self, calls, capsys):
+        reactor = ChangeReactor(FakeCompiler(calls), calls.restart, calls.changed)
+
+        def broken(_path: str) -> None:
+            raise RuntimeError("event loop is closed")
+
+        reactor._edited = broken  # type: ignore[method-assign]
+        reactor.react_all(
+            [FileChange("modified", "src/a.nexy"), FileChange("deleted", "src/routes/b.py")]
+        )
+        assert calls.restarts == 1 and "event loop is closed" in capsys.readouterr().out
