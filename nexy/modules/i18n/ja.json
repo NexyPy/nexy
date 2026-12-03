@@ -88,7 +88,6 @@
       "template_unknown": "不明なテンプレート '{template}' です。",
       "help_agents": "コーディングエージェント用の AGENTS.md とスキルを追加します。"
     },
-    "tagline": "そのまま動く、モダンなフルスタックフレームワーク",
     "usage": "詳しい使い方は nx または nexy <コマンド> --help を実行してください",
     "skills": {
       "not_a_project": "{path} に nexyconfig.py がありません。Nexy プロジェクトのルートで実行してください。",

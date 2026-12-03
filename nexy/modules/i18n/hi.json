@@ -88,7 +88,6 @@
       "template_unknown": "अज्ञात टेम्पलेट '{template}'।",
       "help_agents": "कोडिंग एजेंटों के लिए AGENTS.md और स्किल जोड़ें।"
     },
-    "tagline": "आधुनिक फ़ुल-स्टैक फ़्रेमवर्क जो बस काम करता है",
     "usage": "विस्तृत उपयोग के लिए nx या nexy <कमांड> --help चलाएँ",
     "skills": {
       "not_a_project": "{path} में nexyconfig.py नहीं है: इसे किसी Nexy प्रोजेक्ट की रूट डायरेक्टरी में चलाएँ।",

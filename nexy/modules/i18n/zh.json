@@ -88,7 +88,6 @@
       "template_unknown": "未知模板“{template}”。",
       "help_agents": "为编码代理添加 AGENTS.md 和 skills。"
     },
-    "tagline": "开箱即用的现代全栈框架",
     "usage": "运行 nx 或 nexy <命令> --help 查看详细用法",
     "skills": {
       "not_a_project": "{path} 中没有 nexyconfig.py：请在 Nexy 项目的根目录运行。",

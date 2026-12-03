@@ -88,7 +88,6 @@
       "template_unknown": "Templat '{template}' tidak dikenal.",
       "help_agents": "Tambahkan AGENTS.md dan skill untuk agen pengodean."
     },
-    "tagline": "Framework full-stack modern yang langsung berfungsi",
     "usage": "Jalankan nx atau nexy <perintah> --help untuk penggunaan lengkap",
     "skills": {
       "not_a_project": "Tidak ada nexyconfig.py di {path}: jalankan ini di root proyek Nexy.",

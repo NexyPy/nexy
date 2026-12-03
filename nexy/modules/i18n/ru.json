@@ -88,7 +88,6 @@
       "template_unknown": "Неизвестный шаблон «{template}».",
       "help_agents": "Добавить AGENTS.md и навыки для кодирующих агентов."
     },
-    "tagline": "Современный full-stack фреймворк, который просто работает",
     "usage": "Запустите nx или nexy <команда> --help, чтобы увидеть подробности",
     "skills": {
       "not_a_project": "В {path} нет nexyconfig.py: запустите команду в корне проекта Nexy.",

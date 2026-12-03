@@ -88,7 +88,6 @@
       "template_unknown": "Unbekannte Vorlage '{template}'.",
       "help_agents": "AGENTS.md und die Skills für Code-Agenten hinzufügen."
     },
-    "tagline": "Das moderne Full-Stack-Framework, das einfach funktioniert",
     "usage": "Führen Sie nx oder nexy <Befehl> --help für die ausführliche Hilfe aus",
     "skills": {
       "not_a_project": "Keine nexyconfig.py in {path}: Führe das im Stammordner eines Nexy-Projekts aus.",

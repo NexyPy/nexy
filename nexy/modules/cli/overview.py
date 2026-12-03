@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from rich.text import Text
+
 from nexy.__version__ import __version__
 from nexy.helpers.common.console import console
 from nexy.modules.i18n import t
@@ -30,21 +32,24 @@ def _commands() -> list[tuple[str, str]]:
     ]
 
 
+def _plain(usage: str) -> str:
+    """*usage* without its markup: what the terminal shows, so what the padding must measure."""
+    return Text.from_markup(usage).plain
+
+
 def _print_commands() -> None:
     commands = _commands()
-    width = max(len(usage) for usage, _ in commands)
+    width = max(len(_plain(usage)) for usage, _ in commands)
     for usage, description in commands:
-        console.print(f"  [yellow]{usage.ljust(width)}[/yellow]  {description}")
+        padding = " " * (width - len(_plain(usage)))
+        console.print(f"  [yellow]{usage}[/yellow]{padding}  {description}")
 
 
 def print_overview() -> None:
-    tagline = t("cli.tagline", "The modern full-stack framework that just works")
     header = t("cli.commands_header", "Available Commands:")
     usage = t("cli.usage", "Run nx or nexy <command> --help for detailed usage")
     console.print()
     console.print(f"[bold green]nexy[/bold green] [dim]{__version__}[/dim]")
-    console.print()
-    console.print(f"[italic]{tagline}[/italic]")
     console.print()
     console.print(f"[bold cyan]{header}[/bold cyan]")
     _print_commands()

@@ -88,7 +88,6 @@
       "template_unknown": "Plantilla desconocida '{template}'.",
       "help_agents": "Añadir AGENTS.md y los skills para agentes de código."
     },
-    "tagline": "El framework full-stack moderno que simplemente funciona",
     "usage": "Ejecute nx o nexy <comando> --help para ver el uso detallado",
     "skills": {
       "not_a_project": "No hay nexyconfig.py en {path}: ejecuta esto en la raíz de un proyecto Nexy.",
