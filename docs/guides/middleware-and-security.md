@@ -78,7 +78,7 @@ Nexy origin, so TLS never reaches it.
 
 ## Production checklist
 
-- `useDocs = False` if the OpenAPI schema should not be public.
+- `useDocs` is `"dev"` by default, so the OpenAPI schema is not served in production: leave it.
 - `useTrustedHost` set to your domains, to block host-header attacks.
 - `useCORS` with explicit origins, never `["*"]` together with credentials.
 - A real `secret_key` for sessions, read from the environment.
