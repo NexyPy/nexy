@@ -14,23 +14,37 @@
                 if (!overlay) {
                     overlay = document.createElement('div');
                     overlay.id = 'nexy-error-overlay';
-                    overlay.style.cssText = 'position:fixed;inset:0;z-index:999999;'
-                        + 'background:rgba(20,20,30,.92);color:#f87171;'
-                        + 'font:14px/1.5 monospace;padding:2rem;overflow:auto;';
+                    overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483646;'
+                        + 'display:grid;place-items:center;padding:16px;overflow:auto;'
+                        + 'background:rgba(0,0,0,.6);backdrop-filter:blur(2px);'
+                        + 'font:14px/1.5 system-ui,sans-serif;color:#ededed;';
                     document.body.appendChild(overlay);
+                    document.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape') overlay.remove();
+                    });
                 }
-                const lines = errors.map((e) => {
+                const items = errors.map((e) => {
                     const file = e.file || '(unknown)';
                     const msg = e.message || 'Unknown error';
-                    const hint = e.hint ? `<p style="margin:0 0 1.5rem;color:#fbbf24">`
+                    const hint = e.hint ? `<p style="margin:0;padding:0 16px 14px;color:#fbbf24">`
                         + `Fix: ${escapeHtml(e.hint)}</p>` : '';
-                    return `<h3 style="margin:0 0 .5rem">${escapeHtml(file)}</h3>`
-                        + `<pre style="margin:0 0 1.5rem;white-space:pre-wrap">${escapeHtml(msg)}</pre>`
-                        + hint;
+                    return `<h3 style="margin:0;padding:10px 16px;border-top:1px solid #2e2e2e;`
+                        + `font:500 12px ui-monospace,monospace;color:#cfcfcf">`
+                        + `${escapeHtml(file)}</h3>`
+                        + `<pre style="margin:0;padding:12px 16px;background:#111;color:#ff9a9a;`
+                        + `white-space:pre-wrap;font:12px/1.6 ui-monospace,monospace">`
+                        + `${escapeHtml(msg)}</pre>` + hint;
                 }).join('');
-                overlay.innerHTML = `<h2 style="margin:0 0 1rem;color:#fbbf24">`
-                    + `Nexy compile error</h2>`
-                    + lines;
+                overlay.innerHTML = `<div role="dialog" aria-modal="true" style="width:min(820px,100%);`
+                    + `max-height:calc(100vh - 32px);overflow:auto;border-radius:12px;`
+                    + `background:#0a0a0a;border:1px solid #2e2e2e;box-shadow:0 20px 60px rgba(0,0,0,.6)">`
+                    + `<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#a1a1a1">`
+                    + `<span style="padding:2px 8px;border-radius:999px;background:#3a1414;color:#ff9a9a;`
+                    + `font-size:12px;font-weight:600">Compile Error</span>`
+                    + `<span style="flex:1"></span>`
+                    + `<button aria-label="Close" style="all:unset;cursor:pointer;padding:2px 8px;`
+                    + `font-size:18px;color:#a1a1a1">x</button></div>${items}</div>`;
+                overlay.querySelector('button').onclick = () => overlay.remove();
             }
 
             function connect() {
