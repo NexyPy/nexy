@@ -249,7 +249,7 @@ def _python_view(path: str, ctx: dict[str, Any]) -> HTMLResponse:
         traceback.print_exc()
         raise ValueError(f"Failed to load module or function for path: {path}") from error
     # A full document injects <Vite /> itself, in its <head>; a fragment has none.
-    return View(markup, client="" if _is_document(markup) else Vite())
+    return View(markup, client="" if _is_document(markup) else str(Vite()))
 
 
 def _client_container(path: str, ctx: dict[str, Any]) -> str:
@@ -284,5 +284,5 @@ def useViews(path: str, context: dict[str, Any] | None = None) -> HTMLResponse:
     if path.endswith(PYTHON_VIEWS):
         return _python_view(path, ctx)
     if any(ext in path for ext in FRONTEND_VIEWS):
-        return View(_client_container(path, ctx), client=Vite())
+        return View(_client_container(path, ctx), client=str(Vite()))
     raise ValueError(f"Unsupported view type for path: {path}")
