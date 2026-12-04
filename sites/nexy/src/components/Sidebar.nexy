@@ -8,19 +8,19 @@ routers = router_select(current)
 <nav class="side" aria-label="Documentation" data-i18n-aria="nav_aria">
   <div class="side-top">
     <div class="sheet-bar">
-      <a class="bar-link" href="https://github.com/NexyPy/nexy" target="_blank" rel="noopener noreferrer" aria-label="Nexy on GitHub" data-i18n-aria="github_aria">{{ ICONS.icon_github }}</a>
-      {{ language_select(current) }}
+      <a class="bar-link" href="https://github.com/NexyPy/nexy" target="_blank" rel="noopener noreferrer" aria-label="Nexy on GitHub" data-i18n-aria="github_aria">{{ ICONS.icon_github | safe }}</a>
+      {{ language_select(current) | safe }}
       <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Switch between light and dark" data-i18n-aria="theme" data-theme-toggle>
-        <span class="theme-knob">{{ ICONS.icon_sun }}{{ ICONS.icon_moon }}</span>
+        <span class="theme-knob">{{ ICONS.icon_sun | safe }}{{ ICONS.icon_moon | safe }}</span>
       </button>
-      <button class="side-close" type="button" aria-label="Close the menu" data-i18n-aria="close_menu">{{ ICONS.icon_sidebar }}</button>
+      <button class="side-close" type="button" aria-label="Close the menu" data-i18n-aria="close_menu">{{ ICONS.icon_sidebar | safe }}</button>
     </div>
     <div class="side-brand">
       <a class="brand" href="{{ home_link(current) }}" aria-label="Nexy, home" data-i18n-aria="home_aria">
         <img class="brand-logo" src="/assets/nexy.svg" alt="Nexy">
       </a>
       <span class="side-version" aria-label="Nexy {{ VERSION }}">{{ VERSION }}</span>
-      <button class="side-toggle" type="button" aria-label="Collapse the menu" aria-expanded="true" data-i18n-aria="collapse_menu">{{ ICONS.icon_sidebar }}</button>
+      <button class="side-toggle" type="button" aria-label="Collapse the menu" aria-expanded="true" data-i18n-aria="collapse_menu">{{ ICONS.icon_sidebar | safe }}</button>
     </div>
     <details class="area-select" aria-label="Router" data-i18n-aria="router_aria">
       <summary>
@@ -30,20 +30,20 @@ routers = router_select(current)
           <span class="area-text"><b data-i18n="{{ router.word }}">{{ router.name | e }}</b></span>
         </span>
         {% endfor %}
-        {{ ICONS.icon_select }}
+        {{ ICONS.icon_select | safe }}
       </summary>
       <ul>
         {% for router in routers %}
         <li><a href="{{ router.home }}" data-pick="{{ router.key }}"{% if router.current %} aria-current="true"{% endif %}>
           <span class="area-icon">{{ router.icon }}</span>
           <span class="area-text"><b data-i18n="{{ router.word }}">{{ router.name | e }}</b></span>
-          {{ ICONS.icon_check }}
+          {{ ICONS.icon_check | safe }}
         </a></li>
         {% endfor %}
       </ul>
     </details>
     <label class="side-filter">
-      {{ ICONS.icon_search }}
+      {{ ICONS.icon_search | safe }}
       <input type="search" placeholder="Filter pages" aria-label="Filter pages" data-i18n-placeholder="filter" data-i18n-aria="filter" autocomplete="off">
     </label>
   </div>
@@ -55,7 +55,7 @@ routers = router_select(current)
       <details class="group" data-section="{{ group.title | e }}" data-scope="{{ group.scope }}"{% if group.router %} data-router="{{ group.router }}"{% endif %}{% if group.open %} open{% endif %}>
         <summary>
           <span class="group-name">{{ group.title | e }}</span>
-          {{ ICONS.icon_chev }}
+          {{ ICONS.icon_chev | safe }}
         </summary>
         <ul>
           {% for page in group.pages %}
