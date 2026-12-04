@@ -196,10 +196,12 @@ def write_client_adapter(src_dir: Path, frameworks: set[str]) -> None:
     previous framework are deleted so a switch leaves nothing stale. ``router.ts`` is written
     with the runtime; ``shared.ts`` holds the logic every adapter has in common.
     """
-    for name in _ALL_ADAPTER_FILES:
-        (src_dir / name).unlink(missing_ok=True)
-    package = Path(__file__).resolve().parent / "client"
     chosen = next((name for name in _ADAPTERS if name in frameworks), None)
+    kept = {target for _, target in _ADAPTERS.get(chosen or "", ())}
+    for name in _ALL_ADAPTER_FILES:
+        if name not in kept:
+            (src_dir / name).unlink(missing_ok=True)
+    package = Path(__file__).resolve().parent / "client"
     if chosen is None:
         return
     for source, target in _RUNTIME_FILES:

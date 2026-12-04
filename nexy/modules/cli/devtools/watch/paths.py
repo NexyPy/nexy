@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 from nexy.core.config import Config
@@ -84,6 +85,23 @@ def is_routes_directory(path: str) -> bool:
 def needs_restart(path: str) -> bool:
     """True for server-side files whose change requires a reload."""
     return path.endswith((".nexy", ".mdx", ".md", ".py")) and not is_ignored_path(path)
+
+
+def is_application_python(path: str) -> bool:
+    """True for a Python file the running application can depend on.
+
+    The config and everything under ``src/`` count, and so does any module the application has
+    imported. A test, a tool or a script beside the project is not part of it: saving one must
+    not restart the server.
+    """
+    if Path(path).name == "nexyconfig.py":
+        return True
+    if path.startswith(f"{Config.ROUTER_PATH.strip('/').split('/')[0]}/"):
+        return True
+    location = str(Path(path).resolve())
+    return any(
+        getattr(module, "__file__", None) == location for module in list(sys.modules.values())
+    )
 
 
 def is_directory_of_pages(path: str) -> bool:
