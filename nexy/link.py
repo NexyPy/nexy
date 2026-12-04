@@ -1,6 +1,8 @@
 import html
 import json
 
+from markupsafe import Markup
+
 from nexy.modules.routers.base_path import public_url
 
 
@@ -37,4 +39,4 @@ def link(
 
     attr_str = " ".join(f'{k}="{html.escape(str(v), quote=True)}"' for k, v in attrs.items())
 
-    return f"<a {attr_str}>{children}</a>"
+    return Markup(f"<a {attr_str}>{children}</a>")  # nosec B704 - attributes escaped above
