@@ -29,7 +29,9 @@ def _post(body: bytes, headers: dict[str, str] | None = None):
 
 def _field(name: str, value: str = "x", filename: str | None = None) -> str:
     extra = f'; filename="{filename}"' if filename is not None else ""
-    return f'--{BOUNDARY}\r\nContent-Disposition: form-data; name="{name}"{extra}\r\n\r\n{value}\r\n'
+    return (
+        f'--{BOUNDARY}\r\nContent-Disposition: form-data; name="{name}"{extra}\r\n\r\n{value}\r\n'
+    )
 
 
 def _body(parts: list[str]) -> bytes:
