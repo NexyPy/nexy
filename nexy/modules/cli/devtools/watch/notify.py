@@ -27,10 +27,15 @@ PAGE_SUFFIXES = (".nexy", ".mdx", ".md")
 _IMPORT = re.compile(r"^\s*(?:from\s+([\w.]+)\s+import|import\s+([\w.]+))", re.MULTILINE)
 
 
+def _generated_base(path: str) -> str:
+    """Where a source file compiles to, without an extension: `__nexy__/src/components/Logo`."""
+    mapped = StringTransform.normalize_route_path_for_namespace(path)
+    return f"{Config.NAMESPACE}{mapped}".rsplit(".", 1)[0]
+
+
 def _compiled_module(path: str) -> str:
     """The Python module a source file compiles into."""
-    mapped = StringTransform.normalize_route_path_for_namespace(path)
-    return f"{Config.NAMESPACE}{mapped}".replace("/", ".").rsplit(".", 1)[0]
+    return _generated_base(path).replace("/", ".")
 
 
 def _parent_modules() -> dict[str, set[str]]:
@@ -72,6 +77,17 @@ def forget_compiled_page(path: str) -> None:
     for name in list(sys.modules):
         if any(name == item or name.startswith(item + ".") for item in stale):
             del sys.modules[name]
+
+
+def forget_deleted_page(path: str) -> None:
+    """Remove what a deleted source compiled to, so a page that imports it fails on the import.
+
+    A copy left in the cache keeps the old component running and the error points at the cache.
+    """
+    forget_compiled_page(path)
+    base = _generated_base(path)
+    for suffix in (".py", ".html"):
+        VFS().delete(base + suffix)
 
 
 def compile_page(compiler: Any, path: str) -> None:
