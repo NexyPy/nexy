@@ -10,10 +10,10 @@ Apa yang `nx start` lakukan secara default, apa yang harus diaktifkan, dan seber
 | Kompresi | mati | `useGZip = {"minimum_size": 1000}` di [Konfigurasi](../reference/config.md), atau kompres di proksi terbalik |
 | File statis | disajikan dengan `ETag` dan `Last-Modified`, tidak ada `Cache-Control` | mengatur caching yang berumur panjang di proksi terbalik atau CDN untuk bundel yang di-hash |
 | halaman HTML | diberikan per permintaan, tanpa cache | [ISR](../rendering/isr.md) dengan `revalidate = N` |
-| dokumen API | pada | `useDocs = False` dalam produksi |
+| dokumen API | pengembangan saja | `useDocs = True` melayani mereka dalam produksi juga |
 | Node saat runtime | tidak ada | `nx build` melakukan pra-render komponen klien |
 
-Dua saklar tabel di `nexyconfig.py`, dan ISR di halaman:
+Sakelar kompresi tabel di `nexyconfig.py`, dan ISR di halaman:
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -21,7 +21,6 @@ from nexy.core.models import NexyConfigModel
 
 class NexyConfig(NexyConfigModel):
     useGZip = {"minimum_size": 1000}
-    useDocs = False
 ```
 
 <!-- router:fbr,custom -->

@@ -42,6 +42,8 @@ class PublicFilesMiddleware:
         self.small_files = SmallFiles()
 
     def _file_for(self, path: str) -> Path | None:
+        if "\x00" in path:
+            return None
         relative = path.lstrip("/")
         if relative.startswith("public/"):
             relative = relative[len("public/") :]

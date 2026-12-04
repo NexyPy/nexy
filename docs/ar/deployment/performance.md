@@ -10,10 +10,10 @@
 | ضغط | خارج | `useGZip = {"minimum_size": 1000}` في [التكوين](../reference/config.md)، أو الضغط على الوكيل العكسي |
 | الملفات الثابتة | خدم ب `ETag` و `Last-Modified`، لا `Cache-Control` | قم بتعيين التخزين المؤقت طويل الأمد على الوكيل العكسي أو CDN للحزم المجزأة |
 | صفحات HTML | المقدمة لكل طلب، لا ذاكرة التخزين المؤقت | [ISR](../rendering/isr.md) مع `revalidate = N` |
-| مستندات API | على | `useDocs = False` في الإنتاج |
+| مستندات API | التنمية فقط | `useDocs = True` يخدمهم في الإنتاج أيضًا |
 | عقدة في وقت التشغيل | لا شيء | `nx build` يتم عرض مكونات العميل مسبقًا |
 
-مفتاحا الجدول في `nexyconfig.py`، وISR في صفحة:
+مفتاح ضغط الجدول في `nexyconfig.py`، وISR في صفحة:
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -21,7 +21,6 @@ from nexy.core.models import NexyConfigModel
 
 class NexyConfig(NexyConfigModel):
     useGZip = {"minimum_size": 1000}
-    useDocs = False
 ```
 
 <!-- router:fbr,custom -->
