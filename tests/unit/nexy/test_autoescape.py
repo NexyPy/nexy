@@ -73,3 +73,26 @@ def test_a_client_component_is_markup_so_a_template_does_not_escape_it():
     from nexy.helpers.imports.component_import import Import
 
     assert isinstance(Import("a.tsx", "react", "A")(title="x"), Markup)
+
+
+def test_the_vite_tags_are_markup_so_a_layout_writes_them_as_html():
+    from markupsafe import Markup
+
+    from nexy.vite import Vite
+
+    assert isinstance(Vite(), Markup)
+
+
+@pytest.mark.parametrize("helper", ["Audio", "Video", "Link", "Image"])
+def test_a_helper_that_writes_a_tag_returns_markup(helper):
+    from markupsafe import Markup
+
+    import nexy
+
+    call = {
+        "Audio": lambda: nexy.Audio(src="/a.mp3"),
+        "Video": lambda: nexy.Video(src="/a.mp4"),
+        "Link": lambda: nexy.Link(href="/a", children="a"),
+        "Image": lambda: nexy.Image("/a.png", alt="a", width=1, height=1),
+    }[helper]
+    assert isinstance(call(), Markup)
