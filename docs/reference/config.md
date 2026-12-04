@@ -86,6 +86,7 @@ reserved, exactly like `layout.nexy`.
 | Field | Default | Meaning |
 |---|---|---|
 | `useDocs` | `"dev"` | where the Scalar reference page and `/openapi.json` are served: `"dev"` on `nx dev` only, `True` in production too (the schema lists every route and server action), `False` nowhere |
+| `useAutoescape` | `True` | HTML-escape every `{{ value }}` in a `.nexy` template; components, `children` and `| safe` stay markup. `False` restores the old behaviour |
 | `useDocsUrl` | `"/docs"` | path of the API reference page |
 | `useRedocsUrl` | `"/redocs"` | declared but no route is mounted |
 | `useTitle` | `"Nexy App"` | OpenAPI title and page title (`"Nexy"` in `NexyConfigModel`) |

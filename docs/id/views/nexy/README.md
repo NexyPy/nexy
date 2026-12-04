@@ -57,7 +57,7 @@ class PostController:
 
 ## Masalah depan
 
-Segala sesuatu di antara dua garis `---` adalah Python. Impor diselesaikan ketika komponen dikompilasi; sisanya berjalan untuk setiap permintaan, sehingga dapat membaca status permintaan.
+Segala sesuatu di antara dua garis `---` adalah Python. Impor diselesaikan saat komponen dikompilasi; sisanya berjalan untuk setiap permintaan, sehingga dapat membaca status permintaan.
 
 | Apa | Contoh |
 |---|---|
@@ -88,7 +88,7 @@ Di bawah frontmatter adalah HTML dengan Jinja2. Variabel dari frontmatter dan pr
 {% endif %}
 ```
 
-Pelarian otomatis **tidak aktif**: templat adalah HTML milik proyek, jadi `{{ value }}` dimasukkan seperti yang tertulis. Hilangkan nilai-nilai yang tidak dipercaya dengan `{{ value | e }}`. `| safe` oleh karena itu tidak mengubah apa pun.
+Pelarian otomatis adalah **aktif**: `{{ value }}` merupakan konversi HTML, sehingga nilai yang ditetapkan pengunjung tidak dapat menulis markup. Komponen, `children`, `<Slot />` dan `useMetadata().html()` sudah merupakan markup dan tidak di-escape. Tulis `{{ value | safe }}` hanya untuk HTML yang Anda tulis atau render sendiri, misalnya halaman Markdown. Atur `useAutoescape = False` di `nexyconfig.py` untuk kembali ke perilaku lama.
 
 > [!NOTE]
 > bungkus JavaScript yang berisi `{{` atau `{%` di `{% raw %}...{% endraw %}`. Kerangka kerja seperti Vue dan Svelte menggunakan tanda kurung kurawal yang sama.

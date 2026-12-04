@@ -17,10 +17,10 @@ from nexy.helpers.fs.vfs import VFS
 from nexy.modules.compiler.document_shell import is_route_file, layout_parts
 from nexy.modules.routers.fbrouter.layout import RouteLayout
 
-_LAYOUT_CHILDREN = "children = f\"<nslot  style='display:contents;'>{children}</nslot>\" "
+_LAYOUT_CHILDREN = "children = __Markup(f\"<nslot  style='display:contents;'>{children}</nslot>\") "
 _SLOT = (
     "Slot = caller if (locals().get('caller') and callable(caller)) else "
-    "(lambda: children if locals().get('children') else '')"
+    "(lambda: __Markup(children) if locals().get('children') else '')"
 )
 _INJECTED_PROPS = {"caller": "caller: Any = None", "children": "children: str = ''"}
 
@@ -31,6 +31,7 @@ from nexy import Template as __Template
 from nexy.helpers.imports.component_import import _Import as __Import
 from nexy.modules.routers.actions.store import ACTIONS_STORE as __ACTIONS_STORE
 from jinja2 import Template as __JinjaTemplate
+from markupsafe import Markup as __Markup
 NexyElement = Union[callable, __JinjaTemplate]
 {layout_header}
 {module_imports}
@@ -40,7 +41,7 @@ def {name}({props}) -> str:
     {layout_children}
     context = {{{context_items}}}
     context.update(__ACTIONS_STORE.template_context())
-    rendered = str(__Template().render("{template_path}", context))
+    rendered = __Markup(__Template().render("{template_path}", context))
     return {render_wrapper}
 """
 

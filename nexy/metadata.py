@@ -16,6 +16,8 @@ import html as _html
 from dataclasses import dataclass, field, fields
 from typing import Any
 
+from markupsafe import Markup
+
 from nexy.core.config import Config
 from nexy.hooks import useRequest
 
@@ -82,9 +84,11 @@ class Metadata:
         cards = [_meta(name=f"twitter:{key}", content=value) for key, value in self.twitter.items()]
         return [*graph, *cards, *(_meta(**tag) for tag in self.extra)]
 
-    def html(self) -> str:
+    def html(self) -> Markup:
         """The tags for the `<head>`, every value escaped; what is not set is not written."""
-        return "\n".join([self._title(), *self._simple(), *self._prefixed()])
+        return Markup(  # nosec B704 - every value is escaped by `_meta` and `_title`
+            "\n".join([self._title(), *self._simple(), *self._prefixed()])
+        )
 
 
 def useMetadata() -> Metadata:

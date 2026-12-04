@@ -83,6 +83,7 @@ class NexyConfig(NexyConfigModel):
 | Поле | По умолчанию | Значение |
 |---|---|---|
 | `useDocs` | `"dev"` | где обслуживаются справочная страница Scalar и `/openapi.json`: `"dev"` только на `nx dev`, `True` также в рабочей среде (в схеме перечислены все маршруты и действия сервера), `False` нигде |
+| `useAutoescape` | `True` | HTML-экранирование каждого `{{ value }}` в шаблоне `.nexy`; компоненты, `children` и `| safe` остаются разметкой. `False` восстанавливает старое поведение |
 | `useDocsUrl` | `"/docs"` | путь к справочной странице API |
 | `useRedocsUrl` | `"/redocs"` | объявлено, но маршрут не установлен |
 | `useTitle` | `"Nexy App"` | OpenAPI заголовок и заголовок страницы (`"Nexy"` в `NexyConfigModel`) |
@@ -120,7 +121,7 @@ class NexyConfig(NexyConfigModel):
 |---|---|---|
 | `useTocDepth` | `"2-6"` | уровни заголовков, включенные в оглавление |
 | `useTocTitle` | `"Table of Contents"` | заголовок оглавления |
-| `useTocAuto` | `True` | создать оглавление для Markdown страниц |
+| `useTocAuto` | `True` | сгенерировать оглавление для Markdown страниц |
 
 ## Маршруты вне файлового дерева
 

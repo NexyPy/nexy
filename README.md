@@ -137,8 +137,8 @@ pathname = usePathname()
 Everything between the `---` lines is Python. Imports resolve at compile time; the rest runs on
 every request. `prop[type]` declares a property, `= value` gives it a default.
 
-The body is Jinja2 with the frontmatter variables in scope. Autoescaping is **off**: escape
-untrusted values with `{{ value | e }}`, and wrap JavaScript containing `{{` or `{%` in
+The body is Jinja2 with the frontmatter variables in scope. Autoescaping is **on**: `{{ value }}` is
+escaped, and `| safe` is for HTML you rendered yourself. Wrap JavaScript containing `{{` or `{%` in
 `{% raw %}...{% endraw %}`. Declare props before using them; an undeclared variable renders as an
 empty string.
 

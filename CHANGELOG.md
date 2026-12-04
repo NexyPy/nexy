@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versioning f
 
 ## [Unreleased]
 
+### Security
+
+- **A `.nexy` template escapes `{{ value }}` by default.** A value a visitor sets, such as a query parameter, can no longer write markup into the page. Components, `children`, `<Slot />`, `useMetadata().html()`, client components and `Image` are markup and stay as they are. Write `{{ html | safe }}` for HTML you rendered yourself, such as a Markdown page. Set `useAutoescape = False` in `nexyconfig.py` to keep the old behaviour. Run `nx build` again after upgrading, so the compiled modules are rebuilt.
+- **A multipart form sent to an action is tested with hostile input** (broken parts, null bytes, thousands of fields and files): every case gets a refusal, none crashes.
+
 ## [2.15.1] - 2026-12-02
 
 ### Changed

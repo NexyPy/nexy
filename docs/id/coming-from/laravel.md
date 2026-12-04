@@ -201,7 +201,7 @@ users = [{"name": "Ada"}, {"name": "Alan"}]
 
 | Pisau | Jinja2 di `.nexy` |
 |---|---|
-| `{{ $name }}` (lolos) | `{{ name \| e }}`: `.nexy` tidak lolos secara default |
+| `{{ $name }}` (lolos) | `{{ name }}`: `.nexy` lolos secara default |
 | `{!! $html !!}` | `{{ html \| safe }}` |
 | `@if ($user) ... @endif` | `{% if user %} ... {% endif %}` |
 | `@foreach ($items as $item)` | `{% for item in items %}` |
@@ -218,7 +218,7 @@ users = [{"name": "Ada"}, {"name": "Alan"}]
 
 `layout.nexy` membungkus setiap halaman foldernya, tanpa `@extends` di halaman:
 
-```nexy filename="src/routes/layout.nexy"
+```nexy filename="src/route/layout.nexy"
 ---
 children: prop[NexyElement]
 ---

@@ -28,7 +28,7 @@ class NexyConfig(NexyConfigModel):
 | `useSiteUrl` | `None` | el origen público del sitio, como `"https://example.com"`; una vez colocada, Nexy sirve a `/sitemap.xml` y `/robots.txt`. Consulte [Mapa del sitio y robots.txt](../guides/sitemap.md) |
 | `useWorkers` | `0` | procesa `nx start` ejecuciones; `0` es uno por CPU en Linux y macOS, uno en Windows |
 | `useCSR` | `False` | modo de enrutamiento del lado del cliente; `.nexy` rutas están deshabilitadas |
-| `useBasePath` | `None` | prefijo público para toda la aplicación, como `"/app"`; las solicitudes fuera de él responden 404, y los enlaces generados, las rutas de clientes, las llamadas a la acción y los activos llevan el prefijo. Consulte [Implementar](../deployment/README.md#serve-under-a-sub-path) |
+| `useBasePath` | `None` | prefijo público para toda la aplicación, como `"/app"`; las solicitudes fuera de él responden a 404, y los enlaces generados, las rutas de clientes, las llamadas a la acción y los activos llevan el prefijo. Consulte [Implementar](../deployment/README.md#serve-under-a-sub-path) |
 | `useImageWidths` | `[320, 640, 960, 1280]` | anchos de píxeles `nx build` genera para imágenes locales; la conversión necesita `Pillow`, y sin él las imágenes mantienen su URL original. Ver [Imagen](../routing/fbr/navigation/linking-and-navigating.md#image) |
 | `useISRCache` | `None` | Almacén ISR: `None` o `"memory"` para un proceso, `"file"` para un host, `"redis"` para varios trabajadores, un mapeo con `type` y opciones, o un objeto con `get`, `set` y `invalidate`. Ver [ISR](../rendering/isr.md#choose-a-store) |
 
@@ -83,13 +83,14 @@ Cada campo agrega extensiones a un rol reservado. `useLayoutExtensions = ["md"]`
 | campo | Predeterminado | Significado |
 |---|---|---|
 | `useDocs` | `"dev"` | donde se sirven la página de referencia de Scalar y `/openapi.json`: `"dev"` solo en `nx dev`, `True` en producción también (el esquema enumera todas las rutas y acciones del servidor), `False` en ninguna parte |
+| `useAutoescape` | `True` | Escape HTML de cada `{{ value }}` en una plantilla `.nexy`; componentes, `children` y `| safe` mantienen el marcado. `False` restaura el comportamiento anterior |
 | `useDocsUrl` | `"/docs"` | ruta de la página de referencia de API |
 | `useRedocsUrl` | `"/redocs"` | declarado pero no se monta ninguna ruta |
 | `useTitle` | `"Nexy App"` | OpenAPI título y título de página (`"Nexy"` en `NexyConfigModel`) |
 
 ### Gratis `/docs` para una página del proyecto
 
-La referencia de API responde `/docs` antes de cualquier ruta, por lo que `src/routes/docs.nexy` o `src/routes/docs/[[...slug]].nexy` nunca se sirven allí. `nx dev` y `nx start` nombran dicha página al inicio. Mueva la referencia con `useDocsUrl`:
+La referencia de API responde `/docs` antes de cualquier ruta, por lo que `src/routes/docs.nexy` o `src/routes/docs/[[...slug]].nexy` nunca se sirven allí. `nx dev` y `nx start` nombran dicha página al inicio. Mover la referencia con `useDocsUrl`:
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -106,10 +107,10 @@ O apáguelo con `useDocs = False`, que también deja de servir `/openapi.json`. 
 | campo | Predeterminado | Significado |
 |---|---|---|
 | `useMiddlewares` | `[]` | Clases de middleware ASGI |
-| `useCORS` | `None` | kwargs por `CORSMiddleware` |
+| `useCORS` | `None` | kwargs para `CORSMiddleware` |
 | `useGZip` | `None` | kwargs por `GZipMiddleware` |
-| `useTrustedHost` | `None` | kwargs para `TrustedHostMiddleware` |
-| `useSession` | `None` | kwargs por `SessionMiddleware` |
+| `useTrustedHost` | `None` | kwargs por `TrustedHostMiddleware` |
+| `useSession` | `None` | kwargs para `SessionMiddleware` |
 | `useAuth` | `None` | configuración del middleware de autenticación |
 | `useHTTPSRedirect` | `False` | redirigir HTTP a HTTPS |
 | `useRateLimit` | `None` | las solicitudes que una dirección de cliente puede enviar por ventana, como `{"requests": 60, "per": 60}`; uno más es un `429` con `Retry-After`, y `"paths": ["/api/"]` limita solo esos prefijos. Cada trabajador cuenta por sí solo. Consulte [Limitación de velocidad](../guides/middleware-and-security.md#rate-limiting) |

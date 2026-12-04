@@ -61,7 +61,7 @@ class NexyConfig(NexyConfigModel):
 | `useVite` | `True` | membangun dan melayani bundel klien dengan Vite |
 | `useMarkdownExtensions` | `[]` | ekstensi tambahan untuk rendering `.md`/`.mdx` |
 | `useWatchExtensions` | `None` | ekstensi tambahan yang diawasi oleh server dev |
-| `useWatchExcludePatterns` | `None` | pola glob yang diabaikan oleh server dev |
+| `useWatchExcludePatterns` | `None` | pola glob yang diabaikan oleh server pengembang |
 
 > **Perlu diketahui**: `NexyConfigModel` menyatakan `useVite = False`; waktu proses `Config` defaultnya adalah `True`.
 
@@ -83,6 +83,7 @@ Setiap bidang menambahkan ekstensi ke peran yang dicadangkan. `useLayoutExtensio
 | Bidang | Bawaan | Artinya |
 |---|---|---|
 | `useDocs` | `"dev"` | di mana halaman referensi Skalar dan `/openapi.json` disajikan: `"dev"` hanya di `nx dev`, `True` dalam produksi juga (skema mencantumkan setiap rute dan tindakan server), `False` tidak ada di mana pun |
+| `useAutoescape` | `True` | Pelarian HTML setiap `{{ value }}` dalam templat `.nexy`; komponen, `children` dan `| safe` tetap markup. `False` mengembalikan perilaku lama |
 | `useDocsUrl` | `"/docs"` | jalur halaman referensi API |
 | `useRedocsUrl` | `"/redocs"` | dideklarasikan tetapi tidak ada rute yang dipasang |
 | `useTitle` | `"Nexy App"` | OpenAPI judul dan judul halaman (`"Nexy"` di `NexyConfigModel`) |

@@ -85,18 +85,14 @@ Every `# nosec` below is intentional and reviewed. Process launches marked
 **"fixed argv"** always pass the first argument from `shutil.which` or a
 hard-coded tool name, never from untrusted input.
 
-#### B701 - Jinja2 environments without autoescape (4 sites)
+#### B701 - Jinja2 environments without autoescape (3 sites)
 
-Nexy renders **its own Python/TS/HTML source code and server-side HTML**, not
-attacker-controlled HTML documents. Turning autoescape on would
-double-escape the framework's own emitted HTML props (`{{ children }}`,
-`{{ toc_html | safe }}`) and corrupt code-generation output (`env.py`,
-scaffolding files). Dynamic data reaching user templates is the project
-author's own responsibility and is escaped with `|e` where needed.
+The `.nexy` environment escapes every `{{ value }}` (`useAutoescape`, on by default); components,
+`children` and `| safe` are `Markup`. The three environments below render **Nexy's own Python,
+TS and config source**, where escaping would corrupt the output (`env.py`, scaffolding files).
 
 | Site | What the environment emits |
 |---|---|
-| `nexy/template.py:71` | server-side route HTML (`{{ children }}`, props) |
 | `nexy/modules/cli/commands/migrate.py:66` | generated Python (`alembic/env.py`) |
 | `nexy/modules/cli/init/template_setup.py:257` | generated Python (`alembic/env.py`) |
 | `nexy/modules/cli/init/renderer.py:43` | scaffolding sources (Python/TS/HTML files) |

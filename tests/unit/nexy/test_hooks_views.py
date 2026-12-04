@@ -35,3 +35,23 @@ class TestUseViewsClientComponent:
         tag = re.search(r"<div data-nexy-fw.*?</div>", html, re.S)
         assert tag and "<img" not in tag.group(0)
         assert "&lt;img" in tag.group(0)
+
+
+class TestUseViewsPythonView:
+    def _view(self, monkeypatch, markup: str):
+        import types
+
+        from markupsafe import Markup
+
+        import nexy.hooks as hooks
+
+        module = types.SimpleNamespace(Page=lambda **_ctx: Markup(markup))
+        monkeypatch.setattr(hooks.importlib, "import_module", lambda _name: module)
+        monkeypatch.setattr(hooks, "Vite", lambda: Markup("<script src=/c.js></script>"))
+        return useViews("page.nexy").body.decode()
+
+    def test_a_fragment_is_written_after_the_client_tags(self, monkeypatch):
+        assert self._view(monkeypatch, "<p>x</p>") == "<script src=/c.js></script><p>x</p>"
+
+    def test_a_document_is_left_as_it_is(self, monkeypatch):
+        assert self._view(monkeypatch, "<!DOCTYPE html><p>x</p>") == "<!DOCTYPE html><p>x</p>"

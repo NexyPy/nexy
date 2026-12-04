@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import html
 
+from markupsafe import Markup
+
 Attributes = dict[str, str | bool]
 
 
@@ -50,4 +52,5 @@ def render_attributes(attrs: Attributes) -> str:
 
 def media_element(kind: str, attrs: Attributes, src: str, sources: list[str] | None) -> str:
     """The whole element: its attributes, then its `<source>` tags."""
-    return f"<{kind} {render_attributes(attrs)}>{source_tags(kind, src, sources)}</{kind}>"
+    markup = f"<{kind} {render_attributes(attrs)}>{source_tags(kind, src, sources)}</{kind}>"
+    return Markup(markup)  # nosec B704 - attributes and sources are escaped above

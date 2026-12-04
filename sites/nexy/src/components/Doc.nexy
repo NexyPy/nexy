@@ -8,7 +8,7 @@ doc = document(slug)
   <article class="doc{% if not slug %} home{% endif %}">
     <p class="crumb"><a href="{{ doc.home }}" data-i18n="docs">Docs</a><span aria-hidden="true">/</span>{{ doc.section | e }}</p>
     {% if doc.note %}<p class="lang-note" data-i18n="fallback_note">{{ doc.note | e }}</p>{% endif %}
-    {{ doc.html }}
+    {{ doc.html | safe }}
     <p class="source">
       <button class="copy-page" type="button" data-markdown="{{ markdown_link(slug) }}" data-i18n="copy_page">Copy page as Markdown</button>
       <a href="{{ doc.source }}" data-i18n="edit_github">Edit on GitHub</a>
