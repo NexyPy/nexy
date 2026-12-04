@@ -10,10 +10,10 @@ O que `nx start` faz por padrão, o que ativar e com que rapidez um projeto inic
 | Compressão | desligado | `useGZip = {"minimum_size": 1000}` em [Configuração](../reference/config.md), ou compactar no proxy reverso |
 | Arquivos estáticos | servido com `ETag` e `Last-Modified`, não `Cache-Control` | definir cache de longa duração no proxy reverso ou CDN para pacotes com hash |
 | Páginas HTML | renderizado por solicitação, sem cache | [ISR](../rendering/isr.md) com `revalidate = N` |
-| Documentos da API | ligado | `useDocs = False` em produção |
+| Documentos da API | apenas desenvolvimento | `useDocs = True` também os atende na produção |
 | Nó em tempo de execução | nenhum | `nx build` pré-renderiza componentes do cliente |
 
-As duas opções da tabela em `nexyconfig.py` e ISR em uma página:
+A opção de compactação da tabela em `nexyconfig.py` e ISR em uma página:
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -21,7 +21,6 @@ from nexy.core.models import NexyConfigModel
 
 class NexyConfig(NexyConfigModel):
     useGZip = {"minimum_size": 1000}
-    useDocs = False
 ```
 
 <!-- router:fbr,custom -->

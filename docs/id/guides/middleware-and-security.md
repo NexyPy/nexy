@@ -62,11 +62,11 @@ Aplikasi Anda bertanggung jawab atas batas yang dibagikan oleh beberapa pekerja 
 
 ## HTTPS
 
-Sajikan HTTPS secara langsung dengan `useSslKeyfile` dan `useSslCertfile`, atau hentikan TLS di proksi terbalik dan atur `useHTTPSRedirect`. Dalam pengembangan, server pengembang Vite tetap menggunakan HTTP loopback di belakang asal Nexy, sehingga TLS tidak pernah mencapainya.
+Sajikan HTTPS secara langsung dengan `useSslKeyfile` dan `useSslCertfile`, atau hentikan TLS di proksi terbalik dan atur `useHTTPSRedirect`. Dalam pengembangan, server dev Vite tetap menggunakan HTTP loopback di belakang asal Nexy, sehingga TLS tidak pernah mencapainya.
 
 ## Daftar periksa produksi
 
-- `useDocs = False` jika skema OpenAPI tidak boleh dipublikasikan.
+- `useDocs` adalah `"dev"` secara default, sehingga skema OpenAPI tidak disajikan dalam produksi: biarkan saja.
 - `useTrustedHost` disetel ke domain Anda, untuk memblokir serangan header host.
 - `useCORS` dengan asal usul yang jelas, tidak pernah `["*"]` bersama dengan kredensial.
 - `secret_key` nyata untuk sesi, dibaca dari lingkungan.
@@ -80,4 +80,4 @@ Perlindungan per rute menggunakan dependensi FastAPI. `dependencies.py` dalam di
 
 - [Konfigurasi](../reference/config.md): setiap bidang middleware
 - [Menyebarkan](../deployment/README.md)
-- [Pertunjukan](../deployment/performance.md)
+- [Kinerja](../deployment/performance.md)

@@ -6,14 +6,14 @@
 
 | Беспокойство | По умолчанию | Измени это |
 |---|---|---|
-| Процессы | один Uvicorn рабочий процесс на процессор в Linux и macOS, один в Windows | `nx start` запускает приложение через Uvicorn |
+| Процессы | один Uvicorn рабочий процесс на каждый процессор в Linux и macOS, один в Windows | `nx start` запускает приложение через Uvicorn |
 | Сжатие | выкл. | `useGZip = {"minimum_size": 1000}` в [Конфигурация](../reference/config.md) или сожмите на обратном прокси-сервере. |
 | Статические файлы | обслуживается с `ETag` и `Last-Modified`, нет `Cache-Control` | установите долговременное кэширование на обратном прокси-сервере или CDN для хешированных пакетов |
 | HTML-страницы | отображается по запросу, без кеша | [ISR](../rendering/isr.md) с `revalidate = N` |
-| Документация по API | на | `useDocs = False` в производстве |
+| Документация по API | только развитие | `useDocs = True` также служит им в производстве |
 | Узел во время выполнения | нет | `nx build` выполняет предварительную отрисовку клиентских компонентов |
 
-Два переключателя таблицы в `nexyconfig.py` и ISR на странице:
+Переключатель сжатия таблицы в `nexyconfig.py` и ISR на странице:
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -21,7 +21,6 @@ from nexy.core.models import NexyConfigModel
 
 class NexyConfig(NexyConfigModel):
     useGZip = {"minimum_size": 1000}
-    useDocs = False
 ```
 
 <!-- router:fbr,custom -->
