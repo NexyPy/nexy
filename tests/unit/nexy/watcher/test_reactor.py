@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -435,3 +437,36 @@ class TestAFailingReactionKeepsTheWatcherAlive:
             [FileChange("modified", "src/a.nexy"), FileChange("deleted", "src/routes/b.py")]
         )
         assert calls.restarts == 1 and "event loop is closed" in capsys.readouterr().out
+
+
+class TestAComponentThatIsDeleted:
+    """Its compiled copy goes with it: a page that still imports it must fail, not run old code."""
+
+    def _compiled(self) -> None:
+        vfs = VFS()
+        vfs.write("__nexy__/src/components/Logo.py", "def Logo(): ...\n")
+        vfs.write("__nexy__/src/components/Logo.html", "<i></i>")
+
+    def test_its_compiled_files_are_removed(self, reactor):
+        self._compiled()
+        reactor.react(FileChange("deleted", "src/components/Logo.nexy"))
+        assert not VFS().exists("__nexy__/src/components/Logo.py")
+
+    def test_its_compiled_template_is_removed(self, reactor):
+        self._compiled()
+        reactor.react(FileChange("deleted", "src/components/Logo.nexy"))
+        assert not VFS().exists("__nexy__/src/components/Logo.html")
+
+    def test_a_page_that_imports_it_is_forgotten(self, reactor):
+        self._compiled()
+        VFS().write(
+            "__nexy__/src/components/Header.py", "from __nexy__.src.components.Logo import Logo\n"
+        )
+        sys.modules["__nexy__.src.components.Header"] = types.ModuleType("header")
+        reactor.react(FileChange("deleted", "src/components/Logo.nexy"))
+        assert "__nexy__.src.components.Header" not in sys.modules
+
+    def test_the_browser_reloads(self, reactor, calls):
+        self._compiled()
+        reactor.react(FileChange("deleted", "src/components/Logo.nexy"))
+        assert calls.broadcasts == ["src/components/Logo.nexy"]

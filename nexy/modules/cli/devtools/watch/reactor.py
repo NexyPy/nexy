@@ -75,6 +75,9 @@ class ChangeReactor:
     def _deleted(self, path: str) -> None:
         if is_route_page(path):
             self._routes_changed(path, "deleted")
+        elif path.endswith(notify.PAGE_SUFFIXES):
+            notify.forget_deleted_page(path)
+            self._refresh(path)
         elif needs_restart(path):
             self._refresh(path)
 
