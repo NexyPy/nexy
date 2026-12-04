@@ -224,7 +224,7 @@ slug: prop[str] = "untitled"
 - **Tidak ada cache.** Tidak ada cache respons bersama untuk menghangatkan: dengan rute file, [ISR](isr.md) menambahkan satu, per URL.
 - **Streaming hanya membantu komponen yang menghasilkan.** Permintaan yang lambat di bagian atas halaman masih menunda byte pertama.
 - **Tidak ada keluaran statis.** Dalam mode server tidak ada yang dibekukan saat build: tidak ada mode SSG, dan tidak ada perintah ekspor. Mode klien melakukan pra-render rutenya, termasuk rute dinamis: lihat [Pra-render rute dinamis](csr.md#pre-render-a-dynamic-route).
-- **Pelarian otomatis tidak aktif** di `.nexy` templat. Hindari nilai-nilai yang tidak dipercaya dengan `| e`.
+- **Pelarian otomatis aktif** di `.nexy` templat. Tulis `| safe` hanya untuk HTML yang Anda render sendiri.
 
 <!-- router:fbr,custom -->
 ```nexy filename="src/rute/pencarian.nexy"

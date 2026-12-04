@@ -224,7 +224,7 @@ slug: prop[str] = "untitled"
 - **没有缓存。** 没有共享响应缓存来预热：对于文件路由，[ISR](isr.md) 为每个URL添加一个。
 - **流式传输仅有助于产生收益的组件。** 页面顶部的缓慢查询仍然会延迟第一个字节。
 - **无静态输出。** 在服务器模式下，构建时不会冻结任何内容：没有 SSG 模式，也没有导出命令。客户端模式预渲染其路由，包括动态路由：请参阅[预渲染动态路由](csr.md#pre-render-a-dynamic-route)。
-- **`.nexy` 模板中的自动转义已关闭**。使用 `| e` 转义不受信任的值。
+- **自动转义位于 `.nexy` 模板中的** 上。仅为您自己渲染的 HTML 编写 `| safe`。
 
 <!-- router:fbr,custom -->
 ```nexy filename="src/routes/search.nexy"

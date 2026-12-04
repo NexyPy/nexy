@@ -20,11 +20,11 @@ class NexyConfig(NexyConfigModel):
 |---|---|---|
 | `usePort` | `3000` | `dev` اور `start` کے لیے بندرگاہ |
 | `useHost` | `"0.0.0.0"` | پتہ باندھنا |
-| `useSslKeyfile`، `useSslCertfile` | `None` | براہ راست HTTPS کی خدمت کریں۔ |
+| `useSslKeyfile`، `useSslCertfile` | `None` | HTTPS کو براہ راست پیش کریں۔ |
 | `useDevTools` | `True` | ٹول بار `nexy dev` ہر صفحہ میں اضافہ کرتا ہے (صفحہ کی معلومات، راستے، غلطیاں، تشکیل)؛ `False` اسے ہٹاتا ہے۔ پروڈکشن میں کبھی موجود نہ ہوں۔ |
 | `usePoweredByHeader` | `True` | ہر HTTP جواب میں `x-powered-by: Nexy <version>` شامل کریں۔ `False` ہیڈر کو چھوڑ دیتا ہے۔ ایک ہیڈر جو ایپلی کیشن خود سیٹ کرتا ہے رکھا جاتا ہے۔ |
 | `useHealth` | `False` | لوڈ بیلنسرز اور کبرنیٹس پروبس کے لیے `GET /health/live` اور `GET /health/ready` کی خدمت کریں۔ دیکھیں [تعینات کریں](../deployment/README.md#built-in-endpoints) |
-| `useMaxBodySize` | `1048576` | سب سے بڑی درخواست باڈی جو ایک کارکن بائٹس میں پڑھتا ہے (1 MiB)؛ ایک بڑا ایک `413` ہے، اور `0` حد کو بند کر دیتا ہے۔ اسے اس راستے کے لیے اٹھائیں جو فائل اپ لوڈ کرتا ہے۔ |
+| `useMaxBodySize` | `1048576` | سب سے بڑی درخواست کا باڈی جسے کارکن پڑھتا ہے، بائٹس میں (1 MiB)؛ ایک بڑا ایک `413` ہے، اور `0` حد کو بند کر دیتا ہے۔ اسے اس راستے کے لیے اٹھائیں جو فائل اپ لوڈ کرتا ہے۔ |
 | `useSiteUrl` | `None` | سائٹ کی عوامی اصل، جیسے `"https://example.com"`؛ ایک بار سیٹ ہونے کے بعد، Nexy `/sitemap.xml` اور `/robots.txt` کی خدمت کرتا ہے۔ دیکھیں [Sitemap and robots.txt](../guides/sitemap.md) |
 | `useWorkers` | `0` | عمل `nx start` چلتا ہے؛ `0` لینکس اور میک او ایس پر ایک فی سی پی یو ہے، ونڈوز پر ایک |
 | `useCSR` | `False` | کلائنٹ سائڈ روٹنگ موڈ؛ `.nexy` راستے غیر فعال ہیں۔ |
@@ -83,13 +83,14 @@ class NexyConfig(NexyConfigModel):
 | میدان | طے شدہ | مطلب |
 |---|---|---|
 | `useDocs` | `"dev"` | جہاں اسکیلر حوالہ صفحہ اور `/openapi.json` پیش کیا جاتا ہے: `"dev"` صرف `nx dev` پر، `True` پیداوار میں بھی (اسکیما ہر راستے اور سرور کی کارروائی کی فہرست دیتا ہے)، `False` کہیں نہیں |
+| `useAutoescape` | `True` | HTML-escape ہر `{{ value }}` ایک `.nexy` ٹیمپلیٹ میں؛ اجزاء، `children` اور `| safe` مارک اپ رہیں۔ `False` پرانے رویے کو بحال کرتا ہے |
 | `useDocsUrl` | `"/docs"` | API حوالہ صفحہ کا راستہ |
 | `useRedocsUrl` | `"/redocs"` | اعلان کیا گیا ہے لیکن کوئی راستہ نہیں لگایا گیا ہے۔ |
 | `useTitle` | `"Nexy App"` | OpenAPI عنوان اور صفحہ کا عنوان (`"Nexy"` `NexyConfigModel` میں) |
 
 ### منصوبے کے ایک صفحے کے لیے مفت `/docs`
 
-API کا حوالہ کسی بھی راستے سے پہلے `/docs` کا جواب دیتا ہے، اس لیے وہاں کبھی بھی `src/routes/docs.nexy` یا `src/routes/docs/[[...slug]].nexy` پیش نہیں کیا جاتا۔ `nx dev` اور `nx start` شروع میں ایسے صفحہ کا نام دیں۔ حوالہ کو `useDocsUrl` کے ساتھ منتقل کریں:
+API کا حوالہ کسی بھی راستے سے پہلے `/docs` کا جواب دیتا ہے، اس لیے وہاں کبھی بھی `src/routes/docs.nexy` یا `src/routes/docs/[[...slug]].nexy` پیش نہیں کیا جاتا۔ `nx dev` اور `nx start` شروع میں ایسے صفحہ کا نام دیں۔ حوالہ `useDocsUrl` کے ساتھ منتقل کریں:
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -106,10 +107,10 @@ class NexyConfig(NexyConfigModel):
 | میدان | طے شدہ | مطلب |
 |---|---|---|
 | `useMiddlewares` | `[]` | ASGI مڈل ویئر کلاسز |
-| `useCORS` | `None` | `CORSMiddleware` کے لیے kwargs |
-| `useGZip` | `None` | `GZipMiddleware` کے لیے kwargs |
-| `useTrustedHost` | `None` | `TrustedHostMiddleware` کے لیے kwargs |
-| `useSession` | `None` | `SessionMiddleware` کے لیے کوارگز |
+| `useCORS` | `None` | `CORSMiddleware` کے لیے کوارگز |
+| `useGZip` | `None` | kwargs `GZipMiddleware` کے لیے |
+| `useTrustedHost` | `None` | kwargs `TrustedHostMiddleware` کے لیے |
+| `useSession` | `None` | `SessionMiddleware` کے لیے kwargs |
 | `useAuth` | `None` | توثیق مڈل ویئر کی تشکیل |
 | `useHTTPSRedirect` | `False` | HTTP کو HTTPS پر ری ڈائریکٹ کریں۔ |
 | `useRateLimit` | `None` | درخواستیں ایک کلائنٹ ایڈریس فی ونڈو بھیج سکتا ہے، جیسے `{"requests": 60, "per": 60}`؛ ایک اور ہے `429` کے ساتھ `Retry-After`، اور `"paths": ["/api/"]` صرف ان سابقوں کو محدود کرتا ہے۔ ہر کارکن اپنے طور پر شمار کرتا ہے۔ دیکھیں [ریٹ محدود کرنا](../guides/middleware-and-security.md#rate-limiting) |
@@ -154,4 +155,4 @@ class NexyConfig(NexyConfigModel):
 
 - [i18n](../guides/i18n.md): بین الاقوامی کاری
 - [فرنٹ اینڈ ](../guides/frontend.md): `useFF` اور کلائنٹ کی تعمیر
-- [تعیناتی ](../deployment/README.md): پیداوار کے اختیارات
+- [تعینات ](../deployment/README.md): پیداوار کے اختیارات

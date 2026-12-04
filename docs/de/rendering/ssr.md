@@ -82,11 +82,11 @@ class HealthController:
    ```
 
    `/orders/42` rendert `Order #1042`; `/orders/abc` antwortet `404`.
-2. Die Komponente läuft. Eines, das auf Node wartet – ein Clientdokument – ​​wird in einem Thread-Pool ausgeführt, sodass die Ereignisschleife nicht blockiert wird.
+2. Die Komponente läuft. Eines, das auf Node wartet – ein Clientdokument – wird in einem Thread-Pool ausgeführt, sodass die Ereignisschleife nicht blockiert wird.
 3. Der Körper wird als `text/html` gestreamt. Eine Komponente, die Chunks erzeugt, streamt diese, während sie sie erstellt.
 4. Der Browser empfängt HTML. Inseln hydratisieren gemäß ihrer [Richtlinie](islands.md).
 
-Ein beim Rendern ausgelöster Fehler wird von `errors.nexy` in eine Seite umgewandelt, wenn das Projekt einen hat: siehe [Fehlerseiten](../routing/fbr/errors/README.md).
+Ein beim Rendern ausgelöster Fehler wird von `errors.nexy` in eine Seite umgewandelt, wenn das Projekt einen solchen hat: siehe [Fehlerseiten](../routing/fbr/errors/README.md).
 <!-- /router -->
 
 <!-- router:modular -->
@@ -224,7 +224,7 @@ slug: prop[str] = "untitled"
 - **Kein Cache.** Es gibt keinen gemeinsamen Antwort-Cache zum Warmmachen: Bei Dateirouten fügt [ISR](isr.md) einen pro URL hinzu.
 - **Streaming hilft nur einer Komponente, die nachgibt.** Eine langsame Abfrage oben auf der Seite verzögert immer noch das erste Byte.
 - **Keine statische Ausgabe.** Im Servermodus wird beim Erstellen nichts eingefroren: Es gibt keinen SSG-Modus und keinen Exportbefehl. Der Client-Modus rendert seine Routen vorab, einschließlich einer dynamischen Route: siehe [Eine dynamische Route vorab rendern](csr.md#pre-render-a-dynamic-route).
-- **Autoescaping ist in `.nexy` Vorlagen deaktiviert**. Entkommen Sie nicht vertrauenswürdigen Werten mit `| e`.
+- **Autoescaping ist in `.nexy` Vorlagen aktiviert**. Schreiben Sie `| safe` nur für HTML, das Sie selbst gerendert haben.
 
 <!-- router:fbr,custom -->
 ```nexy filename="src/routes/search.nexy"

@@ -1,6 +1,6 @@
 # De Laravel à Nexy
 
-Dans Nexy, une route Laravel et sa méthode de contrôleur deviennent un seul fichier sous `src/routes/` : une vue Blade devient une page `.nexy`, `$request->validate` un modèle Pydantic et Eloquent un ORM que vous choisissez, tel que SQLModel.
+Dans Nexy, une route Laravel et sa méthode de contrôleur deviennent un seul fichier sous `src/routes/` : une vue Blade devient une page `.nexy`, `$request->validate` un modèle Pydantic et Eloquent un ORM que vous choisissez, tel que SQLModel.
 
 Chaque section ci-dessous montre une habitude Laravel, puis la même chose dans Nexy.
 
@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/hello', fn () => ['message' => 'Hello']);
 ```
 
-Il n'y a pas de fichier de routes : le chemin du fichier est l'URL et le nom de la fonction est la méthode.
+Il n'y a pas de fichier de routes : le chemin du fichier est l'URL et le nom de la fonction est la méthode.
 
 ```python filename="src/routes/api/hello.py"
 async def GET():
@@ -25,7 +25,7 @@ async def GET():
 Route::get('/users/{id}', fn (int $id) => ['id' => $id])->whereNumber('id');
 ```
 
-`{id}` est un segment `[id]`, et l'annotation `int` est la contrainte : `/api/users/abc` répond à `404`.
+`{id}` est un segment `[id]`, et l'annotation `int` est la contrainte : `/api/users/abc` répond à `404`.
 
 ```python filename="src/routes/api/users/[id].py"
 async def GET(id: int):
@@ -156,7 +156,7 @@ public function handle(Request $request, Closure $next)
 }
 ```
 
-Un `middleware.py` à la racine des routes encapsule chaque requête :
+Un `middleware.py` à la racine des routes encapsule chaque requête :
 
 ```python filename="src/routes/middleware.py"
 from nexy.http import Request
@@ -186,7 +186,7 @@ Route::get('/users', fn () => view('users', ['users' => [['name' => 'Ada'], ['na
 @endsection
 ```
 
-L'itinéraire et la vue forment un seul fichier `.nexy` :
+L'itinéraire et la vue forment un seul fichier `.nexy` :
 
 ```nexy filename="src/routes/users.nexy"
 ---
@@ -201,7 +201,7 @@ users = [{"name": "Ada"}, {"name": "Alan"}]
 
 | Lame | Jinja2 dans `.nexy` |
 |---|---|
-| `{{ $name }}` (évadé) | `{{ name \| e }}` : `.nexy` ne s'échappe pas par défaut |
+| `{{ $name }}` (évadé) | `{{ name }}` : `.nexy` s'échappe par défaut |
 | `{!! $html !!}` | `{{ html \| safe }}` |
 | `@if ($user) ... @endif` | `{% if user %} ... {% endif %}` |
 | `@foreach ($items as $item)` | `{% for item in items %}` |
@@ -216,7 +216,7 @@ users = [{"name": "Ada"}, {"name": "Alan"}]
 </html>
 ```
 
-Un `layout.nexy` enveloppe chaque page de son dossier, sans `@extends` dans les pages :
+Un `layout.nexy` enveloppe chaque page de son dossier, sans `@extends` dans les pages :
 
 ```nexy filename="src/routes/layout.nexy"
 ---
@@ -261,7 +261,7 @@ from "@/components/Card.nexy" import Card
 </Card>
 ```
 
-`@` est `src/` : `nx new` écrit `useAliases = {"@": "src"}` dans `nexyconfig.py`.
+`@` est `src/` : `nx new` écrit `useAliases = {"@": "src"}` dans `nexyconfig.py`.
 
 ## Formulaires, `@csrf` et redirections
 
@@ -282,7 +282,7 @@ public function store(Request $request)
 }
 ```
 
-Une action est la méthode du contrôleur sur laquelle le formulaire est publié. Ses paramètres sont les champs, et le visiteur va `back()` avec un `303` en cas de succès :
+Une action est la méthode du contrôleur sur laquelle le formulaire est publié. Ses paramètres sont les champs, et le visiteur va `back()` avec un `303` en cas de succès :
 
 ```python filename="src/actions/notes.py"
 from nexy.decorators import Action
@@ -321,7 +321,7 @@ class Post extends Model
 $posts = Post::where('published', true)->get();
 ```
 
-Nexy n'a pas d'ORM propre. `nx new` peut échafauder SQLModel, SQLAlchemy ou Tortoise-ORM ; avec SQLModel :
+Nexy n'a pas d'ORM propre. `nx new` peut échafauder SQLModel, SQLAlchemy ou Tortoise-ORM ; avec SQLModel :
 
 ```python filename="src/models/post_model.py"
 from sqlmodel import Field, SQLModel
@@ -362,7 +362,7 @@ Route::get('/posts/{slug}', function (string $slug) {
 });
 ```
 
-`notFound()` est `abort(404)` et `notfound.nexy` est `resources/views/errors/404.blade.php` :
+`notFound()` est `abort(404)` et `notfound.nexy` est `resources/views/errors/404.blade.php` :
 
 ```nexy filename="src/routes/posts/[slug].nexy"
 ---
@@ -426,7 +426,7 @@ SendWelcomeEmail::dispatch($user);
 return response()->json(['queued' => true], 202);
 ```
 
-Pour le travail qui peut s'exécuter après la réponse, les tâches en arrière-plan de FastAPI suffisent :
+Pour le travail qui peut s'exécuter après la réponse, les tâches en arrière-plan de FastAPI suffisent :
 
 ```python filename="src/routes/api/signup.py"
 from nexy.http import BackgroundTasks, JSONResponse

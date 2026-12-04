@@ -120,7 +120,7 @@ Um erro gerado durante a renderização é respondido com a página de erro padr
 ## Quando usar
 
 - A página mostra algo que o leitor possui: uma sessão, uma conta, um carrinho.
-- Os dados devem ser atualizados em cada carregamento.
+- Os dados devem ser atualizados em cada carga.
 - O conteúdo deve estar no HTML para crawlers que não rodam JavaScript.
 - A página é barata para renderizar: uma consulta, um modelo.
 
@@ -224,7 +224,7 @@ slug: prop[str] = "untitled"
 - **Sem cache.** Não há cache de resposta compartilhada para aquecer: com rotas de arquivo, [ISR](isr.md) adiciona um, por URL.
 - **O streaming ajuda apenas um componente que produz.** Uma consulta lenta no topo da página ainda atrasa o primeiro byte.
 - **Nenhuma saída estática.** No modo servidor nada é congelado na construção: não há modo SSG e nenhum comando de exportação. O modo cliente pré-renderiza suas rotas, incluindo uma rota dinâmica: veja [Pré-renderizar uma rota dinâmica](csr.md#pre-render-a-dynamic-route).
-- **O escape automático está desativado** em `.nexy` modelos. Escape de valores não confiáveis ​​com `| e`.
+- **O escape automático está ativado** em `.nexy` modelos. Escreva `| safe` apenas para HTML que você mesmo renderizou.
 
 <!-- router:fbr,custom -->
 ```nexy filename="src/rotas/search.nexy"

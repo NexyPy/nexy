@@ -180,7 +180,7 @@ class NexyConfig(NexyConfigModel):
 <!-- /router -->
 
 <!-- router:modular -->
-Ninguno. Cada vista que devuelve un controlador se representa en cada solicitud: [ISR](isr.md) y [CSR](csr.md) son ​​modos del enrutador basado en archivos.
+Ninguno. Cada vista que devuelve un controlador se representa en cada solicitud: [ISR](isr.md) y [CSR](csr.md) son modos del enrutador basado en archivos.
 <!-- /router -->
 
 ## Ejemplo
@@ -224,7 +224,7 @@ slug: prop[str] = "untitled"
 - **Sin caché.** No hay un caché de respuesta compartido para calentar: con rutas de archivos, [ISR](isr.md) agrega uno por URL.
 - **La transmisión por secuencias solo ayuda a un componente que rinde.** Una consulta lenta en la parte superior de la página aún retrasa el primer byte.
 - **Sin salida estática.** En el modo servidor, nada se congela en la compilación: no hay modo SSG ni comando de exportación. El modo cliente prerenderiza sus rutas, incluida una dinámica: consulte [Prerenderizar una ruta dinámica](csr.md#pre-render-a-dynamic-route).
-- **El escape automático está desactivado** en `.nexy` plantillas. Escapa de valores que no son de confianza con `| e`.
+- **El escape automático está activado** en `.nexy` plantillas. Escriba `| safe` solo para HTML que haya renderizado usted mismo.
 
 <!-- router:fbr,custom -->
 ```nexy filename="src/rutas/search.nexy"

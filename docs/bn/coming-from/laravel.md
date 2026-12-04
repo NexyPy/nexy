@@ -201,7 +201,7 @@ users = [{"name": "Ada"}, {"name": "Alan"}]
 
 | ব্লেড | Jinja2 `.nexy` মধ্যে |
 |---|---|
-| `{{ $name }}` (পলায়ন) | `{{ name \| e }}`: `.nexy` ডিফল্টরূপে অব্যাহতি পায় না |
+| `{{ $name }}` (পলায়ন) | `{{ name }}`: `.nexy` ডিফল্টরূপে পালিয়ে যায় |
 | `{!! $html !!}` | `{{ html \| safe }}` |
 | `@if ($user) ... @endif` | `{% if user %} ... {% endif %}` |
 | `@foreach ($items as $item)` | `{% for item in items %}` |
@@ -492,7 +492,7 @@ def test_hello():
     assert TestClient(app).get("/api/hello").json() == {"message": "Hello"}
 ```
 
-## চলছে
+## চলমান
 
 | লারাভেল | নেক্সি |
 |---|---|

@@ -83,13 +83,14 @@ class NexyConfig(NexyConfigModel):
 | মাঠ | ডিফল্ট | অর্থ |
 |---|---|---|
 | `useDocs` | `"dev"` | যেখানে স্কেলার রেফারেন্স পৃষ্ঠা এবং `/openapi.json` পরিবেশন করা হয়: `"dev"` শুধুমাত্র `nx dev` এ, `True` উৎপাদনেও (স্কিমা প্রতিটি রুট এবং সার্ভারের ক্রিয়াকে তালিকাভুক্ত করে), `False` কোথাও নেই |
+| `useAutoescape` | `True` | HTML-এস্কেপ প্রতি `{{ value }}` একটি `.nexy` টেমপ্লেটে; উপাদান, `children` এবং `| safe` মার্কআপ থাকুন। `False` পুরানো আচরণ পুনরুদ্ধার করে |
 | `useDocsUrl` | `"/docs"` | API রেফারেন্স পৃষ্ঠার পথ |
 | `useRedocsUrl` | `"/redocs"` | ঘোষিত কিন্তু কোন রুট মাউন্ট করা হয় না |
-| `useTitle` | `"Nexy App"` | OpenAPI শিরোনাম এবং পৃষ্ঠার শিরোনাম (`"Nexy"` `NexyConfigModel`]) |
+| `useTitle` | `"Nexy App"` | OpenAPI শিরোনাম এবং পৃষ্ঠার শিরোনাম (`"Nexy"` `NexyConfigModel`] এ) |
 
 ### প্রকল্পের একটি পৃষ্ঠার জন্য বিনামূল্যে `/docs`
 
-এপিআই রেফারেন্স কোনো রুটের আগে `/docs` উত্তর দেয়, তাই `src/routes/docs.nexy` বা `src/routes/docs/[[...slug]].nexy` সেখানে কখনই পরিবেশন করা হয় না। `nx dev` এবং `nx start` শুরুতে এমন একটি পৃষ্ঠার নাম দিন। এর সাথে রেফারেন্স সরান `useDocsUrl`:
+এপিআই রেফারেন্স কোন রুটের আগে `/docs` উত্তর দেয়, তাই `src/routes/docs.nexy` বা `src/routes/docs/[[...slug]].nexy` সেখানে কখনই পরিবেশন করা হয় না। `nx dev` এবং `nx start` শুরুতে এমন একটি পৃষ্ঠার নাম দিন। এর সাথে রেফারেন্স সরান `useDocsUrl`:
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -112,7 +113,7 @@ class NexyConfig(NexyConfigModel):
 | `useSession` | `None` | জন্য kwargs `SessionMiddleware` |
 | `useAuth` | `None` | প্রমাণীকরণ মিডলওয়্যার কনফিগারেশন |
 | `useHTTPSRedirect` | `False` | HTTPS-এ HTTP রিডাইরেক্ট করুন |
-| `useRateLimit` | `None` | অনুরোধগুলি একটি ক্লায়েন্ট ঠিকানা প্রতি উইন্ডোতে পাঠাতে পারে, যেমন `{"requests": 60, "per": 60}`; আরও একটি হল `429` সহ `Retry-After`, এবং `"paths": ["/api/"]` শুধুমাত্র সেই উপসর্গগুলিকে সীমাবদ্ধ করে। প্রতিটি কর্মী তার নিজের উপর গণনা করে। [দর সীমিত করা](../guides/middleware-and-security.md#rate-limiting) দেখুন |
+| `useRateLimit` | `None` | অনুরোধগুলি একটি ক্লায়েন্ট ঠিকানা প্রতি উইন্ডোতে পাঠাতে পারে, যেমন `{"requests": 60, "per": 60}`; আরও একটি হল `429` সহ `Retry-After`, এবং `"paths": ["/api/"]` শুধুমাত্র সেই উপসর্গগুলিকে সীমাবদ্ধ করে। প্রতিটি কর্মী তার নিজের উপর গণনা করে। দেখুন [দর সীমিত করা](../guides/middleware-and-security.md#rate-limiting) |
 
 ## Markdown
 

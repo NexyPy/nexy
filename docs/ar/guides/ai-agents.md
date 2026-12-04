@@ -80,7 +80,7 @@ nx skills
 | وضع التقديم | [SSR](../rendering/ssr.md)، [CSR](../rendering/csr.md)، [ISR](../rendering/isr.md) |
 | ا WebSocket | [مقبس الويب](../routing/fbr/realtime/websocket.md) |
 | وحدات التحكم والوحدات | [وحدات](../routing/modular/README.md) |
-| لإضافة نقطة النهاية | [واجهة برمجة التطبيقات](../routing/fbr/handlers/README.md) |
+| لإضافة نقطة نهاية | [واجهة برمجة التطبيقات](../routing/fbr/handlers/README.md) |
 | نموذج منشور من الصفحة | [الإجراءات](actions.md) |
 | لماذا فشل الطلب، وما هي الصفحة التي تجيب عليه | [الاستثناءات](../reference/exceptions.md) |
 | ترجمات | [i18n](i18n.md) |
@@ -94,9 +94,9 @@ nx skills
 2. ملف واحد لكل عنوان URL. `index.nexy` و `index.py` لنفس المسار خطأ، وليس قاعدة أولوية.
 3. الأسماء المحجوزة داخل `src/routes/`: `layout.nexy`، `loading.nexy`، `errors.nexy`، `notfound.nexy`، `dependencies.py`، `__init__.py`. لا تستخدمها للمحتوى.
 4. `.nexy` المادة الأمامية هي Python التي يتم تشغيلها لكل طلب. لا توجد آثار جانبية على مستوى الوحدة: لا توجد معالجات للملفات، ولا توجد اتصالات بقاعدة البيانات، ولا توجد مكالمات شبكة عند الاستيراد.
-5. `.py` في `src/routes/` هو معالج API. الأساليب هي أسماء الوظائف (`GET`، ​​`POST`، ...).
+5. `.py` في `src/routes/` هو معالج API. الأساليب هي أسماء الوظائف (`GET`، `POST`، ...).
 6. التكوين يعيش في `nexyconfig.py`، وليس في متغيرات البيئة وليس في ثوابت متفرقة.
-7. يتم إيقاف الهروب التلقائي في قوالب `.nexy`: الهروب من القيم غير الموثوق بها باستخدام `| e`.
+7. يتم تشغيل ميزة الهروب التلقائي في `.nexy` القوالب: اكتب `| safe` فقط لـ HTML الذي قدمته بنفسك.
 
 ```bash
 nx dev      # development
