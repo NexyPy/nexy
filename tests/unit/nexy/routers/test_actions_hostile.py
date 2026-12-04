@@ -71,6 +71,14 @@ def test_a_malformed_json_body_is_a_client_error_not_a_crash(body):
     assert _post(JSON, content=body.encode("latin-1")).status_code in (400, 422)
 
 
+def test_a_body_nested_beyond_the_parser_is_a_client_error(monkeypatch):
+    def too_deep(_body):
+        raise RecursionError
+
+    monkeypatch.setattr("nexy.modules.routers.actions.endpoint.json.loads", too_deep)
+    assert _post(JSON, content=b"[[1]]").status_code == 400
+
+
 def test_a_form_that_is_not_utf8_is_a_client_error():
     headers = {"content-type": "application/x-www-form-urlencoded"}
     assert _post(headers, content=b"name=\xff\xfe").status_code in (400, 422)
