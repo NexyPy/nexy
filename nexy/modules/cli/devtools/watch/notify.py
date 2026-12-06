@@ -27,10 +27,15 @@ PAGE_SUFFIXES = (".nexy", ".mdx", ".md")
 _IMPORT = re.compile(r"^\s*(?:from\s+([\w.]+)\s+import|import\s+([\w.]+))", re.MULTILINE)
 
 
+def _generated_base(path: str) -> str:
+    """Where a source file compiles to, without an extension: `__nexy__/src/components/Logo`."""
+    mapped = StringTransform.normalize_route_path_for_namespace(path)
+    return f"{Config.NAMESPACE}{mapped}".rsplit(".", 1)[0]
+
+
 def _compiled_module(path: str) -> str:
     """The Python module a source file compiles into."""
-    mapped = StringTransform.normalize_route_path_for_namespace(path)
-    return f"{Config.NAMESPACE}{mapped}".replace("/", ".").rsplit(".", 1)[0]
+    return _generated_base(path).replace("/", ".")
 
 
 def _parent_modules() -> dict[str, set[str]]:
@@ -74,10 +79,27 @@ def forget_compiled_page(path: str) -> None:
             del sys.modules[name]
 
 
+def forget_deleted_page(path: str) -> None:
+    """Remove what a deleted source compiled to, so a page that imports it fails on the import.
+
+    A copy left in the cache keeps the old component running and the error points at the cache.
+    """
+    forget_compiled_page(path)
+    base = _generated_base(path)
+    for suffix in (".py", ".html"):
+        VFS().delete(base + suffix)
+
+
 def compile_page(compiler: Any, path: str) -> None:
     """Compile a page, say how long it took, and make the next request use the result."""
     started = time.perf_counter()
-    compiler.compile(path)
+    if path.endswith(".nexy") and VFS.is_dev_mode():
+        from nexy.modules.builder.lazy import ensure_route_compiled, invalidate_source
+
+        invalidate_source(path)
+        ensure_route_compiled(path)
+    else:
+        compiler.compile(path)
     forget_compiled_page(path)
     took = format_duration(time.perf_counter() - started)
     done = t("watch.compiled", "Compiled {path} in {time}")
@@ -85,7 +107,12 @@ def compile_page(compiler: Any, path: str) -> None:
 
 
 def _run_on_hmr_loop(coroutine: Any) -> None:
-    asyncio.run_coroutine_threadsafe(coroutine, HMR_MANAGER.loop)  # type: ignore[arg-type]
+    """Run *coroutine* on the loop that serves the browsers; drop it when that loop is gone."""
+    loop = HMR_MANAGER.loop
+    if loop is None or loop.is_closed():
+        coroutine.close()
+        return
+    asyncio.run_coroutine_threadsafe(coroutine, loop)
 
 
 def broadcast_reload(path: str, started: float | None = None) -> None:

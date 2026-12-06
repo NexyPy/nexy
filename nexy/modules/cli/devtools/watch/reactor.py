@@ -16,6 +16,7 @@ from nexy.helpers.common.pycheck import find_syntax_problem, report
 from nexy.modules.cli.devtools.watch import notify
 from nexy.modules.cli.devtools.watch.changes import FileChange
 from nexy.modules.cli.devtools.watch.paths import (
+    is_application_python,
     is_directory_of_pages,
     is_route_page,
     needs_restart,
@@ -43,7 +44,15 @@ class ChangeReactor:
         """Apply a batch; the server is restarted at most once for all of it."""
         self._restart_requested = False
         for change in changes:
+            self._react_safely(change)
+
+    def _react_safely(self, change: FileChange) -> None:
+        """A reaction that fails is reported: the watcher must outlive it, or edits go unseen."""
+        try:
             self.react(change)
+        except Exception as error:
+            reason = t("watch.reaction_failed", "Could not apply the change to {path}")
+            messages.error(reason.format(path=escape(change.path)), cause=escape(str(error)))
 
     def react(self, change: FileChange) -> None:
         if is_directory_of_pages(change.path):
@@ -66,6 +75,9 @@ class ChangeReactor:
     def _deleted(self, path: str) -> None:
         if is_route_page(path):
             self._routes_changed(path, "deleted")
+        elif path.endswith(notify.PAGE_SUFFIXES):
+            notify.forget_deleted_page(path)
+            self._refresh(path)
         elif needs_restart(path):
             self._refresh(path)
 
@@ -89,7 +101,7 @@ class ChangeReactor:
     def _refresh(self, path: str, started: float | None = None) -> None:
         if path.endswith((".nexy", ".md")):
             notify.broadcast_reload(path, started)
-        elif self.on_reload_api and path.endswith(".py"):
+        elif self.on_reload_api and path.endswith(".py") and is_application_python(path):
             self._reload_python(path, self.on_reload_api)
 
     def _reload_python(self, path: str, reload_api: Callable[[], None]) -> None:

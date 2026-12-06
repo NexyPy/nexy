@@ -15,7 +15,10 @@ FRAMEWORKS = ["none", "react", "vue", "svelte", "solid", "preact"]
 
 # The first release of each package that fixed an advisory its earlier ones carry.
 FLOORS = {
-    "glob": ((14, 0, 2), "GHSA-3g3m-2fjr-6pw4, and minimatch GHSA-g3hv-75wg-m249 through it"),
+    "glob": (
+        (14, 0, 6),
+        "GHSA-qxr8-q827-836c, after GHSA-3g3m-2fjr-6pw4 and minimatch GHSA-g3hv-75wg-m249",
+    ),
 }
 
 

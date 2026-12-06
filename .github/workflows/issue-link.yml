@@ -2,6 +2,8 @@ name: Issue link
 
 # Every pull request names the issue it resolves on its own line, with a closing keyword. The
 # first job is the required check; the second closes those issues when the pull request is merged.
+# A bot pull request passes the check: Dependabot cannot write a closing line, and the automation
+# it runs is its own tracking.
 #
 # pull_request_target, not pull_request, for the closing job: closing needs write. The description
 # is read through the API and no code from the pull request is checked out or run.
@@ -32,6 +34,10 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
+          author_type=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq .user.type)
+          if [ "$author_type" = "Bot" ]; then
+            exit 0
+          fi
           body=$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json body --jq .body)
           if printf '%s\n' "$body" | grep -Eiq \
             '^[[:space:]]*(close[sd]?|fix(e[sd])?|resolve[sd]?)[[:space:]]+#[0-9]+'; then
@@ -56,7 +62,7 @@ jobs:
       - name: Act as the Nexy bot
         id: bot
         if: ${{ vars.NEXY_BOT_CLIENT_ID != '' }}
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.NEXY_BOT_CLIENT_ID }}
           private-key: ${{ secrets.NEXY_BOT_PRIVATE_KEY }}

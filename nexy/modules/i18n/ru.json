@@ -88,7 +88,6 @@
       "template_unknown": "Неизвестный шаблон «{template}».",
       "help_agents": "Добавить AGENTS.md и навыки для кодирующих агентов."
     },
-    "tagline": "Современный full-stack фреймворк, который просто работает",
     "usage": "Запустите nx или nexy <команда> --help, чтобы увидеть подробности",
     "skills": {
       "not_a_project": "В {path} нет nexyconfig.py: запустите команду в корне проекта Nexy.",
@@ -120,7 +119,8 @@
     "server_failed": "Сервер остановлен ({reason}): ожидание исправления.",
     "port_in_use": "Порт {asked} занят, используется {port}.",
     "help_open": "Открыть браузер, когда сервер ответит",
-    "port_freed": "Freed port {port}: stopped process {pid}."
+    "port_freed": "Freed port {port}: stopped process {pid}.",
+    "prewarm_failed": "Не удалось предварительно подготовить главную страницу: {error}"
   },
   "format": {
     "failed": "Файлов с ошибками: {count}",
@@ -308,6 +308,7 @@
   },
   "watch": {
     "compile_failed": "Не удалось скомпилировать {path}",
+    "reaction_failed": "Не удалось применить изменение в {path}",
     "compiled": "{path} скомпилирован за {time}",
     "error_kept": "Исправьте и сохраните: сервер продолжает работать на последней рабочей версии.",
     "restart_failed": "Не удалось перезапустить сервер",

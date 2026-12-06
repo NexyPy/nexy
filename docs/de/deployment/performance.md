@@ -10,18 +10,17 @@ Was `nx start` standardmäßig tut, was aktiviert werden muss und wie schnell ei
 | Komprimierung | aus | `useGZip = {"minimum_size": 1000}` in [Konfiguration](../reference/config.md) oder komprimieren Sie am Reverse-Proxy |
 | Statische Dateien | serviert mit `ETag` und `Last-Modified`, nein `Cache-Control` | Legen Sie langlebiges Caching am Reverse-Proxy oder CDN für Hash-Bundles fest |
 | HTML-Seiten | Wird pro Anfrage gerendert, kein Cache | [ISR](../rendering/isr.md) mit `revalidate = N` |
-| API-Dokumente | auf | `useDocs = False` in der Produktion |
+| API-Dokumente | Nur Entwicklung | `useDocs = True` bedient sie auch in der Produktion |
 | Knoten zur Laufzeit | keine | `nx build` rendert Clientkomponenten vorab |
 
-Die beiden Schalter der Tabelle in `nexyconfig.py` und ISR auf einer Seite:
+Der Komprimierungsschalter der Tabelle in `nexyconfig.py` und ISR auf einer Seite:
 
-```python filename=""
+```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
 
 
 class NexyConfig(NexyConfigModel):
     useGZip = {"minimum_size": 1000}
-    useDocs = False
 ```
 
 <!-- router:fbr,custom -->
@@ -34,7 +33,7 @@ revalidate = 60
 <!-- /router -->
 
 <!-- router:modular -->
-ISR ist ein Modus für Dateiseiten: Eine von einem Controller zurückgegebene Ansicht wird bei jeder Anfrage gerendert.
+ISR ist ein Modus für Dateiseiten: Eine Ansicht, die ein Controller zurückgibt, wird bei jeder Anfrage gerendert.
 <!-- /router -->
 
 ## Starten, erste Seite und neu kompilieren
@@ -83,7 +82,7 @@ Eine lokale Ausführung, ein Uvicorn Worker, Windows, Python 3.13, Keep-Alive-Ve
 Die Nexy-JSON-Route der Tabelle ist diese Datei:
 
 <!-- router:fbr,custom -->
-```python filename=""
+```python filename="src/routes/api/ping.py"
 async def GET():
     return {"ok": True}
 ```

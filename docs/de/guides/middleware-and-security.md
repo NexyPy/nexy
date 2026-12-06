@@ -66,11 +66,11 @@ Stellen Sie HTTPS direkt mit `useSslKeyfile` und `useSslCertfile` bereit oder be
 
 ## Checkliste für die Produktion
 
-- `useDocs = False`, wenn das OpenAPI-Schema nicht öffentlich sein soll.
+- `useDocs` ist standardmäßig `"dev"`, daher wird das Schema OpenAPI nicht in der Produktion bereitgestellt: Belassen Sie es.
 - `useTrustedHost` auf Ihre Domains eingestellt, um Host-Header-Angriffe zu blockieren.
 - `useCORS` mit expliziter Herkunft, niemals `["*"]` zusammen mit Anmeldeinformationen.
 - Ein echter `secret_key` für Sitzungen, gelesen aus der Umgebung.
-- Props an Client-Komponenten übergebene Komponenten werden von Nexy mit HTML-Escapezeichen versehen. Markieren Sie Benutzereingaben nicht als `| safe` in Vorlagen.
+- Props an Client-Komponenten übergeben werden von Nexy mit HTML-Escapezeichen versehen. Markieren Sie Benutzereingaben nicht als `| safe` in Vorlagen.
 
 ## Wachen und Abhängigkeiten
 

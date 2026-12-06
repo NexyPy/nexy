@@ -3,14 +3,12 @@
 from pathlib import Path
 
 from nexy.core.config import Config
-from nexy.helpers.fs.path import PathUtil
+from nexy.helpers.fs.path import TYPESCRIPT_NOCHECK, PathUtil
 from nexy.modules.frontend.assets import copy_ssg_scripts, copy_vite_config, write_aliases
 from nexy.modules.frontend.frameworks import preact, react, solid, svelte, vue
 from nexy.modules.frontend.manifest import RouteManifestBuilder
 from nexy.modules.frontend.vite_entry import generate_vite_entry
 from nexy.modules.images.manifest import load_manifest, write_image_typescript
-
-_NOCHECK = "// @ts-nocheck\n"
 
 
 def _exempt_generated_typescript() -> None:
@@ -19,9 +17,9 @@ def _exempt_generated_typescript() -> None:
         if not path.is_file() or path.suffix not in {".ts", ".tsx"}:
             continue
         content = path.read_text(encoding="utf-8")
-        if content.startswith(_NOCHECK):
+        if content.startswith(TYPESCRIPT_NOCHECK):
             continue
-        PathUtil.write_if_changed(path, _NOCHECK + content)
+        PathUtil.write_if_changed(path, TYPESCRIPT_NOCHECK + content)
 
 
 class FrontendGenerator:

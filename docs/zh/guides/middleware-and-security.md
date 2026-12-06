@@ -66,7 +66,7 @@ Nexy 保证 `useHealth` 探针永远不受限制。
 
 ## 生产清单
 
-- `useDocs = False` 如果 OpenAPI 架构不应公开。
+- 默认情况下，`useDocs` 为 `"dev"`，因此 OpenAPI 模式不在生产中提供：保留它。
 - `useTrustedHost` 设置为您的域，以阻止主机标头攻击。
 - `useCORS` 具有明确的来源，绝不 `["*"]` 与凭证一起。
 - 一个真正的会话 `secret_key`，从环境中读取。
@@ -74,7 +74,7 @@ Nexy 保证 `useHealth` 探针永远不受限制。
 
 ## 守卫和依赖
 
-每个路由的保护使用 FastAPI 依赖项。路由目录中的 `dependencies.py` 适用于其下面的所有内容：请参阅 [依赖关系 ](../routing/fbr/dependencies/README.md)。在模块化路由器中使用[`@UseGuard`](../routing/modular/guards-and-metadata.md)。
+每个路由的保护使用 FastAPI 依赖关系。路由目录中的 `dependencies.py` 适用于其下面的所有内容：请参阅 [依赖项 ](../routing/fbr/dependencies/README.md)。在模块化路由器中使用[`@UseGuard`](../routing/modular/guards-and-metadata.md)。
 
 ## 后续步骤
 

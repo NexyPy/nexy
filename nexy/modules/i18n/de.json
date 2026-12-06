@@ -88,7 +88,6 @@
       "template_unknown": "Unbekannte Vorlage '{template}'.",
       "help_agents": "AGENTS.md und die Skills für Code-Agenten hinzufügen."
     },
-    "tagline": "Das moderne Full-Stack-Framework, das einfach funktioniert",
     "usage": "Führen Sie nx oder nexy <Befehl> --help für die ausführliche Hilfe aus",
     "skills": {
       "not_a_project": "Keine nexyconfig.py in {path}: Führe das im Stammordner eines Nexy-Projekts aus.",
@@ -120,7 +119,8 @@
     "server_failed": "Der Server wurde beendet ({reason}): wartet auf eine Korrektur.",
     "port_in_use": "Port {asked} ist belegt, verwende stattdessen {port}.",
     "help_open": "Den Browser öffnen, sobald der Server antwortet",
-    "port_freed": "Freed port {port}: stopped process {pid}."
+    "port_freed": "Freed port {port}: stopped process {pid}.",
+    "prewarm_failed": "Die Startseite konnte nicht vorgewärmt werden: {error}"
   },
   "format": {
     "failed": "{count} Datei(en) fehlgeschlagen",
@@ -308,6 +308,7 @@
   },
   "watch": {
     "compile_failed": "{path} konnte nicht kompiliert werden",
+    "reaction_failed": "Die Änderung an {path} konnte nicht angewendet werden",
     "compiled": "{path} in {time} kompiliert",
     "error_kept": "Beheben und speichern: Der Server behält seine letzte funktionierende Version.",
     "restart_failed": "Der Server konnte nicht neu gestartet werden",

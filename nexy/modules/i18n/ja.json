@@ -88,7 +88,6 @@
       "template_unknown": "不明なテンプレート '{template}' です。",
       "help_agents": "コーディングエージェント用の AGENTS.md とスキルを追加します。"
     },
-    "tagline": "そのまま動く、モダンなフルスタックフレームワーク",
     "usage": "詳しい使い方は nx または nexy <コマンド> --help を実行してください",
     "skills": {
       "not_a_project": "{path} に nexyconfig.py がありません。Nexy プロジェクトのルートで実行してください。",
@@ -120,7 +119,8 @@
     "server_failed": "サーバーが停止しました（{reason}）：修正を待っています。",
     "port_in_use": "ポート {asked} は使用中のため、{port} を使います。",
     "help_open": "サーバーが応答したらブラウザを開く",
-    "port_freed": "Freed port {port}: stopped process {pid}."
+    "port_freed": "Freed port {port}: stopped process {pid}.",
+    "prewarm_failed": "ホームページのプリウォームに失敗しました: {error}"
   },
   "format": {
     "failed": "{count} 件のファイルが失敗しました",
@@ -308,6 +308,7 @@
   },
   "watch": {
     "compile_failed": "{path} のコンパイルに失敗しました",
+    "reaction_failed": "{path} の変更を適用できませんでした",
     "compiled": "{path} を {time} でコンパイルしました",
     "error_kept": "修正して保存してください。サーバーは最後に動いていた版を保ちます。",
     "restart_failed": "サーバーを再起動できませんでした",

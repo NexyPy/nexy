@@ -14,6 +14,7 @@ from nexy.helpers.common.console import console
 from nexy.modules.routers.fbrouter.dependencies import RouteDependencies
 from nexy.modules.routers.fbrouter.handlers import (
     lazy_component,
+    make_dev_lazy_page_handler,
     make_isr_handler,
     make_request_handler,
 )
@@ -38,10 +39,15 @@ def revalidate_window(module: Any) -> int | None:
     return value if isinstance(value, int) and value > 0 else None
 
 
+def _tag(handler: Any, name: str, value: str) -> None:
+    """Set one attribute on a handler, which may be an object that rejects attributes."""
+    with suppress(AttributeError, TypeError):
+        setattr(handler, name, value)
+
+
 def _remember_source(handler: Any, source: str) -> None:
     """The file a handler comes from, for the dev toolbar's "open in editor"."""
-    with suppress(AttributeError, TypeError):
-        handler.__nexy_source__ = source
+    _tag(handler, "__nexy_source__", source)
 
 
 def _page_handler(route: RouteModule, component: Any) -> Any:
@@ -90,6 +96,19 @@ class RouteRegistrar:
         )
 
     def _page(self, route: RouteModule, folder: list[Any]) -> None:
+        if route.module is None:
+            handler = make_dev_lazy_page_handler(route.import_path, route.comp_name, route.source)
+            _remember_source(handler, route.source)
+            _tag(handler, "__nexy_module__", route.import_path)
+            self._router.get(
+                route.pathname,
+                response_class=HTMLResponse,
+                dependencies=folder or None,
+                name=route.comp_name,
+                description="",
+                tags=[route.pathname],
+            )(handler)
+            return
         component = getattr(route.module, route.comp_name, None)
         if not component:
             console.print(
@@ -97,9 +116,10 @@ class RouteRegistrar:
                 f"component '{route.comp_name}' not found in {route.source}"
             )
             return
-        component = lazy_component(route.import_path, route.comp_name, component)
+        component = lazy_component(route.import_path, route.comp_name, component, route.source)
         handler = _page_handler(route, component)
         _remember_source(handler, route.source)
+        _tag(handler, "__nexy_module__", route.import_path)
         self._router.get(
             route.pathname,
             response_class=HTMLResponse,

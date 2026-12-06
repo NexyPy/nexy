@@ -15,6 +15,7 @@ import traceback
 from dataclasses import dataclass
 from html import escape
 from pathlib import Path
+from urllib.parse import urlparse
 
 from fastapi.responses import JSONResponse
 from rich.markup import escape as markup
@@ -31,6 +32,8 @@ from nexy.helpers.server.dev_mode import DEV_ENV_VAR
 from nexy.helpers.server.devtools.state import record_error
 from nexy.helpers.server.security_headers import DEFAULT_HEADERS
 from nexy.modules.i18n import t
+
+_TRACEBACK_FRAME = re.compile(r'  File "(?P<path>[^"]+)", line (?P<line>\d+)')
 
 
 @dataclass(frozen=True)
@@ -88,11 +91,21 @@ def _frame(entry: traceback.FrameSummary, root: Path) -> Frame:
     return Frame(inside or entry.filename, entry.name, entry.lineno or 0, code)
 
 
+def _map_text_frame(match: re.Match[str], root: Path) -> str:
+    inside = project_path(str(root / match.group("path")), root) or ""
+    mapped = source_map.nexy_source(inside, int(match.group("line")), root)
+    if mapped is None:
+        return match.group(0)
+    location, line = mapped
+    return f'  File "{location}", line {line}'
+
+
 def inspect_crash(error: BaseException, root: Path | None = None) -> Crash:
-    """Read an exception into a `Crash`; the traceback text is kept for the production log."""
+    """Read an exception into a `Crash`; the traceback text names the editable sources."""
     root = root or Path.cwd()
     frames = tuple(_frame(entry, root) for entry in traceback.extract_tb(error.__traceback__))
-    text = "".join(traceback.format_exception(type(error), error, error.__traceback__))
+    raw = "".join(traceback.format_exception(type(error), error, error.__traceback__))
+    text = _TRACEBACK_FRAME.sub(lambda match: _map_text_frame(match, root), raw)
     return Crash(secrets.token_hex(4), type(error).__name__, str(error), frames, text)
 
 
@@ -130,27 +143,53 @@ def _frame_html(frame: Frame) -> str:
     return f'<section><h3>{title}</h3><div class="code">{_rows(frame)}</div></section>'
 
 
-# The look of the Next.js error overlay: the error in a dialog over a dimmed page.
+# The look of the Next.js error overlay: a dialog over the dimmed page the visitor came from.
 _STYLE = (
-    "*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;"
-    "padding:16px;background:#050505;color:#ededed;font:14px/1.5 system-ui,sans-serif}"
-    ".dialog{width:min(860px,100%);border-radius:12px;background:#0a0a0a;border:1px solid #2e2e2e;"
-    "border-top:3px solid #ff5c5c;overflow:hidden}"
-    "header{display:flex;align-items:center;gap:10px;padding:14px 18px;color:#a1a1a1}"
-    ".pill{padding:2px 8px;border-radius:999px;background:#3a1414;color:#ff9a9a;font-size:12px;"
-    "font-weight:600}.spacer{flex:1}"
-    "h1{margin:0;padding:0 18px 4px;font-size:20px;line-height:1.3;word-break:break-word}"
-    ".where{padding:0 18px 14px;color:#a1a1a1}"
-    "h3{margin:0;padding:10px 18px;border-top:1px solid #2e2e2e;font:500 12px ui-monospace,"
+    "*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0a0a0a}"
+    "body{color:#ededed;font:14px/1.5 system-ui,sans-serif}"
+    ".behind{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}"
+    ".backdrop{position:fixed;inset:0;display:grid;place-items:center;padding:16px;"
+    "background:rgba(0,0,0,.6);backdrop-filter:blur(2px);overflow:auto}"
+    ".backdrop[hidden]{display:none}"
+    ".dialog{width:min(820px,100%);max-height:calc(100vh - 32px);overflow:auto;"
+    "border-radius:12px;background:#0a0a0a;border:1px solid #2e2e2e;"
+    "box-shadow:0 20px 60px rgba(0,0,0,.6)}"
+    "header{display:flex;align-items:center;gap:10px;padding:12px 16px;color:#a1a1a1;"
+    "font-size:13px}"
+    ".pill{padding:2px 8px;border-radius:999px;background:#3a1414;color:#ff9a9a;"
+    "font-size:12px;font-weight:600}.spacer{flex:1}"
+    "button{all:unset;cursor:pointer;padding:2px 8px;border-radius:6px;color:#a1a1a1;"
+    "font-size:18px;line-height:1.2}button:hover{background:#1f1f1f;color:#fff}"
+    "h1{margin:0;padding:4px 16px 4px;font-size:20px;line-height:1.3;word-break:break-word}"
+    ".where{padding:0 16px 14px;color:#a1a1a1}"
+    "h3{margin:0;padding:10px 16px;border-top:1px solid #2e2e2e;font:500 12px ui-monospace,"
     "monospace;color:#cfcfcf}h3 b{color:#8a8a8a}"
     ".code{background:#111;overflow:auto;font:12px/1.6 ui-monospace,monospace;padding:6px 0}"
     ".row{display:flex;white-space:pre}.row i{width:3.5rem;padding-right:.8rem;text-align:right;"
-    "color:#6b6b6b;flex:none}.hit{background:#2a1414;color:#ff9a9a}"
-    "details{border-top:1px solid #2e2e2e}summary{cursor:pointer;padding:10px 18px;color:#a1a1a1}"
-    "pre{margin:0;padding:0 18px 14px;white-space:pre-wrap;font:12px/1.6 ui-monospace,monospace;"
-    "color:#9a9a9a}footer{padding:10px 18px;border-top:1px solid #2e2e2e;color:#8a8a8a;"
-    "font-size:12px}"
+    "color:#6b6b6b;flex:none;font-style:normal}.hit{background:#2a1414;color:#ff9a9a}"
+    "details{border-top:1px solid #2e2e2e}summary{cursor:pointer;padding:10px 16px;"
+    "color:#a1a1a1}pre{margin:0;padding:0 16px 14px;white-space:pre-wrap;"
+    "font:12px/1.6 ui-monospace,monospace;color:#9a9a9a}"
+    "footer{padding:10px 16px;border-top:1px solid #2e2e2e;color:#8a8a8a;font-size:12px}"
 )
+_CLOSE = (
+    "<script>const b=document.querySelector('.backdrop');"
+    "const c=()=>{b.hidden=true};"
+    "document.querySelector('button').onclick=c;"
+    "addEventListener('keydown',e=>{if(e.key==='Escape')c()})</script>"
+)
+
+
+def _page_behind(request: Request) -> str:
+    """The page the visitor came from, as a frame behind the dialog; empty when unknown."""
+    referer = urlparse(request.headers.get("referer", ""))
+    here = (request.url.hostname, request.url.port)
+    if referer.scheme not in ("http", "https") or (referer.hostname, referer.port) != here:
+        return ""
+    if referer.path == request.url.path:
+        return ""
+    target = referer.path + (f"?{referer.query}" if referer.query else "")
+    return f'<iframe class=behind src="{escape(target)}" tabindex=-1></iframe>'
 
 
 def debug_page(request: Request, crash: Crash) -> Response:
@@ -160,12 +199,15 @@ def debug_page(request: Request, crash: Crash) -> Response:
     where = f"{escape(request.method)} {escape(request.url.path)}"
     body = (
         f"<!DOCTYPE html><html lang=en><meta charset=utf-8><title>{escape(crash.kind)}</title>"
-        f"<style>{_STYLE}</style><div class=dialog><header><span class=pill>Server Error</span>"
-        f"<span>500</span><span class=spacer></span><span>ref {crash.reference}</span></header>"
-        f"<h1>{escape(crash.kind)}: {escape(crash.message)}</h1><div class=where>{where}</div>"
-        f"{frames}<details><summary>Full traceback</summary><pre>{escape(crash.text)}</pre>"
-        "</details><footer>Shown by nexy dev only. Visitors see a plain error page in production."
-        "</footer></div>"
+        f"<style>{_STYLE}</style>{_page_behind(request)}<div class=backdrop>"
+        "<div class=dialog role=dialog aria-modal=true aria-labelledby=t><header>"
+        "<span class=pill>Server Error</span><span>500</span><span class=spacer></span>"
+        f'<span>ref {crash.reference}</span><button aria-label="Close">x</button></header>'
+        f"<h1 id=t>{escape(crash.kind)}: {escape(crash.message)}</h1>"
+        f"<div class=where>{where}</div>{frames}"
+        f"<details><summary>Full traceback</summary><pre>{escape(crash.text)}</pre></details>"
+        "<footer>Shown by nexy dev only. Visitors see a plain error page in production."
+        f"</footer></div></div>{_CLOSE}"
     )
     return HTMLResponse(body, status_code=500)
 

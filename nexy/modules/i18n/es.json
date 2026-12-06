@@ -88,7 +88,6 @@
       "template_unknown": "Plantilla desconocida '{template}'.",
       "help_agents": "Añadir AGENTS.md y los skills para agentes de código."
     },
-    "tagline": "El framework full-stack moderno que simplemente funciona",
     "usage": "Ejecute nx o nexy <comando> --help para ver el uso detallado",
     "skills": {
       "not_a_project": "No hay nexyconfig.py en {path}: ejecuta esto en la raíz de un proyecto Nexy.",
@@ -120,7 +119,8 @@
     "server_failed": "El servidor se detuvo ({reason}): esperando una corrección.",
     "port_in_use": "El puerto {asked} está en uso, se usa el {port}.",
     "help_open": "Abrir el navegador en cuanto el servidor responda",
-    "port_freed": "Freed port {port}: stopped process {pid}."
+    "port_freed": "Freed port {port}: stopped process {pid}.",
+    "prewarm_failed": "No se pudo precalentar la página de inicio: {error}"
   },
   "format": {
     "failed": "{count} archivo(s) con error",
@@ -308,6 +308,7 @@
   },
   "watch": {
     "compile_failed": "Falló la compilación de {path}",
+    "reaction_failed": "No se pudo aplicar el cambio de {path}",
     "compiled": "{path} compilado en {time}",
     "error_kept": "Corrígelo y guarda: el servidor mantiene su última versión que funcionaba.",
     "restart_failed": "No se pudo reiniciar el servidor",

@@ -163,6 +163,7 @@ Nexy 将您的页面和 API 放在一个 Python 项目中，由一台服务器�
 | [站点地图和 robots.txt](guides/sitemap.md) | 从您的路线提供 `/sitemap.xml` 和 `/robots.txt` |
 | [部署](deployment/README.md) | 构建、容器化和服务 |
 | [在 Vercel 上部署](deployment/vercel.md) | 添加入口点，提交构建并缓存静态资源 |
+| [在坞站上部署](deployment/dockhold.md) | 以 root 以外的用户身份运行映像，设置工作人员并从 GitHub 进行部署 |
 | [性能](deployment/performance.md) | 测量和调整默认值 |
 
 ### 构建和测试
@@ -175,9 +176,9 @@ Nexy 将您的页面和 API 放在一个 Python 项目中，由一台服务器�
 | 页面 | 你会做什么 |
 |---|---|
 | [开发工具栏](guides/devtools.md) | 使用 `nexy dev`的工具栏，然后将其关闭 |
-| [遥测](guides/telemetry.md) | 查看 Nexy 记录的内容、将其关闭并将事件发送到您自己的收集器 |
+| [遥测](guides/telemetry.md) | 查看 Nexy 记录的内容，将其关闭并将事件发送到您自己的收集器 |
 | [调试](guides/debugging.md) | 使用 `breakpoint()` 或 VS Code 停止服务器代码 |
-| [编码剂](guides/ai-agents.md) | 给出 Claude Code、Codex 和 OpenCode 您项目的规则 |
+| [编码剂](guides/ai-agents.md) | 为 Claude Code、Codex 和 OpenCode 提供您项目的规则 |
 | [安装模块](guides/install-modules.md) | 从注册表安装、升级和固定模块 |
 | [发布模块](guides/publish-modules.md) | 验证、构建并上传一个模块版本 |
 | [故障排除](guides/troubleshooting.md) | 解决人们遇到的第一个问题 |
@@ -199,7 +200,7 @@ Nexy 将您的页面和 API 放在一个 Python 项目中，由一台服务器�
 ### 概述
 | 页面 | 你会做什么 |
 |---|---|
-| [来自另一个框架](getting-started/coming-from-other-frameworks.md) | 将 FastAPI、Next.js 和 Express 习惯翻译成 Nexy |
+| [来自另一个框架](getting-started/coming-from-other-frameworks.md) | 将 FastAPI、Next.js 和 Expresshabits 翻译为 Nexy |
 
 ### Python 框架 {fbr}
 | 页面 | 你会做什么 |
@@ -298,7 +299,7 @@ docs/
 |---|---|
 | [Nexy 的工作原理](getting-started/how-nexy-works.md) | 查看文件和页面之间发生的情况，以及 Nexy 留给您的内容 |
 | [升级到2.2](getting-started/upgrading.md) | 从 2.1 迁移到 2.2 |
-| [国际化（i18n）](guides/i18n.md) | 使用您选择的库添加翻译 |
+| [国际化 (i18n)](guides/i18n.md) | 使用您选择的库添加翻译 |
 | [食谱](guides/recipes.md) | 示例和模式，而不是教程 |
 
 *这些页面不属于默认阅读路径。 “所有文档”链接可让您查看所有内容。*

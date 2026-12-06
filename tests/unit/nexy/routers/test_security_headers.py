@@ -52,3 +52,25 @@ def test_a_header_set_in_another_case_is_kept():
 def test_the_headers_of_the_application_come_first():
     client = TestClient(_raw_app([(b"x-own", b"1")]))
     assert list(client.get("/").headers.keys())[:1] == ["x-own"]
+
+
+def test_a_page_cannot_be_framed_by_another_site():
+    assert _client().get("/").headers["x-frame-options"] == "SAMEORIGIN"
+
+
+def test_camera_microphone_and_location_are_off_until_the_application_asks():
+    policy = _client().get("/").headers["permissions-policy"]
+    assert policy == "camera=(), microphone=(), geolocation=()"
+
+
+def test_a_popup_keeps_its_opener_but_other_sites_lose_theirs():
+    assert _client().get("/").headers["cross-origin-opener-policy"] == "same-origin-allow-popups"
+
+
+def test_https_is_remembered_by_the_browser():
+    secure = TestClient(_raw_app([]), base_url="https://testserver")
+    assert secure.get("/").headers["strict-transport-security"] == "max-age=31536000"
+
+
+def test_plain_http_is_not_pinned_to_https():
+    assert "strict-transport-security" not in TestClient(_raw_app([])).get("/").headers

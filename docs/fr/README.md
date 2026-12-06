@@ -25,7 +25,7 @@ Nouveau ici ? Lisez [Qu'est-ce que Nexy ?](getting-started/what-is-nexy.md), pui
 | Pages | Ce que tu feras |
 |---|---|
 | [Concepts de base](getting-started/core-concepts.md) | Obtenez le modèle mental : route, page, vue, composant, gestionnaire, point de terminaison |
-| [Structure du projet](getting-started/project-structure.md) | Savoir à quoi servent chaque dossier et fichier d'un projet |
+| [Structure du projet](getting-started/project-structure.md) | Savoir à quoi sert chaque dossier et fichier d'un projet |
 | [Choisissez un routeur](routing/README.md) | Choisissez le routeur basé sur des fichiers, modulaire ou personnalisé |
 | [Choisissez un format d'affichage](views/README.md) | Choisissez `.nexy`, Markdown ou un framework client pour une page |
 
@@ -163,12 +163,13 @@ Contrôleurs et modules.
 | [Plan du site et robots.txt](guides/sitemap.md) | Desservez `/sitemap.xml` et `/robots.txt` depuis vos itinéraires |
 | [Déployer](deployment/README.md) | Construire, conteneuriser et servir |
 | [Déployer sur Vercel](deployment/vercel.md) | Ajoutez le point d'entrée, validez la construction et mettez en cache les actifs statiques |
+| [Déployer sur Dockhold](deployment/dockhold.md) | Exécutez l'image en tant qu'utilisateur autre que root, définissez les Workers et déployez à partir de GitHub |
 | [Performances](deployment/performance.md) | Mesurer et ajuster les valeurs par défaut |
 
 ### Construire et tester
 | Pages | Ce que tu feras |
 |---|---|
-| [Vite et style](guides/frontend.md) | Configurer Vite, le style et la build client |
+| [Vite et style](guides/frontend.md) | Configurer Vite, le style et la construction du client |
 | [Tests](guides/testing.md) | Testez avec pytest, `TestClient` et vitest |
 
 ### Outillage et aide
@@ -212,8 +213,8 @@ Les mêmes tâches, écrites dans le framework que vous connaissez puis dans Nex
 | Pages | Ce que tu feras |
 |---|---|
 | [Depuis Express](coming-from/express.md) | Traduire les routes, les middlewares et les `req`/`res` en Python gestionnaires |
-| [De Fastify](coming-from/fastify.md) | Transformez les schémas, plugins et hooks en modèles, dossiers et fichiers |
-| [D'Élysée](coming-from/elysia.md) | Mapper les schémas `t`, les gardes et l'Eden aux Pydantic et aux actions typées |
+| [Depuis Fastify](coming-from/fastify.md) | Transformez les schémas, plugins et hooks en modèles, dossiers et fichiers |
+| [D'Elysie](coming-from/elysia.md) | Mapper les schémas `t`, les gardes et l'Eden aux Pydantic et aux actions typées |
 | [De Hono](coming-from/hono.md) | Mapper les routes, le middleware et le client `hc` vers Nexy |
 
 ### Cadres Fullstack {fbr}
@@ -224,10 +225,10 @@ Les mêmes tâches, écrites dans le framework que vous connaissez puis dans Nex
 | [Depuis Nuxt](coming-from/nuxt.md) | Conservez vos Vue pages et déplacez `server/` vers Python |
 | [De SvelteKit](coming-from/sveltekit.md) | Conservez vos Svelte pages et déplacez les charges, actions et hooks vers Python |
 | [De Astro](coming-from/astro.md) | Écrivez Astro pages sous forme de `.nexy` pages, avec les mêmes îlots |
-| [De Laravel](coming-from/laravel.md) | Cartographier les itinéraires, les contrôleurs, Blade, Eloquent et les files d'attente vers Nexy |
+| [Depuis Laravel](coming-from/laravel.md) | Cartographier les itinéraires, les contrôleurs, Blade, Eloquent et les files d'attente vers Nexy |
 | [De Ruby sur Rails](coming-from/rails.md) | Cartographier les itinéraires, les contrôleurs, l'ERB, l'Active Record et les tâches vers Nexy |
 
-### Cadres de contrôleurs {modular}
+### Frameworks de contrôleurs {modular}
 | Pages | Ce que tu feras |
 |---|---|
 | [De NestJS](coming-from/nestjs.md) | Déplacez les contrôleurs, les modules, les fournisseurs et les gardes vers le routeur modulaire |

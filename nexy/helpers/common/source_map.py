@@ -1,4 +1,4 @@
-"""Map a generated template frame back to the .nexy source line."""
+"""Map a generated frame back to the .nexy source line."""
 
 from __future__ import annotations
 
@@ -7,6 +7,10 @@ from pathlib import Path
 
 from nexy.core.config import Config
 from nexy.helpers.fs.vfs import VFS
+
+MARKER = "# nexy-source: "
+_SUFFIXES = (".html", ".py")
+_INDENT = "    "
 
 
 def _mapped_line(generated: list[str], source: list[str], line: int) -> int:
@@ -20,18 +24,42 @@ def _mapped_line(generated: list[str], source: list[str], line: int) -> int:
     return line
 
 
-def nexy_source(generated: str, line: int, root: Path) -> tuple[str, int] | None:
-    """The .nexy source path and line behind a generated template frame, if it is one."""
-    prefix = Config.NAMESPACE.strip("/") + "/"
-    if not generated.startswith(prefix) or not generated.endswith(".html"):
+def _generated_lines(path: str, generated: Path) -> list[str] | None:
+    """The generated source, dedented for a module whose body runs inside the component."""
+    try:
+        lines = VFS().read(path).splitlines()
+    except FileNotFoundError:
         return None
-    relative = Path(generated[len(prefix) :]).with_suffix(".nexy")
+    if generated.suffix != ".py":
+        return lines
+    return [line[len(_INDENT) :] if line.startswith(_INDENT) else line for line in lines]
+
+
+def _source_path(generated: Path, lines: list[str]) -> Path | None:
+    """The .nexy file behind a generated frame: the HTML sibling, or the path its marker names."""
+    if generated.suffix == ".html":
+        return generated.with_suffix(".nexy")
+    if lines and lines[0].startswith(MARKER):
+        return Path(lines[0][len(MARKER) :].strip())
+    return None
+
+
+def nexy_source(generated: str, line: int, root: Path) -> tuple[str, int] | None:
+    """The .nexy source path and line behind a generated frame, if it is one."""
+    prefix = Config.NAMESPACE.strip("/") + "/"
+    if not generated.startswith(prefix):
+        return None
+    generated_path = Path(generated[len(prefix) :])
+    if generated_path.suffix not in _SUFFIXES:
+        return None
+    lines = _generated_lines(generated, generated_path)
+    if lines is None:
+        return None
+    relative = _source_path(generated_path, lines)
+    if relative is None:
+        return None
     source = root / relative
     if not source.is_file():
         return None
-    try:
-        generated_lines = VFS().read(generated).splitlines()
-    except FileNotFoundError:
-        return None
     source_lines = source.read_text(encoding="utf-8").splitlines()
-    return relative.as_posix(), _mapped_line(generated_lines, source_lines, line)
+    return relative.as_posix(), _mapped_line(lines, source_lines, line)

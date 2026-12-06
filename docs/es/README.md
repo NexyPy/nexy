@@ -163,6 +163,7 @@ Controladores y módulos.
 | [Mapa del sitio y robots.txt](guides/sitemap.md) | Sirve `/sitemap.xml` y `/robots.txt` desde tus rutas |
 | [Implementar](deployment/README.md) | Construir, colocar en contenedores y servir |
 | [Implementar en Vercel](deployment/vercel.md) | Agregue el punto de entrada, confirme la compilación y almacene en caché los activos estáticos |
+| [Implementar en Dockhold](deployment/dockhold.md) | Ejecute la imagen como un usuario que no sea root, configure los trabajadores e impleméntela desde GitHub |
 | [Rendimiento](deployment/performance.md) | Mida y ajuste los valores predeterminados |
 
 ### Construir y probar
@@ -174,7 +175,7 @@ Controladores y módulos.
 ### Herramientas y ayuda
 | Página | que haras |
 |---|---|
-| [Barra de herramientas de desarrollo](guides/devtools.md) | Utilice la barra de herramientas de `nexy dev` y apáguela |
+| [Barra de herramientas de desarrollo](guides/devtools.md) | Utilice la barra de herramientas de `nexy dev` y apáguela. |
 | [Telemetría](guides/telemetry.md) | Vea lo que registra Nexy, apáguelo y envíe eventos a su propio recopilador |
 | [Depuración](guides/debugging.md) | Deténgase en el código de su servidor con `breakpoint()` o VS Code |
 | [Agentes codificadores](guides/ai-agents.md) | Dale a Claude Code, Codex y OpenCode las reglas de tu proyecto |
@@ -211,9 +212,9 @@ Las mismas tareas, escritas en el framework que conoces y luego en Nexy.
 ### JavaScript servidores {fbr}
 | Página | que haras |
 |---|---|
-| [Desde expreso](coming-from/express.md) | Traducir rutas, middleware y `req`/`res` en Python controladores |
+| [Desde expreso](coming-from/express.md) | Traducir rutas, middleware y `req`/`res` en controladores Python |
 | [Desde Fastify](coming-from/fastify.md) | Convierta esquemas, complementos y enlaces en modelos, carpetas y archivos |
-| [De Elysia](coming-from/elysia.md) | Asigne `t` esquemas, guardias y Edén a Pydantic y acciones escritas |
+| [De Elysia](coming-from/elysia.md) | Asigne `t` esquemas, guardias y Eden a Pydantic y acciones escritas |
 | [De Hono](coming-from/hono.md) | Mapear rutas, middleware y el cliente `hc` a Nexy |
 
 ### Marcos de trabajo completos {fbr}
@@ -221,7 +222,7 @@ Las mismas tareas, escritas en el framework que conoces y luego en Nexy.
 |---|---|
 | [Desde Next.js](coming-from/nextjs.md) | Conserve sus páginas React y mueva el código del servidor a Python |
 | [Desde Remix](coming-from/remix.md) | Convierta cargadores y acciones en Python controladores y acciones |
-| [Desde Nuxt](coming-from/nuxt.md) | Mantenga sus Vue páginas y mueva `server/` a Python |
+| [Desde Nuxt](coming-from/nuxt.md) | Conserva tus Vue páginas y mueve `server/` a Python |
 | [De SvelteKit](coming-from/sveltekit.md) | Conserva tus Svelte páginas y mueve cargas, acciones y enlaces a Python |
 | [Desde Astro](coming-from/astro.md) | Escribe Astro páginas como `.nexy` páginas, con las mismas islas |
 | [De Laravel](coming-from/laravel.md) | Mapear rutas, controladores, Blade, Eloquent y colas a Nexy |

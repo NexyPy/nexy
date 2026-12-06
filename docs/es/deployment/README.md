@@ -24,22 +24,31 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /app
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+ENV UV_PYTHON_INSTALL_DIR=/python
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project
 
-COPY . .
-RUN uv sync --frozen && uv run nx build
+COPY package.json package-lock.json ./
+RUN npm ci
 
-FROM python:3.13-slim
+COPY . .
+RUN uv sync --frozen && uv run nx build && rm -rf node_modules
+
+FROM debian:bookworm-slim
 WORKDIR /app
+COPY --from=build /python /python
 COPY --from=build /app /app
 ENV PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 8000
-CMD ["nx", "start", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec nx start --host 0.0.0.0 --port ${PORT:-8000}"]
 ```
 
-`uv` recupera un Python administrado cuando la imagen base no tiene ninguno, razón por la cual la etapa de construcción puede comenzar desde una imagen de Nodo.
+`uv` recupera un Python administrado cuando la imagen base no tiene ninguno, razón por la cual la etapa de construcción puede comenzar desde una imagen de Nodo. `UV_PYTHON_INSTALL_DIR` pone ese Python en `/python`. El entorno virtual apunta a él, por lo que la etapa de ejecución también lo copia.
+
+`npm ci` instala Vite y los paquetes del cliente antes de `nx build`. Este ejemplo es para un proyecto con `package-lock.json`. El tiempo de ejecución no utiliza `node_modules`, por lo que la etapa de compilación lo elimina.
+
+El servidor escucha en `$PORT` cuando el host configura uno y en el puerto 8000 en caso contrario.
 
 ## Detrás de un proxy inverso
 
@@ -49,7 +58,7 @@ Ejecute `nx start` en localhost y deje que Nginx, Caddy o el proxy de la platafo
 nx start --host 127.0.0.1 --port 8000
 ```
 
-Asegúrese de que el proxy reenvíe WebSocket actualizaciones si utiliza `SOCKET` controladores, y que reenvíe el host original; FastAPI genera URL absolutas a partir de él.
+Asegúrese de que el proxy reenvíe WebSocket actualizaciones si utiliza `SOCKET` controladores, y que reenvíe el host original; FastAPI cree URL absolutas a partir de él.
 
 ### Servir bajo una ruta secundaria
 
@@ -72,7 +81,7 @@ Configure el proxy para reenviar el prefijo sin cambios, por ejemplo `/app/...` 
 ## control de salud
 
 <!-- router:fbr,custom -->
-Agregue un archivo de controlador, `src/routes/api/health.py` y pruebe `/api/health`, en lugar de una página que puede procesarse lentamente:
+Agregue un archivo de controlador, `src/routes/api/health.py` y pruebe `/api/health`, en lugar de una página que pueda procesarse lentamente:
 
 ```python filename="src/rutas/api/health.py"
 async def GET():
@@ -121,7 +130,7 @@ Nexy garantiza que ambos puntos finales respondan antes de `useTrustedHost` y `u
 
 Por convención, mantienes tus propias rutas fuera de `/health/live` y `/health/ready` mientras `useHealth` está activado: los puntos finales de Nexy responden primero. `useHealth` es `False` de forma predeterminada, por lo que un proyecto que no lo establece mantiene ambas rutas.
 
-Tu aplicación es responsable de comprobar de qué depende: `/health/ready` informa el ciclo de vida del servidor, no el estado de una base de datos.
+Tu aplicación es responsable de verificar de qué depende: `/health/ready` informa el ciclo de vida del servidor, no el estado de una base de datos.
 
 Apunte las sondas de un Kubernetes `Deployment` hacia ellos:
 
