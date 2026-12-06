@@ -5,10 +5,39 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versioning f
 
 ## [Unreleased]
 
+## [2.16.0] - 2026-12-06
+
+### Added
+
+- **A compile error or a server crash shows as a dialog over the page in `nx dev`.** The previous page stays visible, the dialog closes, and the traceback stays out of the terminal (#760).
+- **A deleted page forgets its compiled files**, so the next import fails on the source instead of running a copy left in `__nexy__/` (#760).
+- **`nexy new` and `nexy init` end with the Nexy community links**: GitHub, LinkedIn and Reddit (#767).
+
+### Changed
+
+- **Security headers are on by default.** `X-Frame-Options`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and the HTTPS redirect join the headers Nexy already sent (#761).
+- **Generated tags are `Markup`.** Vite tags, image, link, audio and video elements, metadata head tags and client components render as HTML instead of being escaped (#763).
+- **The dev watcher restarts only for application Python**, and Vite reload lines for generated files are hidden (#760).
+- **`nx` lists its commands aligned, without the tagline** (#760).
+- **Generated TypeScript is left untouched when nothing changed** (#760).
+
+### Fixed
+
+- **A page in `nx dev` keeps its Vite tags unescaped**, in the document shell and in the client document (#763).
+- **The dev server ignores a browser reload sent after the event loop closed** (#760).
+- **A null byte in a public file path is refused instead of failing with a 500**, a chunked body is counted even when a Content-Length is also sent, and a deeply nested action body answers 400 instead of 500 (#761).
+
 ### Security
 
 - **A `.nexy` template escapes `{{ value }}` by default.** A value a visitor sets, such as a query parameter, can no longer write markup into the page. Components, `children`, `<Slot />`, `useMetadata().html()`, client components and `Image` are markup and stay as they are. Write `{{ html | safe }}` for HTML you rendered yourself, such as a Markdown page. Set `useAutoescape = False` in `nexyconfig.py` to keep the old behaviour. Run `nx build` again after upgrading, so the compiled modules are rebuilt.
 - **A multipart form sent to an action is tested with hostile input** (broken parts, null bytes, thousands of fields and files): every case gets a refusal, none crashes.
+- **`cross-spawn` moves past GHSA-ghv9-86vm-4v8m in the VS Code extension**, and `filelock` moves to 4.3.3 past its known advisories (#761).
+
+### Documentation
+
+- **Autoescaping is documented as on by default** in the `.nexy` view guide, the rendering guide, the security rules and policy, the README, the AI agent rules, the Laravel comparison and both skills, and the config reference lists `useAutoescape`.
+- **The production security headers and the tests that send hostile input are listed** in the security docs, and the API schema is documented as served in development only by default.
+- **The security, performance and middleware pages are translated.**
 
 ## [2.15.1] - 2026-12-02
 
