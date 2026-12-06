@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import importlib
+import importlib.util
+import sys
 import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -138,9 +140,9 @@ class RouteScanner:
     def _locate(self, path: Path, lazy: bool) -> tuple[str, str] | None:
         """(kind, import path) of a route file, compiling it first when it is a page."""
         text = path.as_posix()
-        if not text.endswith(_UI_ROUTE_EXTS):
-            return "api", text.replace("/", ".").removesuffix(".py")
         mapped = self._names.normalize_route_path_for_namespace(text)
+        if not text.endswith(_UI_ROUTE_EXTS):
+            return "api", mapped.replace("/", ".").removesuffix(".py")
         import_path = f"{Config.NAMESPACE}{mapped}".replace("/", ".").rsplit(".", 1)[0]
         if lazy and path.suffix.lower() == ".nexy":
             return "component", import_path
@@ -189,6 +191,23 @@ class RouteScanner:
     def _import(path: Path, import_path: str) -> ModuleType | None:
         try:
             return importlib.import_module(import_path)
+        except ModuleNotFoundError:
+            if path.suffix.lower() == ".py" and path.is_file():
+                spec = importlib.util.spec_from_file_location(import_path, path)
+                if spec and spec.loader:
+                    module = importlib.util.module_from_spec(spec)
+                    sys.modules[import_path] = module
+                    try:
+                        spec.loader.exec_module(module)
+                        return module
+                    except Exception as error:
+                        sys.modules.pop(import_path, None)
+                        report(describe(error))
+                        LOAD_FAILURES.append(f"{path}: {describe_import_error(error)}")
+                        return None
+            report(describe(ModuleNotFoundError(f"No module named '{import_path}'")))
+            LOAD_FAILURES.append(f"{path}: ModuleNotFoundError: No module named '{import_path}'")
+            return None
         except Exception as error:
             report(describe(error))
             LOAD_FAILURES.append(f"{path}: {describe_import_error(error)}")
