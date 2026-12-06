@@ -38,7 +38,7 @@ every request.
 
 HTML with Jinja2: `{{ value }}`, `{% for %}`, `{% if %}`.
 
-- Autoescaping is **off**. Escape untrusted values with `{{ value | e }}`. `| safe` changes nothing.
+- Autoescaping is **on**. Components, `children` and `<Slot />` are markup; `| safe` is for HTML you rendered yourself.
 - Wrap JavaScript that contains `{{` or `{%` in `{% raw %}...{% endraw %}`.
 
 ## Components

@@ -83,6 +83,7 @@ Jedes Feld fügt einer reservierten Rolle Erweiterungen hinzu. `useLayoutExtensi
 | Feld | Standard | Bedeutung |
 |---|---|---|
 | `useDocs` | `"dev"` | wo die Scalar-Referenzseite und `/openapi.json` bereitgestellt werden: `"dev"` nur auf `nx dev`, `True` auch in der Produktion (das Schema listet jede Route und Serveraktion auf), `False` nirgendwo |
+| `useAutoescape` | `True` | HTML-Escape jedes `{{ value }}` in einer `.nexy`-Vorlage; Komponenten, `children` und `| safe` bleiben Markup. `False` stellt das alte Verhalten wieder her |
 | `useDocsUrl` | `"/docs"` | Pfad der API-Referenzseite |
 | `useRedocsUrl` | `"/redocs"` | deklariert, aber keine Route gemountet |
 | `useTitle` | `"Nexy App"` | OpenAPI Titel und Seitentitel (`"Nexy"` in `NexyConfigModel`) |

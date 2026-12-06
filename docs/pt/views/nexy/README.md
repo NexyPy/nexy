@@ -76,7 +76,7 @@ As importações que começam com um alias são resolvidas através de `useAlias
 
 ## Modelo
 
-Abaixo do frontmatter está HTML com Jinja2. Variáveis ​​do frontmatter e das propriedades estão no escopo.
+Abaixo do frontmatter está HTML com Jinja2. Variáveis do frontmatter e das propriedades estão no escopo.
 
 ```html
 {% for item in items %}
@@ -88,7 +88,7 @@ Abaixo do frontmatter está HTML com Jinja2. Variáveis ​​do frontmatter e d
 {% endif %}
 ```
 
-O escape automático está **desativado**: os modelos são o próprio HTML do projeto, então `{{ value }}` é inserido como está escrito. Fuja de valores não confiáveis ​​com `{{ value | e }}`. `| safe` portanto não muda nada.
+O escape automático é **on**: `{{ value }}` tem escape de HTML, portanto, um valor definido por um visitante não pode gravar marcação. Os componentes `children`, `<Slot />` e `useMetadata().html()` já são marcações e não têm escape. Escreva `{{ value | safe }}` apenas para HTML que você mesmo escreveu ou renderizou, como uma página Markdown. Defina `useAutoescape = False` em `nexyconfig.py` para voltar ao comportamento antigo.
 
 > [!NOTE]
 > envolva JavaScript que contém `{{` ou `{%` em `{% raw %}...{% endraw %}`. Frameworks como Vue e Svelte usam os mesmos colchetes.
@@ -140,7 +140,7 @@ Passe um valor calculado com Jinja dentro do atributo: `<Icon path="{{ icon }}" 
 
 ## Regras que economizam tempo
 
-- Um componente por arquivo. O nome do arquivo é o nome do componente, em PascalCase (`CopyChip.nexy`). Um componente `.nexy` é importado como um módulo Python: um hífen no nome (`copy-chip.nexy`) não é compilado.
+- Um componente por arquivo. O nome do arquivo é o nome do componente, em PascalCase (`CopyChip.nexy`). Um componente `.nexy` é importado como um módulo Python: um hífen no nome (`copy-chip.nexy`) não compila.
 - Declare props antes de usá-los: uma variável não declarada é renderizada como uma string vazia, porque o indefinido de Jinja2 é silencioso aqui.
 - Mantenha os efeitos colaterais dentro das funções - o frontmatter é executado novamente a cada solicitação.
 

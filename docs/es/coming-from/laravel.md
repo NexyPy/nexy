@@ -201,7 +201,7 @@ users = [{"name": "Ada"}, {"name": "Alan"}]
 
 | Hoja | Jinja2 en `.nexy` |
 |---|---|
-| `{{ $name }}` (escapó) | `{{ name \| e }}`: `.nexy` no escapa por defecto |
+| `{{ $name }}` (escapó) | `{{ name }}`: `.nexy` se escapa por defecto |
 | `{!! $html !!}` | `{{ html \| safe }}` |
 | `@if ($user) ... @endif` | `{% if user %} ... {% endif %}` |
 | `@foreach ($items as $item)` | `{% for item in items %}` |
@@ -230,7 +230,7 @@ children: prop[NexyElement]
 
 ## Componentes de la hoja
 
-```blade filename=""
+```blade filename="recursos/vistas/componentes/card.blade.php"
 @props(['title'])
 <article>
   <h2>{{ $title }}</h2>

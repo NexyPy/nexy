@@ -64,7 +64,7 @@ if heading:
   <aside class="sticky top-16 hidden max-h-[calc(100dvh-4rem)] overflow-y-auto py-10 text-sm xl:block">
     {% if outline %}
     <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-foreground-second">On this page</p>
-    <div class="outline-list">{{ outline }}</div>
+    <div class="outline-list">{{ outline | safe }}</div>
     {% endif %}
   </aside>
 </div>

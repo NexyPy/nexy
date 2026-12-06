@@ -201,7 +201,7 @@ users = [{"name": "Ada"}, {"name": "Alan"}]
 
 | بلیڈ | Jinja2 `.nexy` میں |
 |---|---|
-| `{{ $name }}` (فرار) | `{{ name \| e }}`: `.nexy` ڈیفالٹ سے نہیں بچتا |
+| `{{ $name }}` (فرار) | `{{ name }}`: `.nexy` پہلے سے طے شدہ طور پر فرار |
 | `{!! $html !!}` | `{{ html \| safe }}` |
 | `@if ($user) ... @endif` | `{% if user %} ... {% endif %}` |
 | `@foreach ($items as $item)` | `{% for item in items %}` |

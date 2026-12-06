@@ -83,6 +83,7 @@ class NexyConfig(NexyConfigModel):
 | 领域 | 默认 | 含义 |
 |---|---|---|
 | `useDocs` | `"dev"` | 其中提供标量参考页面和 `/openapi.json`：`"dev"` 仅在 `nx dev` 上，`True` 也在生产中（架构列出了每个路由和服务器操作），`False` 无处 |
+| `useAutoescape` | `True` | HTML 对 `.nexy` 模板中的每个 `{{ value }}` 进行转义；组件，`children` 和 `| safe` 保留标记。 `False` 恢复旧行为 |
 | `useDocsUrl` | `"/docs"` | API参考页面路径 |
 | `useRedocsUrl` | `"/redocs"` | 已声明但未安装路由 |
 | `useTitle` | `"Nexy App"` | OpenAPI 标题和页面标题（`NexyConfigModel` 中的 `"Nexy"`） |

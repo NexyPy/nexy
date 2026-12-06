@@ -41,7 +41,7 @@ pathname = usePathname()
 </style>
 ```
 
-The controller passes `slug` from its path:
+Der Controller übergibt `slug` von seinem Pfad:
 
 ```python filename="src/apps/blog/post_controller.py"
 from nexy.decorators import Controller
@@ -72,11 +72,11 @@ Alles zwischen den beiden `---`-Zeilen ist Python. Importe werden aufgelöst, we
 
 Eigenschaften sind die API der Komponente. `prop[type]` deklariert den Typ, `= value` gibt einen Standardwert an. Eine Eigenschaft ohne Standard muss vom übergeordneten Element übergeben werden.
 
-Importe, die mit einem Alias ​​beginnen, werden über `useAliases` aufgelöst. Das Setup `nx new` schreibt Zuordnungen von `@` zu `src`, was bedeutet, dass `@/components/card.nexy` `src/components/card.nexy` bedeutet.
+Importe, die mit einem Alias beginnen, werden über `useAliases` aufgelöst. Das Setup `nx new` schreibt Zuordnungen von `@` zu `src`, was bedeutet, dass `@/components/card.nexy` `src/components/card.nexy` bedeutet.
 
 ## Vorlage
 
-Below the frontmatter is HTML with Jinja2. Variablen aus der Frontmatter und den Eigenschaften liegen im Gültigkeitsbereich.
+Unterhalb der Vorderseite befindet sich HTML mit Jinja2. Variablen aus der Frontmatter und den Eigenschaften liegen im Gültigkeitsbereich.
 
 ```html
 {% for item in items %}
@@ -88,7 +88,7 @@ Below the frontmatter is HTML with Jinja2. Variablen aus der Frontmatter und den
 {% endif %}
 ```
 
-Autoescaping ist **aus**: Vorlagen sind der eigene HTML-Code des Projekts, daher wird `{{ value }}` wie geschrieben eingefügt. Escape untrusted values yourself with `{{ value | e }}`. `| safe` therefore changes nothing.
+Autoescaping ist **ein**: `{{ value }}` ist HTML-escaped, sodass ein Wert, den ein Besucher festlegt, kein Markup schreiben kann. Die Komponenten `children`, `<Slot />` und `useMetadata().html()` sind bereits Markup und werden nicht maskiert. Schreiben Sie `{{ value | safe }}` nur für HTML, das Sie selbst geschrieben oder gerendert haben, z. B. eine Markdown-Seite. Setzen Sie `useAutoescape = False` in `nexyconfig.py`, um zum alten Verhalten zurückzukehren.
 
 > [!NOTE]
 > Wickeln Sie JavaScript ein, das `{{` oder `{%` in `{% raw %}...{% endraw %}` enthält. Frameworks wie Vue und Svelte verwenden dieselben geschweiften Klammern.
@@ -136,7 +136,7 @@ Untergeordnete Elemente werden durch `<Slot />` (Großbuchstabe S) innerhalb der
 
 ## Stile
 
-`<style>` Blöcke werden mit der Seite ausgegeben, die sie deklariert. Sie haben keinen Gültigkeitsbereich: Ein Klassenname, der in zwei Komponenten verwendet wird, ist eine Klasse. Prefix or namespace your classes.
+`<style>`-Blöcke werden mit der Seite ausgegeben, die sie deklariert. Sie haben keinen Gültigkeitsbereich: Ein Klassenname, der in zwei Komponenten verwendet wird, ist eine Klasse. Setzen Sie Ihren Klassen ein Präfix oder einen Namensraum.
 
 ## Regeln, die Zeit sparen
 

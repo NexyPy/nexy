@@ -201,7 +201,7 @@ users = [{"name": "Ada"}, {"name": "Alan"}]
 
 | ब्लेड | Jinja2 में `.nexy` |
 |---|---|
-| `{{ $name }}` (भाग गया) | `{{ name \| e }}`: `.nexy` डिफ़ॉल्ट रूप से बचता नहीं है |
+| `{{ $name }}` (भाग गया) | `{{ name }}`: `.nexy` डिफ़ॉल्ट रूप से बच जाता है |
 | `{!! $html !!}` | `{{ html \| safe }}` |
 | `@if ($user) ... @endif` | `{% if user %} ... {% endif %}` |
 | `@foreach ($items as $item)` | `{% for item in items %}` |

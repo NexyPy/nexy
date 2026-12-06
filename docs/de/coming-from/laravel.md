@@ -201,7 +201,7 @@ users = [{"name": "Ada"}, {"name": "Alan"}]
 
 | Klinge | Jinja2 in `.nexy` |
 |---|---|
-| `{{ $name }}` (entkommen) | `{{ name \| e }}`: `.nexy` wird standardmäßig nicht maskiert |
+| `{{ $name }}` (entkommen) | `{{ name }}`: `.nexy` wird standardmäßig maskiert |
 | `{!! $html !!}` | `{{ html \| safe }}` |
 | `@if ($user) ... @endif` | `{% if user %} ... {% endif %}` |
 | `@foreach ($items as $item)` | `{% for item in items %}` |

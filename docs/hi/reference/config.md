@@ -83,13 +83,14 @@ class NexyConfig(NexyConfigModel):
 | मैदान | डिफ़ॉल्ट | मतलब |
 |---|---|---|
 | `useDocs` | `"dev"` | जहां स्केलर संदर्भ पृष्ठ और `/openapi.json` परोसा जाता है: `"dev"` केवल `nx dev` पर, `True` उत्पादन में भी (स्कीमा हर मार्ग और सर्वर कार्रवाई को सूचीबद्ध करता है), `False` कहीं नहीं |
+| `useAutoescape` | `True` | `.nexy` टेम्पलेट में प्रत्येक `{{ value }}` HTML-एस्केप; घटक, `children` और `| safe` मार्कअप बने रहें। `False` पुराने व्यवहार को पुनर्स्थापित करता है |
 | `useDocsUrl` | `"/docs"` | एपीआई संदर्भ पृष्ठ का पथ |
 | `useRedocsUrl` | `"/redocs"` | घोषित किया गया है लेकिन कोई रूट तय नहीं किया गया है |
 | `useTitle` | `"Nexy App"` | OpenAPI शीर्षक और पृष्ठ शीर्षक (`"Nexy"` `NexyConfigModel` में) |
 
 ### परियोजना के एक पृष्ठ के लिए निःशुल्क `/docs`
 
-एपीआई संदर्भ किसी भी मार्ग से पहले `/docs` का उत्तर देता है, इसलिए `src/routes/docs.nexy` या `src/routes/docs/[[...slug]].nexy` वहां कभी नहीं परोसा जाता है। `nx dev` और `nx start` स्टार्टअप पर ऐसे पेज को नाम दें। `useDocsUrl` के साथ संदर्भ को स्थानांतरित करें:
+एपीआई संदर्भ किसी भी मार्ग से पहले `/docs` उत्तर देता है, इसलिए `src/routes/docs.nexy` या `src/routes/docs/[[...slug]].nexy` वहां कभी नहीं परोसा जाता है। `nx dev` और `nx start` स्टार्टअप पर ऐसे पेज को नाम दें। `useDocsUrl` के साथ संदर्भ को स्थानांतरित करें:
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -112,7 +113,7 @@ class NexyConfig(NexyConfigModel):
 | `useSession` | `None` | `SessionMiddleware` के लिए क्वार्ग्स |
 | `useAuth` | `None` | प्रमाणीकरण मिडलवेयर कॉन्फ़िगरेशन |
 | `useHTTPSRedirect` | `False` | HTTP को HTTPS पर रीडायरेक्ट करें |
-| `useRateLimit` | `None` | अनुरोध जो एक ग्राहक का पता प्रति विंडो भेज सकता है, जैसे कि `{"requests": 60, "per": 60}`; एक और `429` के साथ `Retry-After` है, और `"paths": ["/api/"]` केवल उन उपसर्गों को सीमित करता है। प्रत्येक कार्यकर्ता अपने आप पर भरोसा करता है। देखें [दर सीमित करना](../guides/middleware-and-security.md#rate-limiting) |
+| `useRateLimit` | `None` | अनुरोध जो एक ग्राहक का पता प्रति विंडो भेज सकता है, जैसे कि `{"requests": 60, "per": 60}`; एक और `429` है जिसमें `Retry-After` है, और `"paths": ["/api/"]` केवल उन उपसर्गों को सीमित करता है। प्रत्येक कार्यकर्ता अपने आप पर भरोसा करता है। देखें [दर सीमित करना](../guides/middleware-and-security.md#rate-limiting) |
 
 ## Markdown
 
