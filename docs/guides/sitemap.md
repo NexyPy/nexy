@@ -24,7 +24,7 @@ The sitemap gives each page as an absolute URL on `useSiteUrl`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://example.com/</loc></url><url><loc>https://example.com/about</loc></url></urlset>
+<urlset xmlns="http://sitemaps.org"><url><loc>https://example.com</loc></url><url><loc>https://example.com</loc></url></urlset>
 ```
 
 A route is listed when it answers HTML to a `GET` on a fixed path:
@@ -65,7 +65,7 @@ def static_params():
 The sitemap then lists one URL per dict:
 
 ```xml
-<url><loc>https://example.com/blog/hello</loc></url><url><loc>https://example.com/blog/second-post</loc></url>
+<url><loc>https://example.com</loc></url><url><loc>https://example.com</loc></url>
 ```
 
 - `static_params()` can be `async`, to read the values from a database or an API.
@@ -87,7 +87,7 @@ not covered: [write your own sitemap](#write-your-own-instead) to list its URLs.
 User-agent: *
 Allow: /
 
-Sitemap: https://example.com/sitemap.xml
+Sitemap: https://example.com
 ```
 
 ## Write your own instead
@@ -95,10 +95,23 @@ Sitemap: https://example.com/sitemap.xml
 Your own file always wins, and Nexy never overwrites it:
 
 - `public/robots.txt` or `public/sitemap.xml` is served as it is, the way every file of `public/` is;
-- a route of the project at `/robots.txt` or `/sitemap.xml` keeps its path.
+- a dotted route file at `/robots.txt` or `/sitemap.xml` keeps its path and overrides the generated
+  route, while staying out of `/sitemap.xml` itself:
 
-Write your own sitemap for the pages `static_params()` cannot list, such as a controller route with a
-path parameter.
+```python filename="src/routes/robots.txt.py"
+from fastapi.responses import PlainTextResponse
+
+
+async def GET():
+    return PlainTextResponse("User-agent: *\nDisallow: /admin\n")
+```
+
+- Well-known paths under `src/routes/.well-known/` (such as
+  `src/routes/.well-known/security.txt.py` → `/.well-known/security.txt`) are discovered and served
+  just like any other dotted route.
+
+Write your own sitemap for the pages `static_params()` cannot list, such as a controller route with
+a path parameter.
 
 ## Next steps
 
