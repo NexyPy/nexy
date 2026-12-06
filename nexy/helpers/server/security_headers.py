@@ -11,7 +11,15 @@ DEFAULT_HEADERS = {
     "x-content-type-options": "nosniff",
     # Other sites see where the visitor came from only as an origin, and never on a downgrade.
     "referrer-policy": "strict-origin-when-cross-origin",
+    # Another site cannot put a page in a frame to trick a click (clickjacking).
+    "x-frame-options": "SAMEORIGIN",
+    # A page cannot use the camera, the microphone or the location until the application asks.
+    "permissions-policy": "camera=(), microphone=(), geolocation=()",
+    # A page opened by another site loses its link to it; the popups the page opens keep theirs.
+    "cross-origin-opener-policy": "same-origin-allow-popups",
 }
+# Sent on HTTPS only: on plain HTTP it would pin a site that has no certificate.
+HSTS = ("strict-transport-security", "max-age=31536000")
 
 
 _RAW_DEFAULTS = [
@@ -19,11 +27,17 @@ _RAW_DEFAULTS = [
 ]
 
 
-def with_defaults(headers: Iterable[tuple[bytes, bytes]]) -> list[tuple[bytes, bytes]]:
+_RAW_HSTS = (HSTS[0].encode("latin-1"), HSTS[1].encode("latin-1"))
+
+
+def with_defaults(
+    headers: Iterable[tuple[bytes, bytes]], secure: bool = False
+) -> list[tuple[bytes, bytes]]:
     """*headers*, then each default header whose name they do not already carry, in any case."""
     own = list(headers)
     present = {name.lower() for name, _value in own}
-    return own + [header for header in _RAW_DEFAULTS if header[0] not in present]
+    wanted = [*_RAW_DEFAULTS, *([_RAW_HSTS] if secure else [])]
+    return own + [header for header in wanted if header[0] not in present]
 
 
 class SecurityHeadersMiddleware:
@@ -37,9 +51,12 @@ class SecurityHeadersMiddleware:
             await self.app(scope, receive, send)
             return
 
+        secure = scope.get("scheme") == "https"
+
         async def with_headers(message: Message) -> None:
             if message["type"] == "http.response.start":
-                message = {**message, "headers": with_defaults(message.get("headers", ()))}
+                headers = with_defaults(message.get("headers", ()), secure)
+                message = {**message, "headers": headers}
             await send(message)
 
         await self.app(scope, receive, with_headers)

@@ -66,11 +66,11 @@ Sirva HTTPS diretamente com `useSslKeyfile` e `useSslCertfile` ou encerre o TLS 
 
 ## Lista de verificação de produção
 
-- `useDocs = False` se o esquema OpenAPI não for público.
+- `useDocs` é `"dev"` por padrão, então o esquema OpenAPI não é servido na produção: deixe-o.
 - `useTrustedHost` definido para seus domínios, para bloquear ataques de cabeçalho de host.
 - `useCORS` com origens explícitas, nunca `["*"]` junto com credenciais.
 - Um verdadeiro `secret_key` para sessões, lido no ambiente.
-- Props passados ​​para os componentes do cliente são escapados por HTML pelo Nexy. Não marque a entrada do usuário `| safe` nos modelos.
+- Props passados para os componentes do cliente são escapados por HTML pelo Nexy. Não marque a entrada do usuário `| safe` nos modelos.
 
 ## Guardas e dependências
 

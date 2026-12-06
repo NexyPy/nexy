@@ -10,10 +10,10 @@ Qué hace `nx start` de forma predeterminada, qué activar y qué tan rápido co
 | Compresión | apagado | `useGZip = {"minimum_size": 1000}` en [Configuración](../reference/config.md), o comprimir en el proxy inverso |
 | Archivos estáticos | servido con `ETag` y `Last-Modified`, no `Cache-Control` | configurar el almacenamiento en caché de larga duración en el proxy inverso o CDN para paquetes hash |
 | páginas HTML | renderizado por solicitud, sin caché | [ISR](../rendering/isr.md) con `revalidate = N` |
-| Documentos API | en | `useDocs = False` en producción |
+| Documentos API | solo desarrollo | `useDocs = True` también les sirve en producción. |
 | Nodo en tiempo de ejecución | ninguno | `nx build` pre-renderiza componentes del cliente |
 
-Los dos interruptores de la tabla en `nexyconfig.py` e ISR en una página:
+El interruptor de compresión de la tabla en `nexyconfig.py` y el ISR en una página:
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -21,7 +21,6 @@ from nexy.core.models import NexyConfigModel
 
 class NexyConfig(NexyConfigModel):
     useGZip = {"minimum_size": 1000}
-    useDocs = False
 ```
 
 <!-- router:fbr,custom -->
@@ -44,7 +43,7 @@ Cuánto tiempo lleva un proyecto con una `.nexy` página, mediana de 5 ejecucion
 | Medida | mediana | lo que cubre |
 |---|---|---|
 | Inicio | 460 ms | de un nuevo proceso a una aplicación lista para responder: importaciones, escaneo de rutas, compilación |
-| Primera página | 554 ms | lo mismo, más la primera solicitud a `/` y su HTML |
+| Primera pagina | 554 ms | lo mismo, más la primera solicitud a `/` y su HTML |
 | Recompilar una página | 1,8 ms | compilar la página nuevamente después de una edición, en un proceso que ya se ejecuta |
 
 Medido en un AMD Ryzen 5 4500U, Linux, 6 CPU, Python 3.13.15. Recompilar es lo que hace `nx dev` para el lado Python de un cambio; la recarga a continuación agrega el observador, el mensaje HMR y el navegador.
@@ -68,7 +67,7 @@ Cuánto tiempo tarda `nx dev` en mostrar una edición, desde que se escribe el a
 
 Medido en un Intel Core i5-10300H, Windows 11, 8 CPU, Python 3.13.2, Nodo 22.23.5. Cada edición se cronometra en una pestaña que ha cargado la página una vez. La recarga `.nexy` incluye los 50 ms que el observador espera hasta que se establezca un guardado.
 
-Mida su propia máquina con el paquete de navegador, que necesita Chromium, Node y pnpm:
+Mida su propia máquina con el paquete de navegadores, que necesita Chromium, Node y pnpm:
 
 ```bash
 python -m pytest tests/e2e/test_reload_budget.py -m e2e -s

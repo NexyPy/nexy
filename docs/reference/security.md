@@ -39,12 +39,45 @@ npm ls vite
   (`/__nexy__/render`) only accepts files under `src/routes/` with a `.tsx` or `.jsx` extension, and
   is reachable only through the dev server, which refuses foreign `Host` headers.
 - **Error details do not leak.** An error page that itself fails shows only the status code.
-- **Production answers carry safe headers.** `X-Content-Type-Options: nosniff` and
-  `Referrer-Policy: strict-origin-when-cross-origin`, unless your code sets its own. The `Server`
-  header is not sent. Add `Strict-Transport-Security` and a `Content-Security-Policy` in your
-  proxy or a middleware: they depend on your domain.
+- **Production answers carry safe headers.** Unless your code sets its own:
+
+  | Header | Value | What it stops |
+  |---|---|---|
+  | `X-Content-Type-Options` | `nosniff` | an upload read as a script |
+  | `Referrer-Policy` | `strict-origin-when-cross-origin` | other sites seeing the full address |
+  | `X-Frame-Options` | `SAMEORIGIN` | another site framing a page to trick a click |
+  | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | a page using them before your application asks |
+  | `Cross-Origin-Opener-Policy` | `same-origin-allow-popups` | a page opened by another site keeping a link to it |
+  | `Strict-Transport-Security` | `max-age=31536000` | plain HTTP after a first HTTPS visit; sent only on HTTPS requests |
+
+  The `Server` header is not sent. A `Strict-Transport-Security` behind a proxy that ends TLS needs
+  the proxy headers to be trusted, or the request looks like HTTP: set it in the proxy instead. Add
+  a `Content-Security-Policy` in your proxy or a middleware: it depends on your domain.
 - **A crash shows a reference, not the error.** See [Error pages](../routing/fbr/errors/README.md#unhandled-exceptions).
 - **No `eval` and no `shell=True` in Nexy's Python code.** External programs run with an argument list.
+
+## What is tested with hostile input
+
+Each row is a test that sends the attack and checks the answer. Run them with
+`python -m pytest tests/unit/nexy/routers -k "hostile or body_limit or security_headers"`.
+
+| What | What the test sends | Expected answer |
+|---|---|---|
+| Files in `public/` | `..`, `%2e%2e`, `..%2f`, a backslash, a symbolic link out of the folder, a dot file, a null byte | the file is not served |
+| An action called from another site | an `Origin` of another site, `null`, a lookalike domain, `Sec-Fetch-Site: cross-site` | `403`, and the action does not run |
+| The page a form returns to | a `Referer` of another site, `//host`, a backslash | a redirect to `/` |
+| An action body that is broken | JSON nested 100 000 deep, an array, truncated JSON, invalid bytes | `400` or `422`, never a `500` |
+| A body over the limit | a chunked body, also with a small `Content-Length` beside it | `413` |
+| Production headers | a page, a page that sets its own header, a request over HTTPS and over HTTP | the table above |
+
+A refusal that used to be a `500` (a null byte in a `public/` path, an action body nested too deeply)
+and a body limit that a chunked request with a small `Content-Length` could skip were found by these
+tests and fixed.
+
+## Not covered
+
+Nexy does not add CSRF tokens to routes that are not actions: check `Origin` yourself there. Rate
+limiting is off until you set `useRateLimit`. Sessions use the `secret_key` you give them.
 
 ## Running the audits
 
@@ -61,7 +94,8 @@ floor in `pyproject.toml` or in the scaffolded `package.json`, then regenerating
 
 - Set `useTrustedHost` to your domains: it rejects unexpected `Host` headers before any route.
 - Do not expose the Vite dev server: `nx dev` keeps it on loopback behind the Nexy origin.
-- Set `useDocs = False` if the API schema should not be public.
+- `useDocs` is `"dev"` by default: the API schema is served by `nx dev` and not in production. Set
+  it to `False` to hide it in development too.
 
 See [Middleware and security](../guides/middleware-and-security.md).
 

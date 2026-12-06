@@ -33,6 +33,11 @@ def _length_unknown(scope: Scope) -> bool:
     return any(name == b"transfer-encoding" for name, _value in scope.get("headers", []))
 
 
+def _is_chunked(scope: Scope) -> bool:
+    """True when the body is sent in chunks: a server then ignores any Content-Length."""
+    return any(name == b"transfer-encoding" for name, _value in scope.get("headers", []))
+
+
 class _Guard:
     """The `receive` and `send` of one request: count the body, hold back what follows overflow."""
 
@@ -76,7 +81,7 @@ class BodyLimitMiddleware:
             return
         if declared is not None and declared > self.limit:
             await self._refuse(scope, receive, send)
-        elif declared is None and _length_unknown(scope):
+        elif _is_chunked(scope) or (declared is None and _length_unknown(scope)):
             await self._counted(scope, receive, send)
         else:
             await self.app(scope, receive, send)
