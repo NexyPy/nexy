@@ -20,7 +20,7 @@ from nexy.core.config import Config
 from nexy.helpers.common.console import console
 from nexy.modules.routers.base_path import normalize_base_path
 
-SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
+SITEMAP_NAMESPACE = "http://sitemaps.org"
 _PARAMETER = re.compile(r"\{(\w+)(?::(\w+))?\}")
 
 
@@ -36,7 +36,11 @@ def _is_html_get(route: BaseRoute) -> TypeGuard[APIRoute]:
 
 def _is_page(route: BaseRoute) -> TypeGuard[APIRoute]:
     """An HTML page on a fixed path."""
-    return _is_html_get(route) and "{" not in route.path
+    return (
+        _is_html_get(route)
+        and "{" not in route.path
+        and route.path not in ("/sitemap.xml", "/robots.txt")
+    )
 
 
 def _is_dynamic_page(route: BaseRoute) -> TypeGuard[APIRoute]:
