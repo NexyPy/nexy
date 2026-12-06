@@ -205,6 +205,7 @@
     "initializing": "{name} wird initialisiert...",
     "installed_uv": "uv installiert",
     "installing_uv": "uv wird installiert",
+    "like_nexy": "Nexy gefällt dir?",
     "merging": "Das Verzeichnis ist nicht leer, Dateien werden zusammengeführt...",
     "migrated": "Erste Migration und Tabellen erstellt",
     "migration_skipped": "Die Tabellen wurden nicht erstellt: {problem}",

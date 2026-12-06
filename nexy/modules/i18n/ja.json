@@ -205,6 +205,7 @@
     "initializing": "{name} を初期化しています...",
     "installed_uv": "uv をインストールしました",
     "installing_uv": "uv をインストールしています",
+    "like_nexy": "Nexy を気に入ったら",
     "merging": "ディレクトリが空ではないため、ファイルをマージしています...",
     "migrated": "最初のマイグレーションとテーブルを作成しました",
     "migration_skipped": "テーブルを作成できませんでした: {problem}",
