@@ -4,6 +4,8 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from markupsafe import Markup
+
 from nexy.core.config import Config
 from nexy.modules.routers.base_path import public_url
 
@@ -16,7 +18,7 @@ _DEV_STYLESHEET = Path("src/globale.css")
 _UNO_CONFIG = Path("uno.config.ts")
 
 
-def Vite() -> str:
+def Vite() -> Markup:
     """Return the client tags to prepend to every page.
 
     Dev mode serves the reload WebSocket script (with the compile-error overlay) on
@@ -28,6 +30,10 @@ def Vite() -> str:
         served even without a vite.config.ts or with Vite disabled, so every kind of
         project gets live reload; the Vite tags only appear when Vite runs.
     """
+    return Markup(_tags())  # nosec B704 - the framework's own tags, no visitor data
+
+
+def _tags() -> str:
     running = os.path.exists("vite.config.ts") and Config().useVite
     if _PRODUCTION_MARKER.is_file():
         return _production_tags() if running else ""

@@ -96,7 +96,7 @@ nx skills
 4. `.nexy` frontmatter 是根据请求运行的 Python。无模块级副作用：无文件句柄、无数据库连接、导入时无网络调用。
 5. `src/routes/` 中的 `.py` 是一个 API 处理程序。方法是函数名称（`GET`、`POST`、...）。
 6. 配置存在于 `nexyconfig.py`中，而不是在环境变量中，也不在分散的常量中。
-7. `.nexy` 模板中自动转义已关闭：使用 `| e` 转义不受信任的值。
+7. `.nexy` 模板中启用了自动转义：仅针对您自己渲染的 HTML 编写 `| safe`。
 
 ```bash
 nx dev      # development

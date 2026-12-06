@@ -2,7 +2,7 @@
 
 في Nexy، يصبح مسار Laravel وطريقة التحكم الخاصة به ملفًا واحدًا ضمن `src/routes/`: يصبح عرض Blade صفحة `.nexy`، و `$request->validate` نموذجًا Pydantic، وEloquent هو ORM تختاره، مثل SQLModel.
 
-يعرض كل قسم أدناه إحدى عادات Laravel، ثم نفس الشيء في Nexy.
+يعرض كل قسم أدناه عادة Laravel، ثم نفس الشيء في Nexy.
 
 ## طريق
 
@@ -91,7 +91,7 @@ public function store(Request $request)
 }
 ```
 
-القواعد نموذج Pydantic . الجسم الذي ينكسر يجيب `422` بالمجال والقاعدة كما يفعل Laravel:
+القواعد نموذج Pydantic . الجسم الذي ينكسر يجيب `422` بالحقل والقاعدة كما يفعل Laravel:
 
 ```python filename="src/routes/api/items.py"
 from pydantic import BaseModel, Field
@@ -201,7 +201,7 @@ users = [{"name": "Ada"}, {"name": "Alan"}]
 
 | بليد | Jinja2 في `.nexy` |
 |---|---|
-| `{{ $name }}` (هرب) | `{{ name \| e }}`: `.nexy` لا يفلت افتراضيًا |
+| `{{ $name }}` (هرب) | `{{ name }}`: `.nexy` يهرب بشكل افتراضي |
 | `{!! $html !!}` | `{{ html \| safe }}` |
 | `@if ($user) ... @endif` | `{% if user %} ... {% endif %}` |
 | `@foreach ($items as $item)` | `{% for item in items %}` |

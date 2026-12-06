@@ -96,7 +96,7 @@ Agen menjawab lebih cepat ketika mengetahui halaman mana yang menyimpan jawabann
 4. `.nexy` frontmatter adalah Python yang berjalan per permintaan. Tidak ada efek samping tingkat modul: tidak ada pegangan file, tidak ada koneksi database, tidak ada panggilan jaringan saat impor.
 5. `.py` di `src/routes/` adalah pengendali API. Metode adalah nama fungsi (`GET`, `POST`, ...).
 6. Konfigurasi berada di `nexyconfig.py`, bukan di variabel lingkungan dan bukan di konstanta yang tersebar.
-7. Pelarian otomatis tidak aktif di templat `.nexy`: keluar dari nilai yang tidak dipercaya dengan `| e`.
+7. Pelarian otomatis aktif di templat `.nexy`: tulis `| safe` hanya untuk HTML yang Anda render sendiri.
 
 ```bash
 nx dev      # development

@@ -29,7 +29,7 @@ npm ls vite
 ## Regeln, denen Nexy folgt
 
 - **Vertrauen Sie niemals dem Host-Header für Pfade.** Nexy liest `scope["path"]`, nicht `request.url.path`, in seiner eigenen Middleware (Verzeichnis-Middleware). Machen Sie dasselbe bei Ihnen.
-- **Escape, was HTML erreicht.** Props an Client-Komponenten übergeben, `Link`-Attribute, `Image`-, `Audio`- und `Video`-Attribute, Inhaltsverzeichnis-Anker und `HTTPException`-Details sind alle HTML-escaped. Eine `.nexy`-Vorlage entkommt nicht von selbst: Schreiben Sie `{{ value | e }}` für jeden Wert, der von einem Besucher oder der Datenbank stammt, und niemals `| safe` für Benutzereingaben.
+- **Escape, was HTML erreicht.** Props an Client-Komponenten übergeben, `Link`-Attribute, `Image`-, `Audio`- und `Video`-Attribute, Inhaltsverzeichnis-Anker und `HTTPException`-Details sind alle HTML-escaped. Eine `.nexy`-Vorlage maskiert `{{ value }}` selbstständig (`useAutoescape`, standardmäßig aktiviert); Schreiben Sie niemals `| safe` auf einen Wert, der von einem Besucher oder der Datenbank stammt.
 - **Entwicklerendpunkte sind nur Loopback und eng.** Der Dev-Renderendpunkt (`/__nexy__/render`) akzeptiert nur Dateien unter `src/routes/` mit der Erweiterung `.tsx` oder `.jsx` und ist nur über den Dev-Server erreichbar, der fremde `Host`-Header ablehnt.
 - **Fehlerdetails gehen nicht verloren.** Eine Fehlerseite, die selbst fehlschlägt, zeigt nur den Statuscode an.
 - **Produktionsantworten tragen sichere Header.** Sofern Ihr Code keine eigenen festlegt:

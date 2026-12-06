@@ -88,10 +88,10 @@ Debajo de la portada está HTML con Jinja2. Las variables del frontmatter y las 
 {% endif %}
 ```
 
-El escape automático está **desactivado**: las plantillas son el propio HTML del proyecto, por lo que `{{ value }}` se inserta tal como está escrito. Escápese usted mismo de los valores que no le son de confianza con `{{ value | e }}`. `| safe` por lo tanto no cambia nada.
+El escape automático está **on**: `{{ value }}` tiene escape HTML, por lo que un valor que establece un visitante no puede escribir marcado. Los componentes `children`, `<Slot />` y `useMetadata().html()` ya están marcados y no tienen escape. Escribe `{{ value | safe }}` solo para HTML que hayas escrito o renderizado tú mismo, como una página Markdown. Establezca `useAutoescape = False` en `nexyconfig.py` para volver al comportamiento anterior.
 
 > [!NOTE]
-> ajuste JavaScript que contiene `{{` o `{%` en `{% raw %}...{% endraw %}`. Marcos como Vue y Svelte usan las mismas llaves.
+> ajuste JavaScript que contiene `{{` o `{%` en `{% raw %}...{% endraw %}`. Marcos como Vue y Svelte utilizan las mismas llaves.
 
 ## Componentes
 
@@ -132,7 +132,7 @@ Los niños se representan a través de `<Slot />` (S mayúscula) dentro del comp
 Pase un valor calculado con Jinja dentro del atributo: `<Icon path="{{ icon }}" size="{{ size }}" />`. Un nombre simple como `path=icon` es el texto `icon`, no la variable. Para darle a un componente una clase CSS, declare una `class_name` prop: `class` es una palabra clave Python.
 
 > [!NOTE]
-> una etiqueta auxiliar siempre se cierra sola. Pasar contenido a `Link` pasa por su argumento `children` (`<Link href="/about" children="About" />`), no por el contenido del elemento.
+> una etiqueta auxiliar siempre se cierra automáticamente. Pasar contenido a `Link` pasa por su argumento `children` (`<Link href="/about" children="About" />`), no por el contenido del elemento.
 
 ## Estilos
 

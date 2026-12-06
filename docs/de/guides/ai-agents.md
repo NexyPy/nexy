@@ -51,7 +51,7 @@ Führen Sie `nx skills` erneut aus, nachdem Sie Nexy aktualisiert haben, um die 
 - `AGENTS.md` (oder `CLAUDE.md`, das es importiert) wird zu Beginn jeder Sitzung gelesen. Es benennt die Fähigkeiten.
 - Jeder Skill beginnt mit einem Namen und einer Beschreibung, die angeben, was er abdeckt und wann er geladen werden muss. Der Agent liest diese zuerst und öffnet einen Skill erst, wenn die Aufgabe übereinstimmt.
 
-Die Fertigkeiten folgen dem offenen [Agent Skills-Format](https://agentskills.io/specification), sodass andere Agenten, die `SKILL.md` Ordner lesen, sie auch verwenden können.
+Die Fertigkeiten folgen dem offenen [Agent-Fähigkeitenformat](https://agentskills.io/specification), sodass andere Agenten, die `SKILL.md`-Ordner lesen, sie ebenfalls verwenden können.
 
 ## Was sie nicht tun
 
@@ -96,7 +96,7 @@ Ein Agent antwortet schneller, wenn er weiß, auf welcher Seite sich die Antwort
 4. `.nexy` frontmatter ist Python, das pro Anfrage ausgeführt wird. Keine Nebenwirkungen auf Modulebene: keine Datei-Handles, keine Datenbankverbindungen, keine Netzwerkaufrufe beim Import.
 5. `.py` in `src/routes/` ist ein API-Handler. Methoden sind Funktionsnamen (`GET`, `POST`, ...).
 6. Die Konfiguration lebt in `nexyconfig.py`, nicht in Umgebungsvariablen und nicht in verstreuten Konstanten.
-7. Autoescaping ist in `.nexy`-Vorlagen deaktiviert: Nicht vertrauenswürdige Werte mit `| e` maskieren.
+7. Autoescaping ist in `.nexy`-Vorlagen aktiviert: Schreiben Sie `| safe` nur für HTML, das Sie selbst gerendert haben.
 
 ```bash
 nx dev      # development

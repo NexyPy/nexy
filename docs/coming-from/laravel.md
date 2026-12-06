@@ -207,7 +207,7 @@ users = [{"name": "Ada"}, {"name": "Alan"}]
 
 | Blade | Jinja2 in `.nexy` |
 |---|---|
-| `{{ $name }}` (escaped) | `{{ name \| e }}`: `.nexy` does not escape by default |
+| `{{ $name }}` (escaped) | `{{ name }}`: `.nexy` escapes by default |
 | `{!! $html !!}` | `{{ html \| safe }}` |
 | `@if ($user) ... @endif` | `{% if user %} ... {% endif %}` |
 | `@foreach ($items as $item)` | `{% for item in items %}` |

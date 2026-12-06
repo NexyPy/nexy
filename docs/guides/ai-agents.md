@@ -118,7 +118,7 @@ An agent answers faster when it knows which page holds the answer.
 5. `.py` in `src/routes/` is an API handler. Methods are function names (`GET`, `POST`, ...).
 6. Configuration lives in `nexyconfig.py`, not in environment variables and not in scattered
    constants.
-7. Autoescaping is off in `.nexy` templates: escape untrusted values with `| e`.
+7. Autoescaping is on in `.nexy` templates: write `| safe` only for HTML you rendered yourself.
 
 ```bash
 nx dev      # development
