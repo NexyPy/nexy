@@ -205,6 +205,7 @@
     "initializing": "Inicializando {name}...",
     "installed_uv": "uv instalado",
     "installing_uv": "Instalando o uv",
+    "like_nexy": "Curta o Nexy",
     "merging": "O diretório não está vazio, mesclando arquivos...",
     "migrated": "A primeira migração e as tabelas foram criadas",
     "migration_skipped": "As tabelas não foram criadas: {problem}",

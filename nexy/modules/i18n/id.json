@@ -205,6 +205,7 @@
     "initializing": "Menginisialisasi {name}...",
     "installed_uv": "uv terpasang",
     "installing_uv": "Memasang uv",
+    "like_nexy": "Suka Nexy",
     "merging": "Direktori tidak kosong, menggabungkan berkas...",
     "migrated": "Migrasi pertama dan tabel telah dibuat",
     "migration_skipped": "Tabel tidak dibuat: {problem}",

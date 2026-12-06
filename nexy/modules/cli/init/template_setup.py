@@ -338,10 +338,25 @@ def cleanup_build_artifacts(dest: Path) -> None:
             shutil.rmtree(folder_path, ignore_errors=True)
 
 
+_COMMUNITY_LINKS = (
+    ("GitHub", "https://github.com/NexyPy/nexy"),
+    ("LinkedIn", "https://www.linkedin.com/company/nexy-dev/"),
+    ("Reddit", "https://www.reddit.com/r/nexyframework/"),
+)
+
+
 def print_success_message(
     project_dir_name: str | None = None, orm: str = "None", migrated: bool = False
 ) -> None:
     _print_next_steps(project_dir_name, orm, migrated)
+    _print_like_nexy()
+
+
+def _print_like_nexy() -> None:
+    """Invite the developer to follow the project, once the project is ready."""
+    console.print("\n" + t("init.like_nexy", "Like Nexy"))
+    for label, url in _COMMUNITY_LINKS:
+        launcher.entry(label, url, style="cyan")
 
 
 def _print_next_steps(project_dir_name: str | None, orm: str, migrated: bool) -> None:

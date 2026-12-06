@@ -205,6 +205,7 @@
     "initializing": "Initialisation de {name}...",
     "installed_uv": "uv installé",
     "installing_uv": "Installation de uv",
+    "like_nexy": "Aimez Nexy",
     "merging": "Le dossier n'est pas vide, fusion des fichiers...",
     "migrated": "Première migration et tables créées",
     "migration_skipped": "Les tables n'ont pas été créées : {problem}",
