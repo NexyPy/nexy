@@ -83,6 +83,7 @@ class NexyConfig(NexyConfigModel):
 | الميدان | الافتراضي | معنى |
 |---|---|---|
 | `useDocs` | `"dev"` | حيث يتم تقديم الصفحة المرجعية Scalar و `/openapi.json`: `"dev"` على `nx dev` فقط، `True` في الإنتاج أيضًا (يسرد المخطط كل مسار وإجراء خادم)، `False` في أي مكان |
+| `useAutoescape` | `True` | HTML-escape كل `{{ value }}` في قالب `.nexy`؛ المكونات، `children` و `| safe` تظل ترميزية. `False` يعيد السلوك القديم |
 | `useDocsUrl` | `"/docs"` | مسار الصفحة المرجعية لواجهة برمجة التطبيقات |
 | `useRedocsUrl` | `"/redocs"` | تم الإعلان عنه ولكن لم يتم تثبيت أي طريق |
 | `useTitle` | `"Nexy App"` | OpenAPI العنوان وعنوان الصفحة (`"Nexy"` في `NexyConfigModel`) |

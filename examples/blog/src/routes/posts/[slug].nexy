@@ -32,7 +32,7 @@ setMetadata(title=post.title, description=post.summary, og={"type": "article"})
       </ol>
     </nav>
     {% endif %}
-    <div class="blog-prose">{{ post.html }}</div>
+    <div class="blog-prose">{{ post.html | safe }}</div>
   </div>
 
   {% if newer or older %}

@@ -10,10 +10,10 @@
 | संपीड़न | बंद | `useGZip = {"minimum_size": 1000}` [कॉन्फिग](../reference/config.md) में, या रिवर्स प्रॉक्सी पर संपीड़ित करें |
 | स्थैतिक फ़ाइलें | `ETag` और `Last-Modified` के साथ सेवा की, नहीं `Cache-Control` | हैशेड बंडलों के लिए रिवर्स प्रॉक्सी या सीडीएन पर लंबे समय तक चलने वाली कैशिंग सेट करें |
 | HTML पृष्ठ | प्रति अनुरोध प्रस्तुत किया गया, कोई कैश नहीं | [आईएसआर](../rendering/isr.md) के साथ `revalidate = N` |
-| एपीआई दस्तावेज़ | पर | `useDocs = False` उत्पादन में |
+| एपीआई दस्तावेज़ | केवल विकास | `useDocs = True` उत्पादन में भी उनकी सेवा करता है |
 | रनटाइम पर नोड | कोई नहीं | `nx build` क्लाइंट घटकों को प्री-रेंडर करता है |
 
-`nexyconfig.py` में तालिका के दो स्विच, और एक पृष्ठ में आईएसआर:
+`nexyconfig.py` में तालिका का संपीड़न स्विच, और एक पृष्ठ में आईएसआर:
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -21,7 +21,6 @@ from nexy.core.models import NexyConfigModel
 
 class NexyConfig(NexyConfigModel):
     useGZip = {"minimum_size": 1000}
-    useDocs = False
 ```
 
 <!-- router:fbr,custom -->

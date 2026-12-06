@@ -88,7 +88,6 @@
       "template_unknown": "未知模板“{template}”。",
       "help_agents": "为编码代理添加 AGENTS.md 和 skills。"
     },
-    "tagline": "开箱即用的现代全栈框架",
     "usage": "运行 nx 或 nexy <命令> --help 查看详细用法",
     "skills": {
       "not_a_project": "{path} 中没有 nexyconfig.py：请在 Nexy 项目的根目录运行。",
@@ -206,6 +205,7 @@
     "initializing": "正在初始化 {name}...",
     "installed_uv": "已安装 uv",
     "installing_uv": "正在安装 uv",
+    "like_nexy": "喜欢 Nexy",
     "merging": "目录不为空，正在合并文件...",
     "migrated": "已创建第一个迁移和数据表",
     "migration_skipped": "未能创建数据表：{problem}",
@@ -308,6 +308,7 @@
   },
   "watch": {
     "compile_failed": "编译 {path} 失败",
+    "reaction_failed": "无法应用对 {path} 的更改",
     "compiled": "已编译 {path}，用时 {time}",
     "error_kept": "修复后保存：服务器继续运行上一个可用版本。",
     "restart_failed": "无法重启服务器",

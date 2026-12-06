@@ -1,6 +1,6 @@
 # 性能
 
-`nx start` 默认执行什么操作、要打开什么以及项目启动和响应的速度。
+`nx start` 默认执行什么操作、打开什么以及项目启动和响应的速度。
 
 ## 默认值
 
@@ -10,10 +10,10 @@
 | 压缩 | 关闭 | [配置](../reference/config.md) 中的 `useGZip = {"minimum_size": 1000}`，或在反向代理处压缩 |
 | 静态文件 | 与 `ETag` 和 `Last-Modified` 一起食用，没有 `Cache-Control` | 在反向代理或 CDN 上为散列包设置长期缓存 |
 | HTML 页面 | 按请求渲染，无缓存 | [ISR](../rendering/isr.md) 和 `revalidate = N` |
-| API文档 | 上 | `useDocs = False` 生产中 |
+| API文档 | 仅开发 | `useDocs = True` 也在生产中为他们服务 |
 | 运行时的节点 | 无 | `nx build` 预渲染客户端组件 |
 
-`nexyconfig.py`中的表和页中的ISR的两个开关：
+`nexyconfig.py`中表的压缩开关，以及页中的ISR：
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -21,7 +21,6 @@ from nexy.core.models import NexyConfigModel
 
 class NexyConfig(NexyConfigModel):
     useGZip = {"minimum_size": 1000}
-    useDocs = False
 ```
 
 <!-- router:fbr,custom -->
@@ -119,12 +118,12 @@ class PingController:
 ## 实用建议
 
 1. 将 Nginx、Caddy 或您平台的优势放在前面：TLS、HTTP/2、Brotli 和 `/__nexy__/client/` 资产的长期缓存是它们的优势。请参阅[部署](README.md)。
-2. 对于每分钟更改一次的页面使用 [ISR](../rendering/isr.md)。
+2. 对于每分钟更改次数少于一次的页面，请使用 [ISR](../rendering/isr.md)。
 3. 使用[岛屿](../rendering/islands.md) 懒惰地水合，因此第一批货物运输较少 JavaScript。
 4. 保持每页的 `.nexy` 组件数量合理：每个组件都是一个单独的模板渲染。
 5. 测量自己的路线。保持连接活动的本地负载生成器足以比较页面的两个版本。
 
-Nginx 的建议 1：散列客户端包缓存一年，其余的交给 Nexy。
+Nginx 的建议 1：散列的客户端包缓存一年，其余的交给 Nexy。
 
 ```nginx filename="/etc/nginx/conf.d/my-app.conf"
 server {

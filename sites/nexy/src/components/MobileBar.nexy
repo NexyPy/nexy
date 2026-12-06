@@ -7,6 +7,6 @@ current: prop[str] = ""
   <a class="brand" href="{{ home_link(current) }}" aria-label="Nexy, home" data-i18n-aria="home_aria">
     <img class="brand-logo" src="/assets/nexy.svg" alt="Nexy">
   </a>
-  <button class="search-open" type="button" aria-label="Search the docs" data-i18n-aria="search_aria">{{ ICONS.icon_search }}</button>
-  <button class="menu" type="button" aria-label="Open the menu" aria-expanded="false" data-i18n-aria="open_menu">{{ ICONS.icon_sidebar }}</button>
+  <button class="search-open" type="button" aria-label="Search the docs" data-i18n-aria="search_aria">{{ ICONS.icon_search | safe }}</button>
+  <button class="menu" type="button" aria-label="Open the menu" aria-expanded="false" data-i18n-aria="open_menu">{{ ICONS.icon_sidebar | safe }}</button>
 </header>

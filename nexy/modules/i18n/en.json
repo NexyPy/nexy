@@ -88,7 +88,6 @@
       "template_unknown": "Unknown template '{template}'.",
       "help_agents": "Add AGENTS.md and the skills for coding agents."
     },
-    "tagline": "The modern full-stack framework that just works",
     "usage": "Run nx or nexy <command> --help for detailed usage",
     "skills": {
       "not_a_project": "No nexyconfig.py in {path}: run this at the root of a Nexy project.",
@@ -206,6 +205,7 @@
     "initializing": "Initializing {name}...",
     "installed_uv": "Installed uv",
     "installing_uv": "Installing uv",
+    "like_nexy": "Like Nexy",
     "merging": "Directory not empty, merging files...",
     "migrated": "Created the first migration and the tables",
     "migration_skipped": "The tables were not created: {problem}",
@@ -308,6 +308,7 @@
   },
   "watch": {
     "compile_failed": "Failed to compile {path}",
+    "reaction_failed": "Could not apply the change to {path}",
     "compiled": "Compiled {path} in {time}",
     "error_kept": "Fix it and save: the server keeps its last working version.",
     "restart_failed": "Failed to restart the server",

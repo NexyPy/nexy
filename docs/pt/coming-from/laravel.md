@@ -201,7 +201,7 @@ users = [{"name": "Ada"}, {"name": "Alan"}]
 
 | Lâmina | Jinja2 em `.nexy` |
 |---|---|
-| `{{ $name }}` (escapou) | `{{ name \| e }}`: `.nexy` não escapa por padrão |
+| `{{ $name }}` (escapou) | `{{ name }}`: `.nexy` escapa por padrão |
 | `{!! $html !!}` | `{{ html \| safe }}` |
 | `@if ($user) ... @endif` | `{% if user %} ... {% endif %}` |
 | `@foreach ($items as $item)` | `{% for item in items %}` |

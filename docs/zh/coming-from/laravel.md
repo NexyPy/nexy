@@ -2,7 +2,7 @@
 
 在 Nexy 中，Laravel 路由及其控制器方法成为 `src/routes/` 下的一个文件：Blade 视图成为 `.nexy` 页面，`$request->validate` 成为 Pydantic 模型，Eloquent 成为您选择的 ORM，例如 SQLModel。
 
-下面的每个部分都显示了 Laravel 的习惯，然后是 Nexy 中的相同内容。
+下面的每个部分都展示了 Laravel 的习惯，然后是 Nexy 中的同样的事情。
 
 ## 一条路线
 
@@ -125,7 +125,7 @@ public function handle(Request $request, Closure $next)
 }
 ```
 
-文件夹是前缀，它的 `dependencies.py` 是组的中间件：
+文件夹为前缀，其 `dependencies.py` 为该组的中间件：
 
 ```python filename="src/routes/admin/stats.py"
 async def GET():
@@ -201,7 +201,7 @@ users = [{"name": "Ada"}, {"name": "Alan"}]
 
 | 刀片 | Jinja2 在 `.nexy` |
 |---|---|
-| `{{ $name }}`（逃脱） | `{{ name \| e }}`: `.nexy` 默认不转义 |
+| `{{ $name }}`（逃脱） | `{{ name }}`: `.nexy` 默认转义 |
 | `{!! $html !!}` | `{{ html \| safe }}` |
 | `@if ($user) ... @endif` | `{% if user %} ... {% endif %}` |
 | `@foreach ($items as $item)` | `{% for item in items %}` |
@@ -401,7 +401,7 @@ class NexyConfig(NexyConfigModel):
     useSession = {"secret_key": "change-me"}
 ```
 
-```python filename="src/routes/api/login.py"
+```python filename=""
 from pydantic import BaseModel
 
 from nexy.http import Request

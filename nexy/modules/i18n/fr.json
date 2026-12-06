@@ -88,7 +88,6 @@
       "template_unknown": "Modèle inconnu « {template} ».",
       "help_agents": "Ajouter AGENTS.md et les skills pour les agents de code."
     },
-    "tagline": "Le framework full-stack moderne qui fonctionne tout simplement",
     "usage": "Lancez nx ou nexy <commande> --help pour le détail d'utilisation",
     "skills": {
       "not_a_project": "Aucun nexyconfig.py dans {path} : lancez la commande à la racine d'un projet Nexy.",
@@ -206,6 +205,7 @@
     "initializing": "Initialisation de {name}...",
     "installed_uv": "uv installé",
     "installing_uv": "Installation de uv",
+    "like_nexy": "Aimez Nexy",
     "merging": "Le dossier n'est pas vide, fusion des fichiers...",
     "migrated": "Première migration et tables créées",
     "migration_skipped": "Les tables n'ont pas été créées : {problem}",
@@ -308,6 +308,7 @@
   },
   "watch": {
     "compile_failed": "Échec de la compilation de {path}",
+    "reaction_failed": "Impossible d'appliquer la modification de {path}",
     "compiled": "{path} compilé en {time}",
     "error_kept": "Corrigez et enregistrez : le serveur garde sa dernière version qui fonctionnait.",
     "restart_failed": "Impossible de redémarrer le serveur",

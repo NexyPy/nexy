@@ -96,7 +96,7 @@ Un agente responde más rápido cuando sabe qué página contiene la respuesta.
 4. `.nexy` el front-matter es Python que se ejecuta por solicitud. Sin efectos secundarios a nivel de módulo: sin identificadores de archivos, sin conexiones de bases de datos, sin llamadas de red al importar.
 5. `.py` en `src/routes/` es un controlador de API. Los métodos son nombres de funciones (`GET`, `POST`, ...).
 6. La configuración se encuentra en `nexyconfig.py`, no en variables de entorno ni en constantes dispersas.
-7. El escape automático está desactivado en las plantillas `.nexy`: escape de los valores que no son de confianza con `| e`.
+7. El escape automático está activado en las `.nexy` plantillas: escriba `| safe` solo para HTML que haya renderizado usted mismo.
 
 ```bash
 nx dev      # development

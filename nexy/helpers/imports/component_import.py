@@ -2,6 +2,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from markupsafe import Markup
+
 from nexy.helpers.common.json import Json
 from nexy.helpers.imports.css import CSS
 from nexy.helpers.imports.images import Image
@@ -12,8 +14,8 @@ class Import:
     def __init__(self, path: str, framework: str, symbol: str) -> None:
         self.generator = NexyClientComponent(path, framework, symbol)
 
-    def __call__(self, **kwargs: Any) -> str:
-        return self.generator.generate(kwargs)
+    def __call__(self, **kwargs: Any) -> Markup:
+        return Markup(self.generator.generate(kwargs))  # nosec B704 - escaped when generated
 
 
 def _Import(path: str, framework: str, symbol: str) -> Callable[..., Any]:

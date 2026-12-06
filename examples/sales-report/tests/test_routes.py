@@ -48,7 +48,7 @@ def test_the_orders_show_the_newest_order_first(client):
 
 
 def test_the_orders_link_to_the_next_page_with_the_channel(client):
-    assert 'href="/orders/?channel=Cafe&page=2"' in client.get("/orders/?channel=Cafe").text
+    assert 'href="/orders/?channel=Cafe&amp;page=2"' in client.get("/orders/?channel=Cafe").text
 
 
 def test_a_page_that_is_not_a_number_shows_the_first(client):

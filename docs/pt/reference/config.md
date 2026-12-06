@@ -83,6 +83,7 @@ Cada campo adiciona extensões a uma função reservada. `useLayoutExtensions = 
 | Campo | Padrão | Significado |
 |---|---|---|
 | `useDocs` | `"dev"` | onde a página de referência escalar e `/openapi.json` são veiculadas: `"dev"` apenas em `nx dev`, `True` em produção também (o esquema lista todas as rotas e ações do servidor), `False` em nenhum lugar |
+| `useAutoescape` | `True` | Escape HTML de cada `{{ value }}` em um modelo `.nexy`; componentes, `children` e `| safe` permanecem marcação. `False` restaura o comportamento antigo |
 | `useDocsUrl` | `"/docs"` | caminho da página de referência da API |
 | `useRedocsUrl` | `"/redocs"` | declarada mas nenhuma rota está montada |
 | `useTitle` | `"Nexy App"` | OpenAPI título e título da página (`"Nexy"` em `NexyConfigModel`) |
@@ -112,7 +113,7 @@ Ou desligue-o com `useDocs = False`, que também para de veicular `/openapi.json
 | `useSession` | `None` | kwargs para `SessionMiddleware` |
 | `useAuth` | `None` | configuração de middleware de autenticação |
 | `useHTTPSRedirect` | `False` | redirecionar HTTP para HTTPS |
-| `useRateLimit` | `None` | as solicitações que um endereço de cliente pode enviar por janela, como `{"requests": 60, "per": 60}`; mais um é um `429` com `Retry-After`, e `"paths": ["/api/"]` limita apenas esses prefixos. Cada trabalhador conta por conta própria. Consulte [Limitação de taxa](../guides/middleware-and-security.md#rate-limiting) |
+| `useRateLimit` | `None` | as solicitações que um endereço de cliente pode enviar por janela, como `{"requests": 60, "per": 60}`; mais um é um `429` com `Retry-After` e `"paths": ["/api/"]` limita apenas esses prefixos. Cada trabalhador conta por conta própria. Consulte [Limitação de taxa](../guides/middleware-and-security.md#rate-limiting) |
 
 ## Markdown
 

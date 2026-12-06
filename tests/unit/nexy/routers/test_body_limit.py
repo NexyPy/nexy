@@ -118,3 +118,9 @@ def test_body_limit_a_request_without_a_body_is_not_wrapped():
 def test_body_limit_a_declared_length_is_not_wrapped():
     given, got = _receive_given(_scope("1.1", [(b"content-length", b"3")]))
     assert got is given
+
+
+def test_body_limit_a_small_length_beside_chunked_does_not_hide_the_body():
+    """Servers obey Transfer-Encoding and ignore Content-Length, so the body is what counts."""
+    both = _scope("1.1", [(b"content-length", b"3"), (b"transfer-encoding", b"chunked")])
+    assert _status(both, b"a" * (LIMIT + 1)) == 413

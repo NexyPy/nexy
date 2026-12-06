@@ -36,7 +36,7 @@ CSR_SHELL_HEADER = (
     "        '<meta charset=\"utf-8\">'\n"
     '        \'<meta name="viewport" content="width=device-width, initial-scale=1">\'\n'
     f"        {_THEME_SCRIPT!r}\n"
-    "        + __Vite()\n"
+    "        + str(__Vite())\n"
     "        + '</head><body>'\n"
     "        + children\n"
     "        + '</body></html>'\n"

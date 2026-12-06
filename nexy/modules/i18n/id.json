@@ -88,7 +88,6 @@
       "template_unknown": "Templat '{template}' tidak dikenal.",
       "help_agents": "Tambahkan AGENTS.md dan skill untuk agen pengodean."
     },
-    "tagline": "Framework full-stack modern yang langsung berfungsi",
     "usage": "Jalankan nx atau nexy <perintah> --help untuk penggunaan lengkap",
     "skills": {
       "not_a_project": "Tidak ada nexyconfig.py di {path}: jalankan ini di root proyek Nexy.",
@@ -206,6 +205,7 @@
     "initializing": "Menginisialisasi {name}...",
     "installed_uv": "uv terpasang",
     "installing_uv": "Memasang uv",
+    "like_nexy": "Suka Nexy",
     "merging": "Direktori tidak kosong, menggabungkan berkas...",
     "migrated": "Migrasi pertama dan tabel telah dibuat",
     "migration_skipped": "Tabel tidak dibuat: {problem}",
@@ -308,6 +308,7 @@
   },
   "watch": {
     "compile_failed": "Gagal mengompilasi {path}",
+    "reaction_failed": "Tidak dapat menerapkan perubahan pada {path}",
     "compiled": "{path} dikompilasi dalam {time}",
     "error_kept": "Perbaiki lalu simpan: server tetap memakai versi terakhir yang berfungsi.",
     "restart_failed": "Gagal memulai ulang server",

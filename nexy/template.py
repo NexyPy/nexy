@@ -54,12 +54,11 @@ def _get_shared_env() -> Environment:
             return _SHARED_ENV
         env = Environment(
             loader=NexyTemplateLoader(),
+            # A value is escaped; components, `children` and `| safe` are Markup (see SECURITY.md).
+            autoescape=Config.useAutoescape,  # nosec B701 - True by default; off only by choice
             # A production build never changes its templates: skip the per-render
             # "is it still current" check that dev needs for hot reload.
             auto_reload=not Path("__nexy__/nexy.prod").is_file(),
-            # nosec B701 - Nexy templates are the project's own server-side
-            # HTML (see SECURITY.md); autoescape would double-escape
-            # hand-written HTML props such as {{ children }}.
         )
         _SHARED_ENV = env
         return env

@@ -83,6 +83,7 @@ Chaque champ ajoute des extensions à un rôle réservé. `useLayoutExtensions =
 | Champ | Par défaut | Signification |
 |---|---|---|
 | `useDocs` | `"dev"` | où la page de référence Scalar et `/openapi.json` sont servis : `"dev"` sur `nx dev` uniquement, `True` en production également (le schéma répertorie chaque route et action du serveur), `False` nulle part |
+| `useAutoescape` | `True` | Échapper au HTML tous les `{{ value }}` dans un modèle `.nexy` ; composants, `children` et `| safe` restent balisés. `False` restaure l'ancien comportement |
 | `useDocsUrl` | `"/docs"` | chemin de la page de référence de l'API |
 | `useRedocsUrl` | `"/redocs"` | déclaré mais aucune route n'est montée |
 | `useTitle` | `"Nexy App"` | Titre de OpenAPI et titre de la page (`"Nexy"` dans `NexyConfigModel`) |
@@ -120,7 +121,7 @@ Ou désactivez-le avec `useDocs = False`, qui arrête également de diffuser `/o
 |---|---|---|
 | `useTocDepth` | `"2-6"` | niveaux de titres inclus dans la table des matières |
 | `useTocTitle` | `"Table of Contents"` | Titre de la table des matières |
-| `useTocAuto` | `True` | générer la table des matières des Markdown pages |
+| `useTocAuto` | `True` | générer la table des matières pour Markdown pages |
 
 ## Itinéraires en dehors de l’arborescence des fichiers
 

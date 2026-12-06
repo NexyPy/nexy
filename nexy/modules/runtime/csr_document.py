@@ -155,6 +155,6 @@ def render_document(
     boot = {"mode": mode, "page": page_key, "layouts": layout_keys, "props": props}
     return _inject(
         html,
-        head=Vite(),
+        head=str(Vite()),
         body=f'<script id="__nexy_page" type="application/json">{_json_for_script(boot)}</script>',
     )

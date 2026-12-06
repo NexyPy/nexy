@@ -43,7 +43,10 @@ async def _payload(request: Request) -> dict[str, Any]:
     """The input of the call: a JSON object, or the fields of a form (repeated names are lists)."""
     if _is_json(request):
         body = await request.body()
-        data = json.loads(body) if body else {}
+        try:
+            data = json.loads(body) if body else {}
+        except RecursionError:
+            raise ValueError("The body is nested too deeply") from None
         if not isinstance(data, dict):
             raise ValueError("The body must be a JSON object")
         return data

@@ -93,8 +93,10 @@ scope.
 {% endif %}
 ```
 
-Autoescaping is **off**: templates are the project's own HTML, so `{{ value }}` is inserted as
-written. Escape untrusted values yourself with `{{ value | e }}`. `| safe` therefore changes nothing.
+Autoescaping is **on**: `{{ value }}` is HTML-escaped, so a value a visitor sets cannot write markup.
+Components, `children`, `<Slot />` and `useMetadata().html()` are markup already and are not escaped.
+Write `{{ value | safe }}` only for HTML you wrote or rendered yourself, such as a Markdown page.
+Set `useAutoescape = False` in `nexyconfig.py` to go back to the old behaviour.
 
 > [!NOTE]
 > wrap JavaScript that contains `{{` or `{%` in `{% raw %}...{% endraw %}`.

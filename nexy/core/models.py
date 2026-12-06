@@ -156,6 +156,9 @@ class NexyConfigModel:
     # Where the API reference and /openapi.json are served: "dev" (the dev server only), True
     # (production too: it lists every route and server action), False (nowhere).
     useDocs: bool | Literal["dev"] = "dev"
+    # A `{{ value }}` in a `.nexy` template is HTML-escaped; components, `children` and `| safe`
+    # are not. False restores the old behaviour, where nothing is escaped unless you write `| e`.
+    useAutoescape: bool = True
     useVite: bool = False
     useViteDevUrl: str | None = None
     useFF: FrontendFramework | list[FrontendFramework] | None = None

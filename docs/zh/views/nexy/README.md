@@ -88,7 +88,7 @@ frontmatter 下面是带有 Jinja2 的 HTML。来自 frontmatter 的变量和属
 {% endif %}
 ```
 
-自动转义为 **off**：模板是项目自己的 HTML，因此 `{{ value }}` 按编写插入。使用 `{{ value | e }}` 自己逃避不受信任的值。 `| safe` 因此没有任何改变。
+自动转义为 **on**：`{{ value }}` 已进行 HTML 转义，因此访问者设置的值无法写入标记。组件 `children`、`<Slot />` 和 `useMetadata().html()` 已经是标记并且没有转义。仅针对您自己编写或呈现的 HTML 编写 `{{ value | safe }}`，例如 Markdown 页面。在 `nexyconfig.py` 中设置 `useAutoescape = False` 以返回到旧的行为。
 
 > [!NOTE]
 > 将包含 `{{` 或 `{%` 的 JavaScript 包装在 `{% raw %}...{% endraw %}` 中。 Vue 和 Svelte 等框架使用相同的大括号。
@@ -129,7 +129,7 @@ from nexy import Audio
 
 子组件通过子组件内的 `<Slot />`（大写 S）以及布局内的 `{{ children }}` 进行渲染。
 
-在属性 `<Icon path="{{ icon }}" size="{{ size }}" />` 内传递带有 Jinja 的计算值。诸如 `path=icon` 之类的裸名称是文本 `icon`，而不是变量。要为组件提供 CSS 类，请声明 `class_name` prop：`class` 是 Python 关键字。
+在属性 `<Icon path="{{ icon }}" size="{{ size }}" />` 内传递一个带有 Jinja 的计算值。诸如 `path=icon` 之类的裸名称是文本 `icon`，而不是变量。要为组件提供 CSS 类，请声明 `class_name` prop：`class` 是 Python 关键字。
 
 > [!NOTE]
 > 辅助标签总是自动关闭的。将内容传递给 `Link` 会通过其 `children` 参数 (`<Link href="/about" children="About" />`)，而不是通过元素内容。
@@ -146,6 +146,6 @@ from nexy import Audio
 
 ## 后续步骤
 
-- [Markdown 和 MDX](markdown.md)：内容页
+- [Markdown 和 MDX](markdown.md)：内容页面
 - [ISR](../../rendering/isr.md)：每个路径缓存一个页面
 - [CSR](../../rendering/csr.md)：客户端渲染

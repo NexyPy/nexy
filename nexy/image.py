@@ -1,5 +1,7 @@
 import html
 
+from markupsafe import Markup
+
 from nexy.core.config import Config
 from nexy.modules.images.manifest import Variant, load_manifest, normalize_source
 from nexy.modules.routers.base_path import public_url
@@ -73,4 +75,4 @@ def image(
 
     attr_str = " ".join(f'{k}="{html.escape(str(v), quote=True)}"' for k, v in attrs.items())
 
-    return f"<img {attr_str} />"
+    return Markup(f"<img {attr_str} />")  # nosec B704 - every attribute is escaped above

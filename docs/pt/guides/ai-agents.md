@@ -95,8 +95,8 @@ Um agente responde mais rápido quando sabe qual página contém a resposta.
 3. Nomes reservados dentro de `src/routes/`: `layout.nexy`, `loading.nexy`, `errors.nexy`, `notfound.nexy`, `dependencies.py`, `__init__.py`. Não os use para conteúdo.
 4. `.nexy` frontmatter é Python executado por solicitação. Sem efeitos colaterais no nível do módulo: sem identificadores de arquivo, sem conexões de banco de dados, sem chamadas de rede na importação.
 5. `.py` em `src/routes/` é um manipulador de API. Métodos são nomes de funções (`GET`, `POST`, ...).
-6. A configuração reside em `nexyconfig.py`, não em variáveis ​​de ambiente e não em constantes dispersas.
-7. O escape automático está desativado em modelos `.nexy`: escape de valores não confiáveis ​​com `| e`.
+6. A configuração reside em `nexyconfig.py`, não em variáveis de ambiente e não em constantes dispersas.
+7. O escape automático está ativado em `.nexy` modelos: escreva `| safe` apenas para HTML que você mesmo renderizou.
 
 ```bash
 nx dev      # development
