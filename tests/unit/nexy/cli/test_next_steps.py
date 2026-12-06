@@ -41,6 +41,19 @@ def test_a_project_whose_tables_exist_is_not_told_to_migrate(commands):
     assert not any("migrate" in command for command in commands)
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://github.com/NexyPy/nexy",
+        "https://www.linkedin.com/company/nexy-dev/",
+        "https://www.reddit.com/r/nexyframework/",
+    ],
+)
+def test_the_success_message_invites_the_developer_to_follow_the_project(url, capsys):
+    template_setup.print_success_message("demo")
+    assert url in capsys.readouterr().out
+
+
 def test_the_descriptions_line_up_on_the_longest_command(capsys):
     template_setup.print_success_message("demo", orm="SQLModel")
     described = [re.match(r"  (\S.*?)\s{2,}(\S.*)$", line) for line in _lines(capsys)]
@@ -48,4 +61,9 @@ def test_the_descriptions_line_up_on_the_longest_command(capsys):
 
 
 def _lines(capsys) -> list[str]:
-    return [line for line in capsys.readouterr().out.splitlines() if line.startswith("  ")]
+    """The next-step lines: indented entries, without the community links below them."""
+    return [
+        line
+        for line in capsys.readouterr().out.splitlines()
+        if line.startswith("  ") and "https://" not in line
+    ]
