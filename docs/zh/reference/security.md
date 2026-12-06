@@ -32,9 +32,39 @@ npm ls vite
 - **对到达 HTML 的内容进行转义。传递给客户端组件的** Props、`Link` 属性、`Image`、`Audio` 和 `Video` 属性、目录锚点和 `HTTPException` 详细信息都是 HTML 转义的。 `.nexy` 模板自行转义 `{{ value }}`（`useAutoescape`，默认情况下打开）；切勿在来自访问者或数据库的值上写入 `| safe`。
 - **开发者端点是仅环回且狭窄的。** 开发渲染端点（`/__nexy__/render`）仅接受 `src/routes/` 下具有 `.tsx` 或 `.jsx` 扩展名的文件，并且只能通过开发服务器访问，该服务器拒绝外部 `Host` 标头。
 - **错误详细信息不会泄漏。** 本身失败的错误页面仅显示状态代码。
-- **生产答案带有安全标头。** `X-Content-Type-Options: nosniff` 和 `Referrer-Policy: strict-origin-when-cross-origin`，除非您的代码设置了自己的标头。不发送 `Server` 标头。在您的代理或中间件中添加 `Strict-Transport-Security` 和 `Content-Security-Policy`：它们取决于您的域。
+- **生产答案带有安全标头。** 除非您的代码设置了自己的标头：
+
+  | 标头 | 值 | 它停止什么 |
+  |---|---|---|
+  | `X-Content-Type-Options` | `nosniff` | 上传读取为脚本 |
+  | `Referrer-Policy` | `strict-origin-when-cross-origin` | 其他网站看到完整地址 |
+  | `X-Frame-Options` | `SAMEORIGIN` | 另一个网站框架页面以欺骗点击 |
+  | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | 在应用程序询问 | 之前使用它们的页面
+  | `Cross-Origin-Opener-Policy` | `same-origin-allow-popups` | 由另一个网站打开的页面，保留指向它的链接 |
+  | `Strict-Transport-Security` | `max-age=31536000` | 首次 HTTPS 访问后的纯 HTTP；仅在 HTTPS 请求上发送 |
+
+  不发送 `Server` 标头。结束 TLS 的代理后面的 `Strict-Transport-Security` 需要信任代理标头，或者请求看起来像 HTTP：改为在代理中设置它。在您的代理或中间件中添加 `Content-Security-Policy`：这取决于您的域。
 - **崩溃显示引用，而不是错误。** 请参阅[错误页面](../routing/fbr/errors/README.md#unhandled-exceptions)。
 - **Nexy 的 Python 代码中没有 `eval` 和 `shell=True`。** 外部程序使用参数列表运行。
+
+## 使用恶意输入测试什么
+
+每一行都是发送攻击并检查答案的测试。使用 `python -m pytest tests/unit/nexy/routers -k "hostile or body_limit or security_headers"` 运行它们。
+
+| 什么 | 测试发送什么 | 预期答案 |
+|---|---|---|
+| `public/` 中的文件 | `..`、`%2e%2e`、`..%2f`、反斜杠、文件夹外的符号链接、点文件、空字节 | 该文件未送达 |
+| 从另一个站点调用的操作 | 另一个站点的 `Origin`、`null`、一个相似的域、`Sec-Fetch-Site: cross-site` | `403`，并且该操作未运行 |
+| 表单返回的页面 | 另一个站点的 `Referer`、`//host`、反斜杠 | 重定向到 `/` |
+| 破碎的动作体 | JSON 嵌套 100 000 深，数组，截断的 JSON，无效字节 | `400` 或 `422`，绝不是 `500` |
+| 身体超过极限 | 一个分块的主体，旁边还有一个小 `Content-Length` | `413` |
+| 生产头 | 页面、设置自己标头的页面、通过 HTTPS 和 HTTP 的请求 | 上表 |
+
+这些测试发现并修复了曾经是 `500` 的拒绝（`public/` 路径中的空字节、嵌套太深的操作主体）以及具有小 `Content-Length` 的分块请求可以跳过的主体限制。
+
+## 未涵盖
+
+Nexy 不会将 CSRF 令牌添加到不是操作的路由中：请自行检查 `Origin`。在您设置 `useRateLimit` 之前，速率限制处于关闭状态。会话使用您提供的 `secret_key`。
 
 ## 运行审核
 
@@ -49,8 +79,8 @@ Nexy 自己的存储库在其检查中运行第一个和第三个。通过升高
 ## 安全部署
 
 - 将 `useTrustedHost` 设置为您的域：它会拒绝任何路由之前的意外 `Host` 标头。
-- 不要公开 Vite 开发服务器：`nx dev` 使其保持在 Nexy 源后面的环回状态。
-- 如果 API 模式不应公开，则设置 `useDocs = False`。
+- 不要暴露 Vite 开发服务器：`nx dev` 将其保持在 Nexy 源后面的环回上。
+- 默认情况下，`useDocs` 为 `"dev"`：API 架构由 `nx dev` 提供，不在生产环境中。将其设置为 `False` 以在开发中隐藏它。
 
 请参阅[中间件和安全性](../guides/middleware-and-security.md)。
 
@@ -63,6 +93,6 @@ Nexy 自己的存储库在其检查中运行第一个和第三个。通过升高
 
 ## 后续步骤
 
-- [中间件和安全](../guides/middleware-and-security.md)
+- [中间件和安全性](../guides/middleware-and-security.md)
 - [部署](../deployment/README.md)
 - [配置](config.md)

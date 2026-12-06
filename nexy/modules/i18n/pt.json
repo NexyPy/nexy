@@ -88,7 +88,6 @@
       "template_unknown": "Modelo desconhecido '{template}'.",
       "help_agents": "Adicionar AGENTS.md e os skills para agentes de código."
     },
-    "tagline": "O framework full-stack moderno que simplesmente funciona",
     "usage": "Execute nx ou nexy <comando> --help para ver o uso detalhado",
     "skills": {
       "not_a_project": "Não há nexyconfig.py em {path}: execute isto na raiz de um projeto Nexy.",
@@ -308,6 +307,7 @@
   },
   "watch": {
     "compile_failed": "Falha ao compilar {path}",
+    "reaction_failed": "Não foi possível aplicar a alteração de {path}",
     "compiled": "{path} compilado em {time}",
     "error_kept": "Corrija e salve: o servidor mantém a última versão que funcionava.",
     "restart_failed": "Falha ao reiniciar o servidor",

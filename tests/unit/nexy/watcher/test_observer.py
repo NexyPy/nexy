@@ -54,23 +54,25 @@ def _wait_for(condition, seconds: float = 5.0) -> bool:
     return False
 
 
-def test_a_real_file_change_reaches_the_reload_callback(tmp_path):
+def test_a_real_file_change_reaches_the_reload_callback(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "src").mkdir()
     hits: list[bool] = []
     observer = create_observer(
-        path=str(tmp_path),
+        path=".",
         patterns=Config.WATCH_EXTENSIONS_GLOB,
         ignore_patterns=Config.WATCH_EXCLUDE_PATTERNS,
         on_reload_api=lambda: hits.append(True),
     )
     try:
         time.sleep(0.3)
-        (tmp_path / "api.py").write_text("value = 1\n", encoding="utf-8")
+        (tmp_path / "src" / "api.py").write_text("value = 1\n", encoding="utf-8")
         assert _wait_for(lambda: bool(hits))
     finally:
         stop_observer(observer)
 
 
-def test_one_batch_that_names_a_file_twice_restarts_once(tmp_path):
+def test_one_batch_that_names_a_file_twice_restarts_once(tmp_path, monkeypatch):
     """One save is one batch: the server restarts once however many writes it holds.
 
     The batch is handed to the reactor directly rather than produced by a real save. A real
@@ -79,7 +81,9 @@ def test_one_batch_that_names_a_file_twice_restarts_once(tmp_path):
     with `assert 2 == 1` whenever a loaded CI runner stretched the burst past the quiet
     period. What belongs to Nexy is what it does with the batch, and that is what this asserts.
     """
-    target = tmp_path / "api.py"
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "src").mkdir()
+    target = tmp_path / "src" / "api.py"
     target.write_text("a = 3\n", encoding="utf-8")
     hits: list[bool] = []
     reactor = ChangeReactor(Compiler(), lambda: hits.append(True))
@@ -94,9 +98,11 @@ def test_one_batch_that_names_a_file_twice_restarts_once(tmp_path):
     assert hits == [True]
 
 
-def test_two_batches_restart_twice(tmp_path):
+def test_two_batches_restart_twice(tmp_path, monkeypatch):
     """Two saves, two batches: the guard is per batch, not for the lifetime of the watcher."""
-    target = tmp_path / "api.py"
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "src").mkdir()
+    target = tmp_path / "src" / "api.py"
     target.write_text("a = 1\n", encoding="utf-8")
     hits: list[bool] = []
     reactor = ChangeReactor(Compiler(), lambda: hits.append(True))

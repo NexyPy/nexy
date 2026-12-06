@@ -32,9 +32,39 @@ npm ls vite
 - **Hindari apa yang mencapai HTML.** Props diteruskan ke komponen klien, atribut `Link`, atribut `Image`, `Audio` dan `Video`, jangkar daftar isi, dan detail `HTTPException` semuanya lolos dari HTML. Templat `.nexy` lolos dari `{{ value }}` dengan sendirinya (`useAutoescape`, diaktifkan secara default); jangan pernah menulis `| safe` pada nilai yang berasal dari pengunjung atau database.
 - **Titik akhir pengembang hanya bersifat loopback dan sempit.** Titik akhir render dev (`/__nexy__/render`) hanya menerima file di bawah `src/routes/` dengan ekstensi `.tsx` atau `.jsx`, dan hanya dapat dijangkau melalui server pengembang, yang menolak header `Host` asing.
 - **Detail kesalahan tidak bocor.** Halaman kesalahan yang gagal hanya menampilkan kode status.
-- **Jawaban produksi membawa header yang aman.** `X-Content-Type-Options: nosniff` dan `Referrer-Policy: strict-origin-when-cross-origin`, kecuali kode Anda menetapkannya sendiri. Header `Server` tidak terkirim. Tambahkan `Strict-Transport-Security` dan `Content-Security-Policy` di proxy atau middleware Anda: keduanya bergantung pada domain Anda.
-- **Kecelakaan menunjukkan referensi, bukan kesalahannya.** Lihat [Halaman kesalahan](../routing/fbr/errors/README.md#unhandled-exceptions).
+- **Jawaban produksi membawa header yang aman.** Kecuali kode Anda menetapkannya sendiri:
+
+  | Header | Nilai | Apa yang dihentikan |
+  |---|---|---|
+  | `X-Content-Type-Options` | `nosniff` | sebuah unggahan dibaca sebagai skrip |
+  | `Referrer-Policy` | `strict-origin-when-cross-origin` | situs lain melihat alamat lengkap |
+  | `X-Frame-Options` | `SAMEORIGIN` | situs lain membingkai halaman untuk mengelabui klik |
+  | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | halaman yang menggunakannya sebelum aplikasi Anda memintanya |
+  | `Cross-Origin-Opener-Policy` | `same-origin-allow-popups` | halaman yang dibuka oleh situs lain yang menyimpan tautan ke sana |
+  | `Strict-Transport-Security` | `max-age=31536000` | HTTP biasa setelah kunjungan HTTPS pertama; hanya dikirim pada permintaan HTTPS |
+
+  Header `Server` tidak terkirim. `Strict-Transport-Security` di belakang proxy yang mengakhiri TLS memerlukan header proxy agar dapat dipercaya, atau permintaannya terlihat seperti HTTP: setel di proxy saja. Tambahkan `Content-Security-Policy` di proxy atau middleware Anda: itu tergantung pada domain Anda.
+- **Kecelakaan menunjukkan referensi, bukan kesalahan.** Lihat [Halaman kesalahan](../routing/fbr/errors/README.md#unhandled-exceptions).
 - **Tidak ada `eval` dan tidak ada `shell=True` dalam kode Python Nexy.** Program eksternal dijalankan dengan daftar argumen.
+
+## Apa yang diuji dengan masukan yang tidak bersahabat
+
+Setiap baris adalah tes yang mengirimkan serangan dan memeriksa jawabannya. Jalankan dengan `python -m pytest tests/unit/nexy/routers -k "hostile or body_limit or security_headers"`.
+
+| Apa | Apa yang dikirimkan tes tersebut | Jawaban yang diharapkan |
+|---|---|---|
+| File di `public/` | `..`, `%2e%2e`, `..%2f`, garis miring terbalik, tautan simbolik dari folder, file titik, byte nol | file tidak dilayani |
+| Suatu tindakan yang dipanggil dari situs lain | sebuah `Origin` dari situs lain, `null`, domain serupa, `Sec-Fetch-Site: cross-site` | `403`, dan aksinya tidak berjalan |
+| Halaman tempat formulir kembali | a `Referer` dari situs lain, `//host`, garis miring terbalik | pengalihan ke `/` |
+| Tubuh tindakan yang rusak | JSON bersarang sedalam 100.000, array, JSON terpotong, byte tidak valid | `400` atau `422`, tidak pernah menjadi `500` |
+| Tubuh yang melampaui batas | tubuh yang terpotong-potong, juga dengan `Content-Length` kecil di sampingnya | `413` |
+| Header produksi | halaman, halaman yang menyetel headernya sendiri, permintaan melalui HTTPS dan melalui HTTP | tabel di atas |
+
+Penolakan yang dulunya berupa `500` (byte nol di jalur `public/`, isi tindakan bertumpuk terlalu dalam) dan batas isi yang dapat dilewati oleh permintaan terpotong dengan `Content-Length` kecil ditemukan oleh pengujian ini dan diperbaiki.
+
+## Tidak tercakup
+
+Nexy tidak menambahkan token CSRF ke rute yang bukan tindakan: periksa `Origin` diri Anda di sana. Pembatasan tarif dinonaktifkan hingga Anda mengatur `useRateLimit`. Sesi menggunakan `secret_key` yang Anda berikan.
 
 ## Menjalankan audit
 
@@ -50,7 +80,7 @@ Repositori Nexy sendiri menjalankan yang pertama dan ketiga dalam pemeriksaannya
 
 - Setel `useTrustedHost` ke domain Anda: ia menolak header `Host` yang tidak diharapkan sebelum rute apa pun.
 - Jangan mengekspos server pengembang Vite: `nx dev` simpan di loopback di belakang asal Nexy.
-- Setel `useDocs = False` jika skema API tidak boleh bersifat publik.
+- `useDocs` adalah `"dev"` secara default: skema API dilayani oleh `nx dev` dan bukan dalam produksi. Setel ke `False` untuk menyembunyikannya dalam pengembangan juga.
 
 Lihat [Middleware dan keamanan](../guides/middleware-and-security.md).
 

@@ -88,7 +88,6 @@
       "template_unknown": "不明なテンプレート '{template}' です。",
       "help_agents": "コーディングエージェント用の AGENTS.md とスキルを追加します。"
     },
-    "tagline": "そのまま動く、モダンなフルスタックフレームワーク",
     "usage": "詳しい使い方は nx または nexy <コマンド> --help を実行してください",
     "skills": {
       "not_a_project": "{path} に nexyconfig.py がありません。Nexy プロジェクトのルートで実行してください。",
@@ -308,6 +307,7 @@
   },
   "watch": {
     "compile_failed": "{path} のコンパイルに失敗しました",
+    "reaction_failed": "{path} の変更を適用できませんでした",
     "compiled": "{path} を {time} でコンパイルしました",
     "error_kept": "修正して保存してください。サーバーは最後に動いていた版を保ちます。",
     "restart_failed": "サーバーを再起動できませんでした",

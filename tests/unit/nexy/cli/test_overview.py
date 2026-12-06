@@ -35,3 +35,17 @@ def test_each_command_has_a_one_letter_alias():
 @pytest.mark.parametrize("alias", ["d", "s", "b", "c", "f", "i", "n", "m"])
 def test_an_alias_answers_to_help(alias):
     assert runner.invoke(CLI, [alias, "--help"]).exit_code == 0
+
+
+def _rows() -> list[str]:
+    return [line for line in runner.invoke(CLI, []).output.splitlines() if line.startswith("  ")]
+
+
+def test_the_gap_after_a_command_is_never_wider_than_its_padding():
+    widest = max(len(usage.replace("[dim]", "").replace("[/dim]", "")) for usage, _ in _commands())
+    for row in _rows():
+        assert row.index(row.strip().split("  ")[-1]) <= 2 + widest + 2
+
+
+def test_the_overview_makes_no_promise():
+    assert "just works" not in runner.invoke(CLI, []).output

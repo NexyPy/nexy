@@ -36,3 +36,11 @@ def test_project_sources_are_still_typechecked(tmp_path, nexy_project):
     route.write_text(original, encoding="utf-8")
     FrontendGenerator().generate()
     assert route.read_text(encoding="utf-8") == original
+
+
+def test_regenerating_leaves_every_generated_file_untouched(tmp_path, nexy_project):
+    generated = _generate(tmp_path, nexy_project)
+    files = [p for p in generated.rglob("*") if p.suffix in {".ts", ".tsx"}]
+    before = {p: p.stat().st_mtime_ns for p in files}
+    FrontendGenerator().generate()
+    assert {p: p.stat().st_mtime_ns for p in files} == before

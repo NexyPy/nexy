@@ -10,10 +10,10 @@ What `nx start` does by default, what to switch on, and how fast a project start
 | Compression | off | `useGZip = {"minimum_size": 1000}` in [Config](../reference/config.md), or compress at the reverse proxy |
 | Static files | served with `ETag` and `Last-Modified`, no `Cache-Control` | set long-lived caching at the reverse proxy or CDN for hashed bundles |
 | HTML pages | rendered per request, no cache | [ISR](../rendering/isr.md) with `revalidate = N` |
-| API docs | on | `useDocs = False` in production |
+| API docs | development only | `useDocs = True` serves them in production too |
 | Node at runtime | none | `nx build` pre-renders client components |
 
-The two switches of the table in `nexyconfig.py`, and ISR in a page:
+The compression switch of the table in `nexyconfig.py`, and ISR in a page:
 
 ```python filename="nexyconfig.py"
 from nexy.core.models import NexyConfigModel
@@ -21,7 +21,6 @@ from nexy.core.models import NexyConfigModel
 
 class NexyConfig(NexyConfigModel):
     useGZip = {"minimum_size": 1000}
-    useDocs = False
 ```
 
 <!-- router:fbr,custom -->

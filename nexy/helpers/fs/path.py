@@ -1,5 +1,8 @@
 from pathlib import Path
 
+# The line Nexy puts on top of a generated TypeScript file after writing it.
+TYPESCRIPT_NOCHECK = "// @ts-nocheck\n"
+
 
 class PathUtil:
     """
@@ -21,10 +24,16 @@ class PathUtil:
 
     @staticmethod
     def write_if_changed(path: str | Path, content: str) -> None:
-        """Write *content* only when it differs from what is on disk."""
+        """Write *content* only when it differs from what is on disk.
+
+        A TypeScript file that already carries the ``@ts-nocheck`` line counts as unchanged, so
+        a restart does not touch it and Vite has nothing to reload.
+        """
         p = Path(path)
-        if p.exists() and p.read_text(encoding="utf-8") == content:
-            return
+        if p.exists():
+            current = p.read_text(encoding="utf-8")
+            if current in (content, TYPESCRIPT_NOCHECK + content):
+                return
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8")
 

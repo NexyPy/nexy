@@ -394,6 +394,8 @@ const nexyLogger = (): Logger => {
     info: (msg) => {
       const silentMessages = ['Local', 'Network', 'ready in', 'press', 'watching']
       if (silentMessages.some(m => msg.includes(m))) return
+      // Generated files are rewritten by Nexy itself: reloading for them tells the developer nothing.
+      if (/(page reload|hmr update) (\/)?__nexy__\//.test(msg.replace(/\x1b\[[0-9;]*m/g, ''))) return
       const text = formatInfo(msg)
         .split('\n')
         .map(line => `${prefix} ${line}`)
