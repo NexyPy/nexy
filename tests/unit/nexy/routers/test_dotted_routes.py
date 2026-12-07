@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -88,6 +89,9 @@ def test_scanner_handles_broken_and_missing_dotted_routes(tmp_path: Path, monkey
     assert result.routes == []
     assert RouteScanner._import(Path("src/routes/missing.nexy"), "__nexy__.missing") is None
     assert RouteScanner._import(Path("src/routes/missing.py"), "__nexy__.missing_py") is None
+
+    monkeypatch.setattr(importlib.util, "spec_from_file_location", lambda *a, **kw: None)
+    assert RouteScanner._import(broken, "__nexy__.ads_none_spec") is None
 
 
 def test_vfs_finder_loads_normalized_dotted_module(tmp_path: Path, monkeypatch) -> None:
