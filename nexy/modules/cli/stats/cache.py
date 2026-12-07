@@ -5,7 +5,12 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from pathlib import Path
+from typing import TYPE_CHECKING
+
+from nexy.helpers.common.home import nexy_home
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 TTL = timedelta(hours=1)
 
@@ -19,7 +24,7 @@ class Entry:
 
 
 def _directory() -> Path:
-    return Path.home() / ".nexy"
+    return nexy_home()
 
 
 def path() -> Path:
