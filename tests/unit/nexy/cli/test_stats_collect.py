@@ -91,11 +91,44 @@ def test_collect_fetches_again_when_the_cache_is_stale(monkeypatch, http):
     assert fake.calls == ["pypi", "github"]
 
 
-def test_collect_fetches_again_when_one_source_is_missing_from_the_cache(monkeypatch, http):
+def test_collect_fetches_only_the_missing_source(monkeypatch, http):
     fake = Fake(monkeypatch)
-    seed(timedelta(minutes=5), pypi=PYPI)
+    seed(timedelta(minutes=5), github=GITHUB)
     collect.collect(False, NOW, http)
-    assert fake.calls == ["pypi", "github"]
+    assert fake.calls == ["pypi"]
+
+
+def test_collect_fetches_only_the_stale_source(monkeypatch, http):
+    fake = Fake(monkeypatch)
+    cache.write(
+        {
+            "pypi": cache.Entry(PYPI, NOW - timedelta(hours=2)),
+            "github": cache.Entry(GITHUB, NOW - timedelta(minutes=5)),
+        }
+    )
+    collect.collect(False, NOW, http)
+    assert fake.calls == ["pypi"]
+
+
+def test_collect_keeps_the_fresh_figures_of_the_source_it_did_not_fetch(monkeypatch, http):
+    Fake(monkeypatch)
+    seed(timedelta(minutes=5), github=GITHUB)
+    then = NOW - timedelta(minutes=5)
+    assert collect.collect(False, NOW, http)["github"] == collect.Result(GITHUB, then, True, None)
+
+
+def test_collect_leaves_the_cache_file_alone_when_nothing_is_fetched(monkeypatch, http):
+    Fake(monkeypatch)
+    seed(timedelta(minutes=5), pypi=PYPI, github=GITHUB)
+    before = cache.path().stat().st_mtime_ns
+    collect.collect(False, NOW, http)
+    assert cache.path().stat().st_mtime_ns == before
+
+
+def test_collect_leaves_the_cache_alone_when_every_fetch_fails(monkeypatch, http):
+    Fake(monkeypatch, pypi="HTTP 500", github="HTTP 500")
+    collect.collect(False, NOW, http)
+    assert not cache.path().exists()
 
 
 def test_collect_refresh_fetches_even_when_the_cache_is_fresh(monkeypatch, http):

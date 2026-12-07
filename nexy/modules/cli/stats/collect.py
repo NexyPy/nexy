@@ -37,19 +37,27 @@ def _fetch(name: str, entry: cache.Entry | None, now: datetime, http: httpx.Clie
         return _cached(entry, str(err))
 
 
+def _result(
+    name: str, entries: dict[str, cache.Entry], refresh: bool, now: datetime, http: httpx.Client
+) -> Result:
+    entry = entries.get(name)
+    if entry is not None and not refresh and cache.is_fresh(entry, now):
+        return _cached(entry)
+    return _fetch(name, entry, now, http)
+
+
 def _remember(previous: dict[str, cache.Entry], results: dict[str, Result]) -> None:
     merged = dict(previous)
     for name, result in results.items():
         if result.figures is not None and result.fetched_at is not None and not result.from_cache:
             merged[name] = cache.Entry(result.figures, result.fetched_at)
-    cache.write(merged)
+    if merged != previous:
+        cache.write(merged)
 
 
 def collect(refresh: bool, now: datetime, http: httpx.Client) -> dict[str, Result]:
-    """The figures of every source: the cache when it is fresh, the network otherwise."""
+    """The figures of every source: the cache while it is fresh, the network for the rest."""
     entries = cache.read()
-    if not refresh and all(n in entries and cache.is_fresh(entries[n], now) for n in SOURCES):
-        return {name: _cached(entries[name]) for name in SOURCES}
-    results = {name: _fetch(name, entries.get(name), now, http) for name in SOURCES}
+    results = {name: _result(name, entries, refresh, now, http) for name in SOURCES}
     _remember(entries, results)
     return results
