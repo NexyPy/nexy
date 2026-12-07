@@ -71,6 +71,7 @@
       "start": "प्रोडक्शन सर्वर शुरू करें",
       "test": "टेस्ट चलाएँ (--server / --client)",
       "skills": "कोडिंग एजेंटों के लिए स्किल और AGENTS.md जोड़ें",
+      "stats": "Nexy के सार्वजनिक डाउनलोड और GitHub के आँकड़े दिखाएँ",
       "info": "Print environment and project versions in one block"
     },
     "commands_header": "उपलब्ध कमांड:",
@@ -279,6 +280,30 @@
     "no_build": "कोई प्रोडक्शन बिल्ड नहीं है: पहले `nexy build` चलाएँ, फिर `nexy start`।",
     "help_open": "सर्वर के जवाब देते ही ब्राउज़र खोलें",
     "port_freed": "Freed port {port}: stopped process {pid}."
+  },
+  "stats": {
+    "github": {
+      "title": "GitHub {repository}"
+    },
+    "help_json": "आँकड़ों को एक JSON ऑब्जेक्ट के रूप में प्रिंट करें",
+    "help_refresh": "एक घंटे के कैश को अनदेखा करें और आँकड़े फिर से प्राप्त करें",
+    "label": {
+      "forks": "फ़ोर्क",
+      "last_180_days": "पिछले 180 दिन",
+      "last_day": "पिछला दिन",
+      "last_month": "पिछला महीना",
+      "last_week": "पिछला सप्ताह",
+      "open_issues": "खुले इश्यू और PR",
+      "refreshed": "ताज़ा किया गया",
+      "stars": "स्टार"
+    },
+    "no_countries": "देशवार विवरण नहीं: PyPI Stats और GitHub, दोनों इसे प्रकाशित नहीं करते।",
+    "per_version": "प्रति-संस्करण डाउनलोड के लिए प्रमाणित स्रोत चाहिए: {url}",
+    "pypi": {
+      "title": "{package} के PyPI डाउनलोड"
+    },
+    "stale": "ताज़ा नहीं किया गया ({reason}), {time} के आँकड़े दिखाए जा रहे हैं",
+    "unavailable": "उपलब्ध नहीं: {reason}"
   },
   "test": {
     "failed": "{count} टेस्ट रन विफल रहे",

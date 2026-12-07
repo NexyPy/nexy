@@ -71,6 +71,7 @@
       "start": "Jalankan server produksi",
       "test": "Jalankan pengujian (--server / --client)",
       "skills": "Tambahkan skill dan AGENTS.md untuk agen pengodean",
+      "stats": "Tampilkan unduhan publik dan angka GitHub untuk Nexy",
       "info": "Print environment and project versions in one block"
     },
     "commands_header": "Perintah yang tersedia:",
@@ -279,6 +280,30 @@
     "no_build": "Belum ada build produksi: jalankan `nexy build`, lalu `nexy start`.",
     "help_open": "Buka browser setelah server merespons",
     "port_freed": "Freed port {port}: stopped process {pid}."
+  },
+  "stats": {
+    "github": {
+      "title": "GitHub {repository}"
+    },
+    "help_json": "Cetak angka sebagai satu objek JSON",
+    "help_refresh": "Abaikan cache satu jam dan ambil angkanya lagi",
+    "label": {
+      "forks": "Fork",
+      "last_180_days": "180 hari terakhir",
+      "last_day": "Hari terakhir",
+      "last_month": "Bulan terakhir",
+      "last_week": "Minggu terakhir",
+      "open_issues": "Issue dan PR terbuka",
+      "refreshed": "Diperbarui",
+      "stars": "Bintang"
+    },
+    "no_countries": "Tidak ada rincian per negara: PyPI Stats maupun GitHub tidak menerbitkannya.",
+    "per_version": "Unduhan per versi memerlukan sumber terautentikasi: {url}",
+    "pypi": {
+      "title": "Unduhan PyPI untuk {package}"
+    },
+    "stale": "Tidak diperbarui ({reason}), menampilkan angka dari {time}",
+    "unavailable": "Tidak tersedia: {reason}"
   },
   "test": {
     "failed": "{count} proses pengujian gagal",

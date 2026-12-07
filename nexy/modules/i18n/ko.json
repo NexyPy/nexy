@@ -71,6 +71,7 @@
       "start": "프로덕션 서버 시작",
       "test": "테스트 실행(--server / --client)",
       "skills": "코딩 에이전트용 스킬과 AGENTS.md를 추가합니다",
+      "stats": "Nexy의 공개 다운로드 수와 GitHub 수치 표시",
       "info": "Print environment and project versions in one block"
     },
     "commands_header": "사용 가능한 명령:",
@@ -279,6 +280,30 @@
     "no_build": "프로덕션 빌드가 없습니다. `nexy build`를 실행한 다음 `nexy start`를 실행하세요.",
     "help_open": "서버가 응답하면 브라우저 열기",
     "port_freed": "Freed port {port}: stopped process {pid}."
+  },
+  "stats": {
+    "github": {
+      "title": "GitHub {repository}"
+    },
+    "help_json": "수치를 하나의 JSON 객체로 출력",
+    "help_refresh": "1시간 캐시를 무시하고 수치를 다시 가져오기",
+    "label": {
+      "forks": "포크",
+      "last_180_days": "최근 180일",
+      "last_day": "최근 1일",
+      "last_month": "최근 1개월",
+      "last_week": "최근 1주",
+      "open_issues": "열린 이슈 및 PR",
+      "refreshed": "갱신됨",
+      "stars": "스타"
+    },
+    "no_countries": "국가별 내역이 없습니다. PyPI Stats와 GitHub 모두 제공하지 않습니다.",
+    "per_version": "버전별 다운로드에는 인증된 소스가 필요합니다: {url}",
+    "pypi": {
+      "title": "{package}의 PyPI 다운로드"
+    },
+    "stale": "갱신하지 못했습니다({reason}). {time}의 수치를 표시합니다",
+    "unavailable": "사용할 수 없음: {reason}"
   },
   "test": {
     "failed": "테스트 실행 {count}건 실패",

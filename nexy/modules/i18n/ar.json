@@ -71,6 +71,7 @@
       "start": "تشغيل خادم الإنتاج",
       "test": "تشغيل الاختبارات (--server / --client)",
       "skills": "إضافة المهارات وAGENTS.md لوكلاء البرمجة",
+      "stats": "عرض عدد التنزيلات العامة وأرقام GitHub الخاصة بـ Nexy",
       "info": "Print environment and project versions in one block"
     },
     "commands_header": "الأوامر المتاحة:",
@@ -279,6 +280,30 @@
     "no_build": "لا يوجد بناء للإنتاج: شغّل `nexy build` ثم `nexy start`.",
     "help_open": "فتح المتصفح بمجرد استجابة الخادم",
     "port_freed": "Freed port {port}: stopped process {pid}."
+  },
+  "stats": {
+    "github": {
+      "title": "GitHub {repository}"
+    },
+    "help_json": "طباعة الأرقام ككائن JSON واحد",
+    "help_refresh": "تجاهل ذاكرة التخزين المؤقت لمدة ساعة وجلب الأرقام من جديد",
+    "label": {
+      "forks": "التفرعات",
+      "last_180_days": "آخر 180 يومًا",
+      "last_day": "آخر يوم",
+      "last_month": "آخر شهر",
+      "last_week": "آخر أسبوع",
+      "open_issues": "المشكلات وطلبات الدمج المفتوحة",
+      "refreshed": "آخر تحديث",
+      "stars": "النجوم"
+    },
+    "no_countries": "لا يوجد تفصيل حسب البلد: لا ينشره PyPI Stats ولا GitHub.",
+    "per_version": "تنزيلات كل إصدار تتطلب مصدرًا مصادقًا عليه: {url}",
+    "pypi": {
+      "title": "تنزيلات {package} من PyPI"
+    },
+    "stale": "لم يتم التحديث ({reason})، تُعرض أرقام {time}",
+    "unavailable": "غير متاح: {reason}"
   },
   "test": {
     "failed": "فشلت {count} عملية تشغيل للاختبارات",

@@ -71,6 +71,7 @@
       "start": "启动生产服务器",
       "test": "运行测试（--server / --client）",
       "skills": "为编码代理添加 skills 和 AGENTS.md",
+      "stats": "显示 Nexy 的公开下载量和 GitHub 数据",
       "info": "Print environment and project versions in one block"
     },
     "commands_header": "可用命令：",
@@ -279,6 +280,30 @@
     "no_build": "没有生产构建：请先运行 `nexy build`，再运行 `nexy start`。",
     "help_open": "服务器响应后打开浏览器",
     "port_freed": "Freed port {port}: stopped process {pid}."
+  },
+  "stats": {
+    "github": {
+      "title": "GitHub {repository}"
+    },
+    "help_json": "将数据输出为一个 JSON 对象",
+    "help_refresh": "忽略一小时缓存并重新获取数据",
+    "label": {
+      "forks": "Fork 数",
+      "last_180_days": "最近 180 天",
+      "last_day": "最近一天",
+      "last_month": "最近一个月",
+      "last_week": "最近一周",
+      "open_issues": "未关闭的 Issue 和 PR",
+      "refreshed": "刷新时间",
+      "stars": "Star 数"
+    },
+    "no_countries": "没有国家分布：PyPI Stats 和 GitHub 都不提供。",
+    "per_version": "按版本统计的下载量需要已认证的数据源：{url}",
+    "pypi": {
+      "title": "{package} 的 PyPI 下载量"
+    },
+    "stale": "未刷新（{reason}），显示 {time} 的数据",
+    "unavailable": "不可用：{reason}"
   },
   "test": {
     "failed": "{count} 次测试运行失败",

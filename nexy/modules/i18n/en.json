@@ -64,6 +64,7 @@
       "build": "Compile project for production deployment",
       "check": "Run type checking across all project files",
       "info": "Print environment and project versions in one block",
+      "stats": "Show public downloads and GitHub figures for Nexy",
       "dev": "Start local development server with hot reload",
       "format": "Auto-format all project files",
       "init": "Initialize Nexy in the current directory",
@@ -279,6 +280,30 @@
     "no_build": "No production build: run `nexy build`, then `nexy start`.",
     "port_freed": "Freed port {port}: stopped process {pid}.",
     "help_open": "Open the browser once the server answers"
+  },
+  "stats": {
+    "github": {
+      "title": "GitHub {repository}"
+    },
+    "help_json": "Print the figures as one JSON object",
+    "help_refresh": "Ignore the one-hour cache and fetch the figures again",
+    "label": {
+      "forks": "Forks",
+      "last_180_days": "Last 180 days",
+      "last_day": "Last day",
+      "last_month": "Last month",
+      "last_week": "Last week",
+      "open_issues": "Open issues and PRs",
+      "refreshed": "Refreshed",
+      "stars": "Stars"
+    },
+    "no_countries": "No country breakdown: neither PyPI Stats nor GitHub publishes one.",
+    "per_version": "Per-version downloads need an authenticated source: {url}",
+    "pypi": {
+      "title": "PyPI downloads of {package}"
+    },
+    "stale": "Not refreshed ({reason}), showing the figures from {time}",
+    "unavailable": "Unavailable: {reason}"
   },
   "test": {
     "failed": "{count} test run(s) failed",
