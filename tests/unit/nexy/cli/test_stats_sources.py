@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date, timedelta
+
 import httpx
 import pytest
 
@@ -16,6 +18,7 @@ OVERALL = {
         {"category": "without_mirrors", "date": "2026-06-10", "downloads": 20510},
     ]
 }
+TODAY = date(2026, 6, 11)
 REPOSITORY = {"stargazers_count": 13, "forks_count": 14, "open_issues_count": 52, "name": "nexy"}
 
 
@@ -44,8 +47,51 @@ def test_fetch_pypi_reads_the_recent_downloads():
     assert [figures["last_day"], figures["last_week"], figures["last_month"]] == [109, 772, 4230]
 
 
+def rows(*days: tuple[date, int]) -> dict:
+    return {
+        "data": [
+            {"category": "without_mirrors", "date": d.isoformat(), "downloads": n} for d, n in days
+        ]
+    }
+
+
 def test_fetch_pypi_sums_the_downloads_without_mirrors():
-    assert sources.fetch_pypi(http(pypi_handler()))["last_180_days"] == 20512
+    assert sources.fetch_pypi(http(pypi_handler()), TODAY)["last_180_days"] == 20512
+
+
+def test_fetch_pypi_leaves_out_a_row_older_than_180_days():
+    overall = rows((TODAY - timedelta(days=181), 7), (TODAY, 3))
+    assert sources.fetch_pypi(http(pypi_handler(overall=overall)), TODAY)["last_180_days"] == 3
+
+
+def test_fetch_pypi_counts_a_row_exactly_180_days_old():
+    overall = rows((TODAY - timedelta(days=180), 7), (TODAY, 3))
+    assert sources.fetch_pypi(http(pypi_handler(overall=overall)), TODAY)["last_180_days"] == 10
+
+
+def test_fetch_pypi_counts_from_the_current_day_by_default():
+    overall = rows((date(2000, 1, 1), 7))
+    assert sources.fetch_pypi(http(pypi_handler(overall=overall)))["last_180_days"] == 0
+
+
+def test_fetch_pypi_rejects_a_row_with_a_malformed_date():
+    overall = {"data": [{"category": "without_mirrors", "date": "last week", "downloads": 1}]}
+    with pytest.raises(sources.SourceError, match="date"):
+        sources.fetch_pypi(http(pypi_handler(overall=overall)), TODAY)
+
+
+def test_fetch_pypi_rejects_a_row_without_a_date():
+    overall = {"data": [{"category": "without_mirrors", "downloads": 1}]}
+    with pytest.raises(sources.SourceError, match="date"):
+        sources.fetch_pypi(http(pypi_handler(overall=overall)), TODAY)
+
+
+def test_pypi_url_is_built_from_the_package():
+    assert sources.PYPI_URL.endswith(f"/packages/{sources.PACKAGE}")
+
+
+def test_github_url_is_built_from_the_repository():
+    assert sources.GITHUB_URL.endswith(f"/repos/{sources.REPOSITORY}")
 
 
 def test_fetch_pypi_asks_for_the_figures_without_mirrors():

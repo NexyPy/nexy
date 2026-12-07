@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from nexy.__version__ import __version__
@@ -13,9 +14,10 @@ if TYPE_CHECKING:
 
 PACKAGE = "nexy"
 REPOSITORY = "NexyPy/nexy"
-PYPI_URL = "https://pypistats.org/api/packages/nexy"
-GITHUB_URL = "https://api.github.com/repos/NexyPy/nexy"
+PYPI_URL = f"https://pypistats.org/api/packages/{PACKAGE}"
+GITHUB_URL = f"https://api.github.com/repos/{REPOSITORY}"
 TIMEOUT = 3.0
+WINDOW = timedelta(days=180)
 
 _NO_MIRRORS = "without_mirrors"
 _RECENT = ("last_day", "last_week", "last_month")
@@ -62,19 +64,31 @@ def _field[T](payload: object, key: str, kind: type[T]) -> T:
     return value
 
 
-def _downloads_total(overall: object) -> int:
-    rows = _field(overall, "data", list)
-    return sum(
-        _field(row, "downloads", int) for row in rows if _field(row, "category", str) == _NO_MIRRORS
-    )
+def _day(row: object) -> date:
+    try:
+        return date.fromisoformat(_field(row, "date", str))
+    except ValueError as err:
+        raise SourceError("unexpected response, check 'date'") from err
 
 
-def fetch_pypi(http: httpx.Client) -> dict[str, int]:
+def _downloads_total(overall: object, since: date) -> int:
+    total = 0
+    for row in _field(overall, "data", list):
+        if _field(row, "category", str) != _NO_MIRRORS:
+            continue
+        downloads = _field(row, "downloads", int)
+        if _day(row) >= since:
+            total += downloads
+    return total
+
+
+def fetch_pypi(http: httpx.Client, today: date | None = None) -> dict[str, int]:
     """Downloads of the last day, week, month and the last 180 days, mirrors excluded."""
+    since = (today or datetime.now(UTC).date()) - WINDOW
     recent = _field(_get_json(http, f"{PYPI_URL}/recent"), "data", dict)
     figures = {key: _field(recent, key, int) for key in _RECENT}
     overall = _get_json(http, f"{PYPI_URL}/overall", params={"mirrors": "false"})
-    figures["last_180_days"] = _downloads_total(overall)
+    figures["last_180_days"] = _downloads_total(overall, since)
     return figures
 
 
