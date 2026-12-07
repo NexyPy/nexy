@@ -136,11 +136,25 @@ def ask_csr(config: Config) -> str:
         t("init.ask.csr", "Enable client-side routing?"),
         t("init.hint.csr_yes", "the browser navigates without reloading"),
         t("init.hint.csr_no", "every page is rendered by the server"),
-        False,
+        True,
     )
     if answer is GO_BACK:
         return BACK
     config["useCSR"] = answer
+    return DONE
+
+
+def ask_agents(config: Config) -> str:
+    """Whether to write AGENTS.md and the skills for coding agents."""
+    answer = _yes_no(
+        t("init.ask.agents", "Do you code with AI tools (Claude, OpenCode, ...)?"),
+        t("init.hint.agents_yes", "AGENTS.md and the skills are added to the project"),
+        t("init.hint.agents_no", "no AGENTS.md, no skills"),
+        True,
+    )
+    if answer is GO_BACK:
+        return BACK
+    config["agents"] = answer
     return DONE
 
 
@@ -256,4 +270,5 @@ STEPS = (
     ask_orm,
     ask_database,
     ask_db_url,
+    ask_agents,
 )

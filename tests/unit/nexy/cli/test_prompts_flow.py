@@ -21,6 +21,7 @@ class Script:
         self.asked: list[str] = []
         self.choices: dict[str, list] = {}
         self.backs: dict[str, bool] = {}
+        self.defaults: dict[str, bool] = {}
 
     def _answer(self, message, back=True):
         self.asked.append(message)
@@ -34,7 +35,8 @@ class Script:
         self.choices[message] = [choice.value for choice in choices]
         return self._answer(message, back)
 
-    def confirm(self, message, *, back=True, **_kwargs):
+    def confirm(self, message, *, back=True, **kwargs):
+        self.defaults[message] = kwargs.get("default")
         return self._answer(message, back)
 
     def text(self, message, *, back=False, **_kwargs):
@@ -46,12 +48,28 @@ class Script:
 
 
 def _run(monkeypatch, answers) -> tuple[dict, Script]:
-    script = Script(answers)
+    # The AI tools question is last: a test that cares about its answer passes one itself.
+    script = Script([*answers, True])
     script.install(monkeypatch)
     return ProjectPrompter().ask_all(), script
 
 
 WEB = [True, "web", True, "react", "tailwind", False]
+
+
+def test_client_routing_is_yes_by_default(monkeypatch):
+    _, script = _run(monkeypatch, [*WEB, "None"])
+    assert script.defaults["Enable client-side routing?"] is True
+
+
+def test_the_ai_tools_question_is_yes_by_default(monkeypatch):
+    _, script = _run(monkeypatch, [*WEB, "None"])
+    assert script.defaults["Do you code with AI tools (Claude, OpenCode, ...)?"] is True
+
+
+def test_answering_no_keeps_the_agent_files_out(monkeypatch):
+    config, _ = _run(monkeypatch, [*WEB, "None", False])
+    assert config["agents"] is False
 
 
 def test_the_client_routing_question_is_short(monkeypatch):
