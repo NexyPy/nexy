@@ -28,6 +28,8 @@ def stats(
         results = collect.collect(refresh, now, http)
     if as_json:
         typer.echo(render.as_json(results))
-        return
-    for line in render.lines(results):
-        typer.echo(line)
+    else:
+        for line in render.lines(results):
+            typer.echo(line)
+    if all(result.figures is None for result in results.values()):
+        raise typer.Exit(code=1)

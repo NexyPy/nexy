@@ -15,7 +15,7 @@ from nexy.modules.cli.stats import cache, sources
 
 runner = CliRunner()
 _PYPI = {"data": {"last_day": 11, "last_week": 222, "last_month": 3333}}
-_OVERALL = {"data": [{"category": "without_mirrors", "downloads": 44444}]}
+_OVERALL = {"data": [{"category": "without_mirrors", "date": "2026-01-01", "downloads": 44444}]}
 _GITHUB = {"stargazers_count": 555, "forks_count": 66, "open_issues_count": 7}
 
 
@@ -25,10 +25,11 @@ class Network:
     def __init__(self, online: bool = True) -> None:
         self.requests = 0
         self.online = online
+        self.fail_hosts: tuple[str, ...] = ()
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests += 1
-        if not self.online:
+        if not self.online or any(host in request.url.host for host in self.fail_hosts):
             raise httpx.ConnectError("offline", request=request)
         if "github" in request.url.host:
             return httpx.Response(200, json=_GITHUB)
@@ -71,9 +72,25 @@ def test_stats_json_prints_the_downloads_of_the_last_day() -> None:
     assert json.loads(_run("--json"))["pypi"]["figures"]["last_day"] == 11
 
 
-def test_stats_exits_with_zero_when_both_sources_fail(network: Network) -> None:
+def test_stats_exits_with_one_when_no_source_has_figures(network: Network) -> None:
     network.online = False
+    assert runner.invoke(CLI, ["stats"]).exit_code == 1
+
+
+def test_stats_json_exits_with_one_when_no_source_has_figures(network: Network) -> None:
+    network.online = False
+    assert runner.invoke(CLI, ["stats", "--json"]).exit_code == 1
+
+
+def test_stats_exits_with_zero_when_one_source_fails(network: Network) -> None:
+    network.fail_hosts = ("github",)
     assert runner.invoke(CLI, ["stats"]).exit_code == 0
+
+
+def test_stats_exits_with_zero_when_offline_with_a_cache(network: Network) -> None:
+    _run()
+    network.online = False
+    assert runner.invoke(CLI, ["stats", "--refresh"]).exit_code == 0
 
 
 def test_stats_names_the_failed_source_when_offline(network: Network) -> None:
