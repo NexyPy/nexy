@@ -9,6 +9,7 @@ from nexy.modules.cli.commands.migrate import migrate
 from nexy.modules.cli.commands.new import new
 from nexy.modules.cli.commands.publish import publish
 from nexy.modules.cli.commands.start import start
+from nexy.modules.cli.commands.stats import stats
 from nexy.modules.cli.commands.test import test
 
 __all__ = [
@@ -21,6 +22,7 @@ __all__ = [
     "new",
     "check",
     "info",
+    "stats",
     "format_",
     "test",
     "publish",
