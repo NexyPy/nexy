@@ -20,7 +20,8 @@ from nexy.core.config import Config
 from nexy.helpers.common.console import console
 from nexy.modules.routers.base_path import normalize_base_path
 
-SITEMAP_NAMESPACE = "http://sitemaps.org"
+SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
+
 _PARAMETER = re.compile(r"\{(\w+)(?::(\w+))?\}")
 
 
