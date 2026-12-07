@@ -42,6 +42,23 @@ path: prop[str]
 
 `/docs/a/b/c` memberi `path == "a/b/c"`.
 
+## Segmen umum opsional
+
+`docs/[[...path]].nexy` cocok dengan nol atau lebih segmen URL. Berbeda dengan `[...path]`, ini juga cocok dengan URL induk bila tidak ada segmen tambahan yang disediakan.
+
+```nexy filename="src/routes/docs/[[...path]].nexy"
+---
+path: prop[str]
+---
+<pre>{{ path }}</pre>
+```
+
+`/docs` memberi `path == ""`.
+
+`/docs/a/b/c` memberi `path == "a/b/c"`.
+
+Gunakan opsi catch-all ketika halaman yang sama perlu menyajikan URL induk dan URL bertumpuk.
+
 ## Grup rute
 
 Direktori dalam tanda kurung mengatur file tanpa muncul di URL. Ia masih mengambil bagian dalam [warisan](../inheritance.md): `layout.*` dan `dependencies.py` berlaku pada apa yang ada di dalamnya.

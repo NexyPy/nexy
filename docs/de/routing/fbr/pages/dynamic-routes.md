@@ -42,6 +42,23 @@ path: prop[str]
 
 `/docs/a/b/c` ergibt `path == "a/b/c"`.
 
+## Optionale Catch-All-Segmente
+
+`docs/[[...path]].nexy` stimmt mit null oder mehr URL-Segmenten überein. Im Gegensatz zu `[...path]` stimmt es auch mit der übergeordneten URL überein, wenn keine zusätzlichen Segmente bereitgestellt werden.
+
+```nexy filename="src/routes/docs/[[...path]].nexy"
+---
+path: prop[str]
+---
+<pre>{{ path }}</pre>
+```
+
+`/docs` ergibt `path == ""`.
+
+`/docs/a/b/c` ergibt `path == "a/b/c"`.
+
+Verwenden Sie ein optionales Catch-All, wenn dieselbe Seite sowohl ihre übergeordnete URL als auch verschachtelte URLs bereitstellen muss.
+
 ## Routengruppen
 
 Ein Verzeichnis in Klammern organisiert Dateien, die nicht in der URL erscheinen. Es nimmt immer noch an der [Vererbung](../inheritance.md) teil: seine `layout.*` und `dependencies.py` gelten für das, was sich darin befindet.

@@ -42,6 +42,23 @@ path: prop[str]
 
 `/docs/a/b/c` dá `path == "a/b/c"`.
 
+## Segmentos abrangentes opcionais
+
+`docs/[[...path]].nexy` corresponde a zero ou mais segmentos de URL. Ao contrário de `[...path]`, também corresponde ao URL pai quando nenhum segmento adicional é fornecido.
+
+```nexy filename="src/routes/docs/[[...path]].nexy"
+---
+path: prop[str]
+---
+<pre>{{ path }}</pre>
+```
+
+`/docs` dá `path == ""`.
+
+`/docs/a/b/c` dá `path == "a/b/c"`.
+
+Use um pega-tudo opcional quando a mesma página precisar veicular seu URL pai e URLs aninhados.
+
 ## Grupos de rotas
 
 Um diretório entre parênteses organiza os arquivos sem aparecer na URL. Ele ainda participa da [herança](../inheritance.md): seus `layout.*` e `dependencies.py` aplicam-se ao que está dentro.

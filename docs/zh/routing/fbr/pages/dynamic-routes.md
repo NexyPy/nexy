@@ -42,6 +42,23 @@ path: prop[str]
 
 `/docs/a/b/c` 给出 `path == "a/b/c"`。
 
+## 可选的 catch-all 路由段
+
+`docs/[[...path]].nexy` 匹配零个或多个 URL 段。与 `[...path]` 不同，当未提供其他段时，它也会匹配父 URL。
+
+```nexy filename="src/routes/docs/[[...path]].nexy"
+---
+path: prop[str]
+---
+<pre>{{ path }}</pre>
+```
+
+`/docs` 给出 `path == ""`。
+
+`/docs/a/b/c` 给出 `path == "a/b/c"`。
+
+当同一页面需要同时提供其父 URL 和嵌套 URL 时，请使用可选的 catch-all。
+
 ## 路由组
 
 括号中的目录用于组织文件，但不会出现在 URL 中。它仍然参与[继承](../inheritance.md)：它的 `layout.*` 和 `dependencies.py` 适用于内部的内容。

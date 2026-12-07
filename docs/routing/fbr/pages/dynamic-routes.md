@@ -46,6 +46,24 @@ path: prop[str]
 
 `/docs/a/b/c` gives `path == "a/b/c"`.
 
+## Optional catch-all segments
+
+`docs/[[...path]].nexy` matches zero or more URL segments. Unlike `[...path]`,
+it also matches the parent URL when no additional segments are provided.
+
+```nexy filename="src/routes/docs/[[...path]].nexy"
+---
+path: prop[str]
+---
+<pre>{{ path }}</pre>
+```
+
+`/docs` gives `path == ""`.
+
+`/docs/a/b/c` gives `path == "a/b/c"`.
+
+Use an optional catch-all when the same page needs to serve both its parent URL and nested URLs.
+
 ## Route groups
 
 A directory in parentheses organises files without appearing in the URL. It still takes part in
