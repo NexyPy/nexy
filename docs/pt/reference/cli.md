@@ -44,7 +44,7 @@ nx stats --json
 
 Imprime dois grupos de figuras públicas, cada um com a hora em que foi buscado. O primeiro vem de [PyPI Stats](https://pypistats.org/packages/nexy): os downloads do pacote `nexy` do último dia, semana, mês e 180 dias, excluindo espelhos. A segunda vem da API GitHub: as estrelas, bifurcações, problemas abertos e pull requests de `NexyPy/nexy`. As solicitações não contêm credenciais e nada sobre o seu projeto e expiram após 3 segundos.
 
-Os números são armazenados em cache por uma hora em `~/.nexy/stats.json`, para que chamadas repetidas não atinjam as APIs públicas novamente (GitHub permite 60 solicitações por hora sem token). Quando uma fonte não pode ser alcançada, o comando imprime seus últimos valores armazenados em cache com o motivo, ou uma linha simples informando que a fonte está indisponível, e ainda imprime a outra fonte. Sempre sai com o código 0.
+Os números são armazenados em cache por uma hora em `~/.nexy/stats.json`, para que chamadas repetidas não atinjam as APIs públicas novamente (GitHub permite 60 solicitações por hora sem token). Quando uma fonte não pode ser alcançada, o comando imprime seus últimos valores armazenados em cache com o motivo, ou uma linha simples informando que a fonte está indisponível, e ainda imprime a outra fonte. Ele sai com o código 1 somente quando nenhuma fonte possui qualquer figura, nem mesmo uma em cache.
 
 Nenhuma das fontes publica downloads por país e o comando não os adivinha. Os downloads por versão precisam de uma fonte autenticada: consulte o [painel ClickPy](https://clickpy.clickhouse.com/dashboard/nexy). `nx stats` não é [telemetria](../guides/telemetry.md): ele apenas lê downloads públicos e contagens de repositórios.
 

@@ -53,7 +53,8 @@ seconds.
 The figures are cached for one hour in `~/.nexy/stats.json`, so repeated calls do not hit the
 public APIs again (GitHub allows 60 requests an hour without a token). When a source cannot be
 reached, the command prints its last cached figures with the reason, or one plain line saying the
-source is unavailable, and still prints the other source. It always exits with code 0.
+source is unavailable, and still prints the other source. It exits with code 1 only when no
+source has any figure, not even a cached one.
 
 Neither source publishes downloads per country, and the command does not guess them. Downloads per
 version need an authenticated source: see the
