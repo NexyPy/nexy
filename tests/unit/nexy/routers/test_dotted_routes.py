@@ -90,7 +90,7 @@ def test_scanner_handles_broken_and_missing_dotted_routes(tmp_path: Path, monkey
     assert RouteScanner._import(Path("src/routes/missing.nexy"), "__nexy__.missing") is None
     assert RouteScanner._import(Path("src/routes/missing.py"), "__nexy__.missing_py") is None
 
-    monkeypatch.setattr(importlib.util, "spec_from_file_location", lambda *a, **kw: None)
+    monkeypatch.setattr(importlib.util, "spec_from_file_location", lambda *_a, **_kw: None)
     assert RouteScanner._import(broken, "__nexy__.ads_none_spec") is None
 
 
