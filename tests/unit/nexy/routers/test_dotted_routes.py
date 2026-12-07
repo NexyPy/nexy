@@ -76,7 +76,7 @@ def test_scanner_imports_dotted_py_and_well_known_routes(tmp_path: Path, monkeyp
     assert by_path["/.well-known/security.txt"].module is not None
 
 
-def test_scanner_handles_broken_dotted_py_route(tmp_path: Path, monkeypatch) -> None:
+def test_scanner_handles_broken_and_missing_dotted_routes(tmp_path: Path, monkeypatch) -> None:
     routes_dir = tmp_path / "src" / "routes"
     routes_dir.mkdir(parents=True)
     broken = routes_dir / "ads.txt.py"
@@ -86,6 +86,8 @@ def test_scanner_handles_broken_dotted_py_route(tmp_path: Path, monkeypatch) -> 
     monkeypatch.setattr(Config, "ROUTER_PATH", "src/routes")
     result = RouteScanner(RouteDiscovery()).scan()
     assert result.routes == []
+    assert RouteScanner._import(Path("src/routes/missing.nexy"), "__nexy__.missing") is None
+    assert RouteScanner._import(Path("src/routes/missing.py"), "__nexy__.missing_py") is None
 
 
 def test_vfs_finder_loads_normalized_dotted_module(tmp_path: Path, monkeypatch) -> None:
