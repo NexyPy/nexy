@@ -29,9 +29,7 @@ def test_string_transform_dotted_and_well_known() -> None:
     assert default_output("src/routes/robots.txt.nexy").endswith("src/routes/robots_txt.html")
 
 
-def test_discovery_allows_well_known_and_skips_other_dotfiles(
-    tmp_path: Path, monkeypatch
-) -> None:
+def test_discovery_allows_well_known_and_skips_other_dotfiles(tmp_path: Path, monkeypatch) -> None:
     routes_dir = tmp_path / "src" / "routes"
     well_known = routes_dir / ".well-known"
     hidden = routes_dir / ".hidden"
