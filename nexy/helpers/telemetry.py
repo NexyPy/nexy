@@ -7,10 +7,13 @@ import os
 import platform
 import sys
 import threading
-from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from nexy.__version__ import __version__
+from nexy.helpers.common.home import nexy_home
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 DISABLED_ENV = "NEXY_TELEMETRY_DISABLED"
 DEBUG_ENV = "NEXY_TELEMETRY_DEBUG"
@@ -18,7 +21,7 @@ ENDPOINT_ENV = "NEXY_TELEMETRY_ENDPOINT"
 
 
 def _directory() -> Path:
-    return Path.home() / ".nexy"
+    return nexy_home()
 
 
 def _settings() -> Path:
