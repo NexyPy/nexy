@@ -140,7 +140,11 @@ class RouteScanner:
     def _locate(self, path: Path, lazy: bool) -> tuple[str, str] | None:
         """(kind, import path) of a route file, compiling it first when it is a page."""
         text = path.as_posix()
-        mapped = self._names.normalize_route_path_for_namespace(text)
+        parts = text.split("/")
+        has_dot = any("." in x or " " in x for x in parts[:-1])
+        last_dot = "." in parts[-1].rsplit(".", 1)[0] or " " in parts[-1]
+        needs_norm = text.endswith(_UI_ROUTE_EXTS) or has_dot or last_dot
+        mapped = self._names.normalize_route_path_for_namespace(text) if needs_norm else text
         if not text.endswith(_UI_ROUTE_EXTS):
             return "api", mapped.replace("/", ".").removesuffix(".py")
         import_path = f"{Config.NAMESPACE}{mapped}".replace("/", ".").rsplit(".", 1)[0]
@@ -191,8 +195,15 @@ class RouteScanner:
     def _import(path: Path, import_path: str) -> ModuleType | None:
         try:
             return importlib.import_module(import_path)
-        except ModuleNotFoundError:
-            if path.suffix.lower() == ".py" and path.is_file():
+        except ModuleNotFoundError as error:
+            if (
+                path.suffix.lower() == ".py"
+                and path.is_file()
+                and (
+                    import_path.startswith(f"{Config.NAMESPACE}.")
+                    or (error.name is not None and import_path.startswith(error.name))
+                )
+            ):
                 spec = importlib.util.spec_from_file_location(import_path, path)
                 if spec and spec.loader:
                     module = importlib.util.module_from_spec(spec)
@@ -200,13 +211,13 @@ class RouteScanner:
                     try:
                         spec.loader.exec_module(module)
                         return module
-                    except Exception as error:
+                    except Exception as exec_error:
                         sys.modules.pop(import_path, None)
-                        report(describe(error))
-                        LOAD_FAILURES.append(f"{path}: {describe_import_error(error)}")
+                        report(describe(exec_error))
+                        LOAD_FAILURES.append(f"{path}: {describe_import_error(exec_error)}")
                         return None
-            report(describe(ModuleNotFoundError(f"No module named '{import_path}'")))
-            LOAD_FAILURES.append(f"{path}: ModuleNotFoundError: No module named '{import_path}'")
+            report(describe(error))
+            LOAD_FAILURES.append(f"{path}: {describe_import_error(error)}")
             return None
         except Exception as error:
             report(describe(error))
