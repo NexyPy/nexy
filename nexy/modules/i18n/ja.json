@@ -150,6 +150,7 @@
     "alias_invalid": "@、~、# または $ に続けて任意の文字を使います(例: ~ や @app)。",
     "already": "このディレクトリは既に初期化されています",
     "ask": {
+      "agents": "AI ツール（Claude、OpenCode など）でコードを書きますか?",
       "alias": "インポートのエイリアス",
       "alias_customize": "インポートのエイリアスを変更しますか?",
       "client_component": "クライアントコンポーネントを使用しますか？",
@@ -173,6 +174,8 @@
     },
     "git_restore": "以前の .git を復元できませんでした",
     "hint": {
+      "agents_yes": "AGENTS.md とスキルをプロジェクトに追加します",
+      "agents_no": "AGENTS.md もスキルも追加しません",
       "alias_custom": "~ や # など別のプレフィックスを選ぶ",
       "alias_default": "@/components/... は src/ を指す",
       "api": "JSON エンドポイントのみ(ページなし)",
