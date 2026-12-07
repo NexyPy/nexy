@@ -25,6 +25,7 @@ def _commands() -> list[tuple[str, str]]:
             "info",
             t("cli.cmd.info", "Print environment and project versions in one block"),
         ),
+        ("stats", t("cli.cmd.stats", "Show public downloads and GitHub figures for Nexy")),
         ("format", t("cli.cmd.format", "Auto-format all project files")),
         ("test", t("cli.cmd.test", "Run tests (--server / --client)")),
         ("migrate", t("cli.cmd.migrate", "Run ORM migrations (auto-detects ORM)")),
