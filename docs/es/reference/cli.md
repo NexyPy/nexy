@@ -18,6 +18,7 @@ El binario es `nx` (también instalado como `nexy`). `uvx nexy new` crea un proy
 | `nx format` | `nx f` | formato Python (ruff), JS/TS (más bonito), archivos `.nexy` |
 | `nx test` | - | ejecutar pytest; `--client` agrega vitest |
 | `nx routes` | - | enumerar rutas de aplicaciones, métodos HTTP, rutas y archivos fuente |
+| `nx stats` | - | muestra descargas públicas de PyPI y cifras GitHub para Nexy |
 | `nx telemetry` | - | mostrar, deshabilitar o habilitar eventos CLI anónimos (`status`, `disable`, `enable`) |
 | `nx skills` | - | agregar o actualizar las habilidades, `AGENTS.md` y `CLAUDE.md` para agentes de codificación |
 
@@ -32,6 +33,20 @@ nx routes
 ```
 
 Si no se encuentran rutas de aplicación, imprime `No routes found.`.
+
+## `nx stats`
+
+```bash
+nx stats
+nx stats --refresh
+nx stats --json
+```
+
+Imprime dos grupos de personajes públicos, cada uno con la hora en que fue recuperado. El primero proviene de [PyPI Stats](https://pypistats.org/packages/nexy): las descargas del paquete `nexy` del último día, semana, mes y 180 días, excluidos los mirrors. El segundo proviene de la API GitHub: las estrellas, bifurcaciones y problemas abiertos y solicitudes de extracción de `NexyPy/nexy`. Las solicitudes no contienen credenciales ni nada sobre su proyecto, y expiran después de 3 segundos.
+
+Las cifras se almacenan en caché durante una hora en `~/.nexy/stats.json`, por lo que las llamadas repetidas no llegan a las API públicas nuevamente (GitHub permite 60 solicitudes por hora sin un token). Cuando no se puede acceder a una fuente, el comando imprime sus últimas cifras almacenadas en caché con el motivo, o una línea simple que dice que la fuente no está disponible, y aún imprime la otra fuente. Siempre sale con el código 0.
+
+Ninguna fuente publica descargas por país y el comando no las adivina. Las descargas por versión necesitan una fuente autenticada: consulte el [panel de ClickPy](https://clickpy.clickhouse.com/dashboard/nexy). `nx stats` no es [telemetría](../guides/telemetry.md): solo lee los recuentos de repositorios y descargas públicas.
 
 ## `nx telemetry`
 
@@ -60,7 +75,7 @@ Ejecute `nx publish` desde un directorio de módulo con un `nx.toml` válido, un
 | `dev`, `start` | `--open`, `-o` | desactivado: abra el navegador en la dirección local una vez que el servidor responda |
 | `build` | `--check` | off: ejecuta ruff y mypy después de la compilación. |
 | `format` | `--check` | apagado - informar en lugar de reescribir |
-| `test` | `--client` | desactivado: también ejecuta vitest en lugar de pytest solo |
+| `test` | `--client` | off - también ejecuta vitest en lugar de pytest solo |
 | `test` | `--no-server` | activado: omita pytest cuando solo desee pruebas de clientes |
 | `new` | `--template`, `-t` | ninguno: clonar una plantilla registrada sin indicaciones |
 | `new` | `--no-agents` | agentes en - omitir `AGENTS.md` y las habilidades del agente |
@@ -69,7 +84,9 @@ Ejecute `nx publish` desde un directorio de módulo con un `nx.toml` válido, un
 | `add` | `--sha256` | ninguno: resumen esperado de un componente remoto; un desajuste aborta |
 | `add` | `--migrate` | off: ejecuta las migraciones que declara un módulo de registro |
 | `publish` | `--dry-run` | desactivado: validar y archivar sin cargar |
-| `publish` | `--registry` | `https://registry.nexypy.dev`: registro donde publicar |
+| `publish` | `--registry` | `https://registry.nexypy.dev`: registro para publicar |
+| `stats` | `--refresh` | desactivado: ignora el caché de una hora y recupera las cifras nuevamente |
+| `stats` | `--json` | desactivado: imprime las figuras como un objeto JSON |
 | `migrate` | `--init` | desactivado: escribe la configuración Alembic o Aerich |
 | `migrate` | `--upgrade`, `-u` | desactivado: aplica las migraciones en lugar de escribir una nueva |
 | `migrate` | `--message`, `-m` | vacío: nombre de la nueva revisión |
@@ -96,11 +113,11 @@ Guardar un archivo roto nunca detiene el servidor. Se informa un archivo `.py` c
   Fix it and save: the server keeps its last working version.
 ```
 
-Un archivo que se analiza pero falla cuando se carga la aplicación (una importación faltante, un error a nivel de módulo) se informa de la misma manera y `nx dev` espera su siguiente guardado; no se sirve nada hasta que la aplicación se carga nuevamente. Un guardado válido lee `nexy » update <file>` mientras el servidor se recarga. Los archivos Markdown fuera de `src/routes`, como `README.md`, no son páginas y no activan nada. `nx start` es más estricto: sale con el código 1 y no inicia nada si no se puede cargar un archivo de ruta o si `nx build` aún no ha creado el proyecto.
+Un archivo que se analiza pero falla cuando se carga la aplicación (una importación faltante, un error a nivel de módulo) se informa de la misma manera y `nx dev` espera su siguiente guardado; no se sirve nada hasta que la aplicación se carga nuevamente. Un guardado válido lee `nexy » update <file>` mientras el servidor se recarga. Los archivos Markdown fuera de `src/routes`, como `README.md`, no son páginas y no activan nada. `nx start` es más estricto: sale con el código 1 y no comienza nada si no se puede cargar un archivo de ruta o si `nx build` aún no ha creado el proyecto.
 
 ## Preguntas de `nx new`
 
-`nx new` pregunta, en este orden: enrutador basado en archivos, tipo de proyecto (web o API), enrutamiento del lado del cliente, marco del cliente, cómo diseñar la aplicación, alias de importación, ORM, base de datos y URL de la base de datos. Cada opción tiene una breve descripción y la actual está resaltada. Las preguntas que no aplican se omiten (un proyecto API no tiene marco ni estilo; al elegir **Sin base de datos** ya que el ORM omite la base de datos y la URL). Moverse con las teclas de flecha (o `j`/`k`, o un número), confirmar con `enter`, volver a la pregunta anterior con la tecla de flecha izquierda o `esc`, salir con `ctrl+c`.
+`nx new` pregunta, en este orden: enrutador basado en archivos, tipo de proyecto (web o API), enrutamiento del lado del cliente, marco del cliente, cómo diseñar la aplicación, alias de importación, ORM, base de datos y URL de la base de datos. Cada opción tiene una breve descripción y la actual está resaltada. Las preguntas que no se aplican se omiten (un proyecto API no tiene marco ni estilo; al elegir **Sin base de datos**, el ORM omite la base de datos y la URL). Moverse con las teclas de flecha (o `j`/`k`, o un número), confirmar con `enter`, volver a la pregunta anterior con la tecla de flecha izquierda o `esc`, salir con `ctrl+c`.
 
 | Pregunta | Opciones |
 |---|---|

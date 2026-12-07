@@ -18,6 +18,7 @@
 | `nx format` | `nx f` | 格式 Python（ruff）、JS/TS（更漂亮）、`.nexy` 文件 |
 | `nx test` | - | 运行 pytest； `--client` 添加 vitest |
 | `nx routes` | - | 列出应用程序路由、HTTP 方法、路径和源文件 |
+| `nx stats` | - | 显示 Nexy 的公开 PyPI 下载量和 GitHub 数据 |
 | `nx telemetry` | - | 显示、禁用或启用匿名 CLI 事件（`status`、`disable`、`enable`） |
 | `nx skills` | - | 添加或刷新编码代理的技能 `AGENTS.md` 和 `CLAUDE.md` |
 
@@ -32,6 +33,20 @@ nx routes
 ```
 
 如果没有找到应用程序路径，则打印 `No routes found.`。
+
+## `nx stats`
+
+```bash
+nx stats
+nx stats --refresh
+nx stats --json
+```
+
+打印两组公众人物，每组都有获取的时间。第一个来自 [PyPI Stats](https://pypistats.org/packages/nexy)：`nexy` 软件包最近一天、一周、一个月和 180 天的下载量，不包括镜像。第二个来自 GitHub API：`NexyPy/nexy` 的星号、分叉、开放问题和拉取请求。这些请求不包含任何凭据，也不包含任何与您的项目相关的信息，并且会在 3 秒后超时。
+
+这些数字在 `~/.nexy/stats.json` 中缓存一小时，因此重复调用不会再次访问公共 API（GitHub 允许每小时 60 个请求，无需令牌）。当无法访问某个源时，该命令会打印其最后缓存的数字以及原因，或者用一行简单的行说明该源不可用，并且仍然打印另一个源。它总是以代码 0 退出。
+
+这两个来源都没有发布每个国家/地区的下载量，并且该命令不会猜测它们。每个版本的下载需要经过身份验证的来源：请参阅 [ClickPy 仪表板 ](https://clickpy.clickhouse.com/dashboard/nexy)。 `nx stats` 不是 [遥测](../guides/telemetry.md)：它只读取公共下载和存储库计数。
 
 ## `nx telemetry`
 
@@ -60,7 +75,7 @@ nx telemetry enable
 | `dev`，`start` | `--open`，`-o` | off - 服务器应答后在本地地址上打开浏览器 |
 | `build` | `--check` | off - 构建后运行 ruff 和 mypy |
 | `format` | `--check` | off - 报告而不是重写 |
-| `test` | `--client` | off - 也运行 vitest 而不是单独运行 pytest |
+| `test` | `--client` | off - 还运行 vitest 而不是单独运行 pytest |
 | `test` | `--no-server` | on - 当您只想进行客户端测试时跳过 pytest |
 | `new` | `--template`，`-t` | none - 克隆注册模板而不提示 |
 | `new` | `--no-agents` | 特工 - 跳过 `AGENTS.md` 和特工技能 |
@@ -70,13 +85,15 @@ nx telemetry enable
 | `add` | `--migrate` | off - 运行注册表模块声明的迁移 |
 | `publish` | `--dry-run` | off：验证并存档而不上传 |
 | `publish` | `--registry` | `https://registry.nexypy.dev`：要发布到的注册表 |
+| `stats` | `--refresh` | off：忽略一小时缓存并再次获取数据 |
+| `stats` | `--json` | off：将数字打印为一个 JSON 对象 |
 | `migrate` | `--init` | off - 写入 Alembic 或 Aerich 设置 |
 | `migrate` | `--upgrade`，`-u` | off - 应用迁移而不是编写新迁移 |
 | `migrate` | `--message`，`-m` | 空 - 新修订的名称 |
 
 ## 输出
 
-长步骤（安装包、编译、捆绑）会显示一个旋转器，其中包含经过的时间和命令打印的最后一行，然后留下一行，如 uv 所做的那样：`Synced .venv with uv in 1.4s`。一组步骤（`nx new` 的安装）还显示进度条和已完成的步骤数 `2/5`。失败的步骤是 `error:` 行及其原因 `cause: exit 1 after 2.1s`，后跟命令输出的最后几行，而不是隐藏它。需要注意的内容是 `warning: ...`，以及接下来要做什么 `hint: ...`。开发日志对于请求读取 `GET » /about 200 in 12ms`，对于 Vite 读取 `vite » ...`。
+长步骤（安装包、编译、捆绑）会显示一个旋转器，其中包含经过的时间和命令打印的最后一行，然后留下一行，如 uv 所做的那样：`Synced .venv with uv in 1.4s`。一组步骤（`nx new` 的安装）还显示进度条和已完成步骤的数量 `2/5`。失败的步骤是 `error:` 行及其原因 `cause: exit 1 after 2.1s`，后跟命令输出的最后几行，而不是隐藏它。需要注意的内容是 `warning: ...`，以及接下来要做什么 `hint: ...`。开发日志对于请求读取 `GET » /about 200 in 12ms`，对于 Vite 读取 `vite » ...`。
 
 ## `nx dev` 运行时出错
 
@@ -96,7 +113,7 @@ nx telemetry enable
   Fix it and save: the server keeps its last working version.
 ```
 
-当应用程序加载时解析但失败的文件（缺少导入、模块级别的错误）会以相同的方式报告，并且 `nx dev` 等待您的下一次保存；在应用程序再次加载之前不会提供任何服务。当服务器重新加载时，有效的保存读取 `nexy » update <file>`。 `src/routes` 之外的 Markdown 文件，例如 `README.md`，不是页面，不会触发任何内容。 `nx start` 更严格：如果无法加载路由文件或 `nx build` 尚未构建项目，它会以代码 1 退出，并且不启动任何内容。
+当应用程序加载时解析但失败的文件（缺少导入、模块级别的错误）会以相同的方式报告，并且 `nx dev` 等待您的下一次保存；在应用程序再次加载之前不会提供任何服务。当服务器重新加载时，有效的保存读取 `nexy » update <file>`。 `src/routes` 之外的 Markdown 文件（例如 `README.md`）不是页面，不会触发任何内容。 `nx start` 更严格：如果无法加载路由文件或 `nx build` 尚未构建项目，它会以代码 1 退出，并且不启动任何内容。
 
 ## `nx new` 的问题
 
