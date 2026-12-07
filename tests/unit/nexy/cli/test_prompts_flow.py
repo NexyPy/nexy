@@ -177,6 +177,11 @@ class TestGoingBack:
         config, _ = _run(monkeypatch, answers)
         assert config["database"] == "mysql"
 
+    def test_back_from_the_ai_tools_question_goes_to_the_url(self, monkeypatch):
+        answers = [*WEB, "SQLModel", "sqlite", "x", BACK, "y"]
+        config, _ = _run(monkeypatch, answers)
+        assert config["db_url"] == "y"
+
     def test_back_over_a_question_that_was_skipped_goes_further_back(self, monkeypatch):
         # An API project skips client routing: back from the ORM lands on the project type.
         answers = [True, "api", BACK, "api", "None"]
