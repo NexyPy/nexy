@@ -354,7 +354,7 @@ def print_success_message(
 
 def _print_like_nexy() -> None:
     """Invite the developer to follow the project, once the project is ready."""
-    console.print("\n" + t("init.like_nexy", "Like Nexy"))
+    console.print("\n" + t("init.like_nexy", "Like Nexy") + "\n")
     for label, url in _COMMUNITY_LINKS:
         launcher.entry(label, url, style="cyan")
 
