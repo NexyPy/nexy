@@ -62,7 +62,7 @@ class StringTransform:
             return f"{segment[1:-1].replace('-', '_')}_dynamic_param"
         if segment.startswith("(") and segment.endswith(")"):
             return f"{segment[1:-1]}_group"
-        return segment.replace("-", "_")
+        return segment.lstrip(".").replace(".", "_").replace("-", "_")
 
     @staticmethod
     def normalize_route_path_for_namespace(path: str) -> str:
@@ -88,7 +88,7 @@ class StringTransform:
             stem = re.sub(r"\[\.\.\.([^\]]+)\]", r"\1", stem)
             stem = re.sub(r"\[([^\]]+)\]", r"\1", stem)
             stem = f"{stem}_catch_all"
-        return f"{stem.replace('-', '_')}.{ext}"
+        return f"{stem.replace('-', '_').replace('.', '_')}.{ext}"
 
     def get_component_name(self, pathname: str) -> str:
         segment = pathname.split("/")[-1]
@@ -96,13 +96,13 @@ class StringTransform:
             cleaned = re.sub(r"\[\[\.\.\.([^\]]+)\]\]", r"\1", segment)
             cleaned = re.sub(r"\[\.\.\.([^\]]+)\]", r"\1", cleaned)
             cleaned = re.sub(r"\[([^\]]+)\]", r"\1", cleaned)
-            cleaned = cleaned.replace("-", "_")
+            cleaned = cleaned.replace("-", "_").replace(".", "_")
             if not cleaned:
                 return ""
             first = cleaned[0].capitalize()
             return f"{first}{cleaned[1:]}_catch_all"
         if not segment:
             return ""
-        segment = segment.replace("-", "_")
+        segment = segment.replace("-", "_").replace(".", "_")
         first_letter = segment[0].capitalize()
         return first_letter + segment[1:]

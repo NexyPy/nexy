@@ -19,6 +19,7 @@ mistake.
 | `src/routes/visit.nexy` | `/visit` | yes |
 | `src/routes/menu/[slug].nexy` | `/menu/rye` | no: Nexy cannot know the values of `[slug]` |
 | `src/routes/api/hours.py` | `/api/hours` | no: it answers JSON, not a page |
+| `src/routes/.well-known/security.txt.py` | `/.well-known/security.txt` | no: plain text metadata |
 | `src/routes/notfound.nexy` | any other address | no |
 
 To list the page of each bake too, write your own: a `public/sitemap.xml`, or a route at
