@@ -44,7 +44,7 @@ path: prop[str]
 
 ## Segmentos abrangentes opcionais
 
-`docs/[[...path]].nexy` corresponde a zero ou mais segmentos de URL. Ao contrário de `[...path]`, também corresponde ao URL pai quando nenhum segmento adicional é fornecido.
+`docs/[[...path]].nexy` serve `/docs/{path:path}` no servidor, assim como `[...path]`. Ambas as formas têm o mesmo comportamento de correspondência no servidor.
 
 ```nexy filename="src/routes/docs/[[...path]].nexy"
 ---
@@ -53,11 +53,15 @@ path: prop[str]
 <pre>{{ path }}</pre>
 ```
 
-`/docs` dá `path == ""`.
+Para ambas as formas, no servidor:
 
-`/docs/a/b/c` dá `path == "a/b/c"`.
+- `/docs` redireciona para `/docs/` com um status `307`.
+- `/docs/` dá `path == ""`.
+- `/docs/a/b/c` dá `path == "a/b/c"`.
 
-Use um pega-tudo opcional quando a mesma página precisar veicular seu URL pai e URLs aninhados.
+A diferença está na correspondência de rotas do lado do cliente: `[[...path]]` corresponde a zero ou mais segmentos de URL restantes, enquanto `[...path]` requer pelo menos um.
+
+Use um segmento abrangente opcional quando a navegação do lado do cliente precisar corresponder ao URL pai e aos URLs aninhados. Consulte [Vinculando e navegando](../navigation/linking-and-navigating.md).
 
 ## Grupos de rotas
 

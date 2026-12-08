@@ -44,7 +44,7 @@ path: prop[str]
 
 ## Segments fourre-tout en option
 
-`docs/[[...path]].nexy` correspond à zéro ou plusieurs segments d'URL. Contrairement à `[...path]`, il correspond également à l'URL parent lorsqu'aucun segment supplémentaire n'est fourni.
+`docs/[[...path]].nexy` sert `/docs/{path:path}` sur le serveur, tout comme `[...path]`. Les deux formes ont le même comportement de correspondance côté serveur.
 
 ```nexy filename="src/routes/docs/[[...path]].nexy"
 ---
@@ -53,11 +53,15 @@ path: prop[str]
 <pre>{{ path }}</pre>
 ```
 
-`/docs` donne `path == ""`.
+Pour les deux formes, sur le serveur :
 
-`/docs/a/b/c` donne `path == "a/b/c"`.
+- `/docs` redirige vers `/docs/` avec un statut `307`.
+- `/docs/` donne `path == ""`.
+- `/docs/a/b/c` donne `path == "a/b/c"`.
 
-Utilisez un fourre-tout facultatif lorsque la même page doit diffuser à la fois son URL parent et ses URL imbriquées.
+La différence réside dans la correspondance de route côté client : `[[...path]]` correspond à zéro ou plusieurs segments d'URL restants, tandis que `[...path]` en nécessite au moins un.
+
+Utilisez un fourre-tout optionnel lorsque la navigation côté client doit correspondre à la fois à l’URL parent et aux URL imbriquées. Voir [Liens et navigation](../navigation/linking-and-navigating.md).
 
 ## Groupes d'itinéraires
 

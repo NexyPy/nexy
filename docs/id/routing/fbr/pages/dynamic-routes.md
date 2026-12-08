@@ -44,7 +44,7 @@ path: prop[str]
 
 ## Segmen umum opsional
 
-`docs/[[...path]].nexy` cocok dengan nol atau lebih segmen URL. Berbeda dengan `[...path]`, ini juga cocok dengan URL induk bila tidak ada segmen tambahan yang disediakan.
+`docs/[[...path]].nexy` melayani `/docs/{path:path}` di server, sama seperti `[...path]`. Kedua bentuk memiliki perilaku pencocokan sisi server yang sama.
 
 ```nexy filename="src/routes/docs/[[...path]].nexy"
 ---
@@ -53,11 +53,15 @@ path: prop[str]
 <pre>{{ path }}</pre>
 ```
 
-`/docs` memberi `path == ""`.
+Untuk kedua bentuk, di server:
 
-`/docs/a/b/c` memberi `path == "a/b/c"`.
+- `/docs` dialihkan ke `/docs/` dengan status `307`.
+- `/docs/` memberi `path == ""`.
+- `/docs/a/b/c` memberi `path == "a/b/c"`.
 
-Gunakan opsi catch-all ketika halaman yang sama perlu menyajikan URL induk dan URL bertumpuk.
+Perbedaannya terletak pada pencocokan rute sisi klien: `[[...path]]` cocok dengan nol atau lebih segmen URL yang tersisa, sedangkan `[...path]` memerlukan setidaknya satu.
+
+Gunakan segmen umum opsional ketika navigasi sisi klien harus cocok dengan URL induk dan URL bertingkat. Lihat [Menautkan dan menavigasi](../navigation/linking-and-navigating.md).
 
 ## Grup rute
 

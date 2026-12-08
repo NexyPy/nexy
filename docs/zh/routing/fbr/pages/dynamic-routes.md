@@ -44,7 +44,7 @@ path: prop[str]
 
 ## 可选的 catch-all 路由段
 
-`docs/[[...path]].nexy` 匹配零个或多个 URL 段。与 `[...path]` 不同，当未提供其他段时，它也会匹配父 URL。
+`docs/[[...path]].nexy` 在服务器上提供 `/docs/{path:path}`，就像 `[...path]` 一样。两种形式具有相同的服务器端匹配行为。
 
 ```nexy filename="src/routes/docs/[[...path]].nexy"
 ---
@@ -53,11 +53,15 @@ path: prop[str]
 <pre>{{ path }}</pre>
 ```
 
-`/docs` 给出 `path == ""`。
+对于这两种形式，在服务器上：
 
-`/docs/a/b/c` 给出 `path == "a/b/c"`。
+- `/docs` 重定向到 `/docs/`，状态为 `307`。
+- `/docs/` 给出 `path == ""`。
+- `/docs/a/b/c` 给出 `path == "a/b/c"`。
 
-当同一页面需要同时提供其父 URL 和嵌套 URL 时，请使用可选的 catch-all。
+区别在于客户端路由匹配：`[[...path]]` 匹配零个或多个剩余 URL 段，而 `[...path]` 需要至少一个。
+
+当客户端导航需要匹配父 URL 和嵌套 URL 时，请使用可选的 catch-all。请参阅[链接和导航](../navigation/linking-and-navigating.md)。
 
 ## 路由组
 

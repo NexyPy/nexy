@@ -48,8 +48,8 @@ path: prop[str]
 
 ## Optional catch-all segments
 
-`docs/[[...path]].nexy` matches zero or more URL segments. Unlike `[...path]`,
-it also matches the parent URL when no additional segments are provided.
+`docs/[[...path]].nexy` serves `/docs/{path:path}` on the server, just like `[...path]`.
+Both forms have the same server-side matching behaviour.
 
 ```nexy filename="src/routes/docs/[[...path]].nexy"
 ---
@@ -58,11 +58,17 @@ path: prop[str]
 <pre>{{ path }}</pre>
 ```
 
-`/docs` gives `path == ""`.
+For both forms, on the server:
 
-`/docs/a/b/c` gives `path == "a/b/c"`.
+- `/docs` redirects to `/docs/` with a `307` status.
+- `/docs/` gives `path == ""`.
+- `/docs/a/b/c` gives `path == "a/b/c"`.
 
-Use an optional catch-all when the same page needs to serve both its parent URL and nested URLs.
+The difference is in client-side route matching: `[[...path]]` matches zero or more remaining
+URL segments, while `[...path]` requires at least one.
+
+Use an optional catch-all when client-side navigation needs to match both the parent URL and
+nested URLs. See [Linking and navigating](../navigation/linking-and-navigating.md).
 
 ## Route groups
 
