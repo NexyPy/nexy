@@ -95,10 +95,15 @@ Sitemap: https://example.com/sitemap.xml
 Your own file always wins, and Nexy never overwrites it:
 
 - `public/robots.txt` or `public/sitemap.xml` is served as it is, the way every file of `public/` is;
-- a route of the project at `/robots.txt` or `/sitemap.xml` keeps its path.
+- a route of the project at `/robots.txt` or `/sitemap.xml` (such as `src/routes/robots.txt.py`,
+  `src/routes/robots.txt.nexy`, or `src/routes/sitemap.xml.py`) keeps its path, overrides the
+  generated route, and stays out of `/sitemap.xml` itself;
+- well-known paths under `src/routes/.well-known/` (such as
+  `src/routes/.well-known/security.txt.py` for `/.well-known/security.txt`) are discovered and
+  served like any other dotted route.
 
-Write your own sitemap for the pages `static_params()` cannot list, such as a controller route with a
-path parameter.
+Write your own sitemap for the pages `static_params()` cannot list, such as a controller route with
+a path parameter.
 
 ## Next steps
 
