@@ -34,7 +34,7 @@ def _report_failure(failure: Exception, created: Path | None) -> typer.Exit:
     return typer.Exit(code=1)
 
 
-def _scaffold(project_name: str, template: str | None, agents: bool) -> None:
+def _scaffold(project_name: str, template: str | None, agents: bool | None) -> None:
     """Create the project in its own folder, without the banner `new` already printed."""
     InitProject().run(
         template=template,
@@ -58,8 +58,8 @@ def new(
             "Initialize from a registered template (e.g. web-fbr-react).",
         ),
     ),
-    agents: bool = typer.Option(
-        True,
+    agents: bool | None = typer.Option(
+        None,
         "--agents/--no-agents",
         help=t("cli.new.help_agents", "Add AGENTS.md and the skills for coding agents."),
     ),
