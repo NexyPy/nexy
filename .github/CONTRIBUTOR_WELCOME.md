@@ -10,6 +10,7 @@ To get started:
 Nexy is a young project, and its community is how it grows. If you like what you see:
 
 - leave a star on the repository;
+- join the Discord server: https://discord.gg/WabKq4hZJ
 - follow Nexy on LinkedIn: https://www.linkedin.com/company/nexy-dev/
 - join the community on Reddit: https://www.reddit.com/r/nexyframework/
 - invite people around you who could try Nexy, test it or contribute.
