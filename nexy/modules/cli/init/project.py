@@ -29,7 +29,7 @@ class InitProject:
         project_dir: str | None = None,
         command: str = "init",
         show_title: bool = True,
-        agents: bool = True,
+        agents: bool | None = None,
     ) -> None:
         """Main execution flow for project initialization."""
         dest = self._destination(project_dir)
@@ -40,7 +40,8 @@ class InitProject:
             self._from_template(template, dest, agents)
             return
         config = ProjectPrompter().ask_all()
-        config["agents"] = agents
+        if agents is not None:
+            config["agents"] = agents
         tui.transcript.erase_all()
         initialize_from_template(TemplateResolver.resolve(config), dest, config)
 
@@ -52,7 +53,7 @@ class InitProject:
         return dest
 
     @staticmethod
-    def _from_template(template: str, dest: Path, agents: bool = True) -> None:
+    def _from_template(template: str, dest: Path, agents: bool | None = None) -> None:
         """Render the starter shipped in the package, with the config the prompts would give.
 
         A framework name such as `web-fbr-vue` is `web-fbr` with Vue: the repository no longer
@@ -60,7 +61,7 @@ class InitProject:
         """
         template_source(template)  # an unknown name is refused here
         config: dict[str, Any] = TemplateResolver.config_for(template)
-        config["agents"] = agents
+        config["agents"] = True if agents is None else agents
         initialize_from_template(TemplateResolver.resolve(config), dest, config)
 
     def _ensure_ready(self, dest: Path, project_dir: str | None) -> None:

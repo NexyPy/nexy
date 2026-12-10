@@ -74,3 +74,22 @@ def test_a_named_template_renders_the_starter_of_the_package(name, tmp_path, mon
     config = {**TemplateResolver.config_for(name), "agents": False}
     expected = [((TemplateResolver.resolve(config), tmp_path, config), {})]
     assert _rendered_by_name(name, tmp_path, monkeypatch) == expected
+
+
+@pytest.mark.parametrize(("flag", "expected"), [(False, False), (None, True)])
+def test_the_agents_flag_overrides_the_questionnaire(flag, expected, tmp_path, monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    from nexy.modules.cli.init import project as project_module
+
+    monkeypatch.setattr(project_module.ProjectPrompter, "ask_all", lambda _self: {"agents": True})
+    monkeypatch.setattr(
+        project_module, "tui", SimpleNamespace(transcript=SimpleNamespace(erase_all=lambda: None))
+    )
+    monkeypatch.setattr(project_module.TemplateResolver, "resolve", lambda _config: "starter")
+    seen: list[dict] = []
+    monkeypatch.setattr(
+        project_module, "initialize_from_template", lambda *args: seen.append(args[2])
+    )
+    InitProject().run(project_dir=str(tmp_path), show_title=False, agents=flag)
+    assert seen[0]["agents"] is expected

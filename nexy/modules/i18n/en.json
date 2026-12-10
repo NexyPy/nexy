@@ -151,6 +151,7 @@
     "alias_invalid": "Use @, ~, # or $, optionally followed by letters (for example ~ or @app).",
     "already": "Project already initialized here",
     "ask": {
+      "agents": "Do you code with AI tools (Claude, OpenCode, ...)?",
       "alias": "Import alias",
       "alias_customize": "Customize the import alias?",
       "client_component": "Would you like to use a client component?",
@@ -174,6 +175,8 @@
     },
     "git_restore": "could not restore previous .git",
     "hint": {
+      "agents_yes": "AGENTS.md and the skills are added to the project",
+      "agents_no": "no AGENTS.md, no skills",
       "alias_custom": "choose another prefix, such as ~ or #",
       "alias_default": "@/components/... points to src/",
       "api": "JSON endpoints only, no pages",
