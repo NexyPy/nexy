@@ -42,6 +42,27 @@ path: prop[str]
 
 `/docs/a/b/c` donne `path == "a/b/c"`.
 
+## Segments fourre-tout en option
+
+`docs/[[...path]].nexy` sert `/docs/{path:path}` sur le serveur, tout comme `[...path]`. Les deux formes ont le même comportement de correspondance côté serveur.
+
+```nexy filename="src/routes/docs/[[...path]].nexy"
+---
+path: prop[str]
+---
+<pre>{{ path }}</pre>
+```
+
+Pour les deux formes, sur le serveur :
+
+- `/docs` redirige vers `/docs/` avec un statut `307`.
+- `/docs/` donne `path == ""`.
+- `/docs/a/b/c` donne `path == "a/b/c"`.
+
+La différence réside dans la correspondance de route côté client : `[[...path]]` correspond à zéro ou plusieurs segments d'URL restants, tandis que `[...path]` en nécessite au moins un.
+
+Utilisez un fourre-tout optionnel lorsque la navigation côté client doit correspondre à la fois à l’URL parent et aux URL imbriquées. Voir [Liens et navigation](../navigation/linking-and-navigating.md).
+
 ## Groupes d'itinéraires
 
 Un répertoire entre parenthèses organise les fichiers sans apparaître dans l'URL. Il participe toujours à l'[héritage](../inheritance.md) : ses `layout.*` et `dependencies.py` s'appliquent à ce qui est à l'intérieur.

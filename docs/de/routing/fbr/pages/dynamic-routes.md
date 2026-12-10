@@ -42,6 +42,27 @@ path: prop[str]
 
 `/docs/a/b/c` ergibt `path == "a/b/c"`.
 
+## Optionale Catch-All-Segmente
+
+`docs/[[...path]].nexy` bedient `/docs/{path:path}` auf dem Server, genau wie `[...path]`. Beide Formen haben das gleiche serverseitige Matching-Verhalten.
+
+```nexy filename="src/routes/docs/[[...path]].nexy"
+---
+path: prop[str]
+---
+<pre>{{ path }}</pre>
+```
+
+Für beide Formen auf dem Server:
+
+- `/docs` leitet zu `/docs/` mit dem Status `307` weiter.
+- `/docs/` ergibt `path == ""`.
+- `/docs/a/b/c` ergibt `path == "a/b/c"`.
+
+Der Unterschied besteht im clientseitigen Routenabgleich: `[[...path]]` stimmt mit null oder mehr verbleibenden URL-Segmenten überein, während `[...path]` mindestens eines erfordert.
+
+Verwenden Sie ein optionales Catch-All, wenn die clientseitige Navigation sowohl mit der übergeordneten URL als auch mit verschachtelten URLs übereinstimmen muss. Siehe [Verknüpfen und Navigieren](../navigation/linking-and-navigating.md).
+
 ## Routengruppen
 
 Ein Verzeichnis in Klammern organisiert Dateien, die nicht in der URL erscheinen. Es nimmt immer noch an der [Vererbung](../inheritance.md) teil: seine `layout.*` und `dependencies.py` gelten für das, was sich darin befindet.
