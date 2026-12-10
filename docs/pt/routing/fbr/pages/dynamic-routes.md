@@ -42,6 +42,27 @@ path: prop[str]
 
 `/docs/a/b/c` dá `path == "a/b/c"`.
 
+## Segmentos abrangentes opcionais
+
+`docs/[[...path]].nexy` serve `/docs/{path:path}` no servidor, assim como `[...path]`. Ambas as formas têm o mesmo comportamento de correspondência no servidor.
+
+```nexy filename="src/routes/docs/[[...path]].nexy"
+---
+path: prop[str]
+---
+<pre>{{ path }}</pre>
+```
+
+Para ambas as formas, no servidor:
+
+- `/docs` redireciona para `/docs/` com um status `307`.
+- `/docs/` dá `path == ""`.
+- `/docs/a/b/c` dá `path == "a/b/c"`.
+
+A diferença está na correspondência de rotas do lado do cliente: `[[...path]]` corresponde a zero ou mais segmentos de URL restantes, enquanto `[...path]` requer pelo menos um.
+
+Use um segmento abrangente opcional quando a navegação do lado do cliente precisar corresponder ao URL pai e aos URLs aninhados. Consulte [Vinculando e navegando](../navigation/linking-and-navigating.md).
+
 ## Grupos de rotas
 
 Um diretório entre parênteses organiza os arquivos sem aparecer na URL. Ele ainda participa da [herança](../inheritance.md): seus `layout.*` e `dependencies.py` aplicam-se ao que está dentro.

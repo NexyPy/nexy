@@ -42,6 +42,27 @@ path: prop[str]
 
 `/docs/a/b/c` memberi `path == "a/b/c"`.
 
+## Segmen umum opsional
+
+`docs/[[...path]].nexy` melayani `/docs/{path:path}` di server, sama seperti `[...path]`. Kedua bentuk memiliki perilaku pencocokan sisi server yang sama.
+
+```nexy filename="src/routes/docs/[[...path]].nexy"
+---
+path: prop[str]
+---
+<pre>{{ path }}</pre>
+```
+
+Untuk kedua bentuk, di server:
+
+- `/docs` dialihkan ke `/docs/` dengan status `307`.
+- `/docs/` memberi `path == ""`.
+- `/docs/a/b/c` memberi `path == "a/b/c"`.
+
+Perbedaannya terletak pada pencocokan rute sisi klien: `[[...path]]` cocok dengan nol atau lebih segmen URL yang tersisa, sedangkan `[...path]` memerlukan setidaknya satu.
+
+Gunakan segmen umum opsional ketika navigasi sisi klien harus cocok dengan URL induk dan URL bertingkat. Lihat [Menautkan dan menavigasi](../navigation/linking-and-navigating.md).
+
 ## Grup rute
 
 Direktori dalam tanda kurung mengatur file tanpa muncul di URL. Ia masih mengambil bagian dalam [warisan](../inheritance.md): `layout.*` dan `dependencies.py` berlaku pada apa yang ada di dalamnya.
