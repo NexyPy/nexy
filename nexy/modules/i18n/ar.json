@@ -97,7 +97,9 @@
     },
     "took": "في {duration}",
     "init": {
-      "failed": "تعذّرت تهيئة المشروع"
+      "failed": "تعذّرت تهيئة المشروع",
+      "python_unsupported": "إصدار Python {current} غير مدعوم. المطلوب: {required}.",
+      "python_install": "نفّذ: uv python install {minimum}"
     }
   },
   "dev": {

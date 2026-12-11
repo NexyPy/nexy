@@ -97,7 +97,9 @@
     },
     "took": "in {duration}",
     "init": {
-      "failed": "Das Projekt konnte nicht initialisiert werden"
+      "failed": "Das Projekt konnte nicht initialisiert werden",
+      "python_unsupported": "Python {current} wird nicht unterstützt. Erforderlich: {required}.",
+      "python_install": "Ausführen: uv python install {minimum}"
     }
   },
   "dev": {

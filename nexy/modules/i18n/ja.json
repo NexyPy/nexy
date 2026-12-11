@@ -97,7 +97,9 @@
     },
     "took": "({duration})",
     "init": {
-      "failed": "プロジェクトを初期化できませんでした"
+      "failed": "プロジェクトを初期化できませんでした",
+      "python_unsupported": "Python {current} はサポートされていません。必要なバージョン: {required}。",
+      "python_install": "実行: uv python install {minimum}"
     }
   },
   "dev": {
