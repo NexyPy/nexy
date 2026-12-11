@@ -16,6 +16,8 @@ def init() -> None:
     except KeyboardInterrupt:
         print()
         sys.exit(130)
+    except typer.Exit:
+        raise
     except Exception as failure:
         cause = escape(str(failure)) or type(failure).__name__
         error(t("cli.init.failed", "Could not initialize the project"), cause=cause)
