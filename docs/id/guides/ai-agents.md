@@ -11,7 +11,7 @@ Sebuah proyek yang dibuat dengan `nx new` membawa aturan yang dibutuhkan agen pe
 | `.agents/skills/` | Codex, OpenCode | keterampilan |
 | `.claude/skills/` | Claude Code, OpenCode | keterampilan yang sama |
 
-`AGENTS.md` pendek dan disesuaikan. Proyek Vue yang dirutekan klien berbunyi "dirutekan klien, Vue, ditata dengan Tailwind"; sebuah proyek API diberitahu bahwa tidak ada tampilan. Hanya keterampilan yang sesuai yang disalin: proyek React mendapat keterampilan `nexy-react` dan tidak ada Vue, proyek server mendapat keterampilan `.nexy` dan Markdown, proyek API tidak mendapat keterampilan tentang tampilan.
+`AGENTS.md` pendek dan disesuaikan. Proyek Vue yang dirutekan klien berbunyi "dirutekan klien, Vue, ditata dengan Tailwind"; sebuah proyek API diberitahu bahwa tidak ada tampilan. Hanya keterampilan yang cocok yang disalin: proyek React mendapat `nexy-react` dan tidak ada keterampilan Vue, proyek server mendapat keterampilan halaman, proyek API tidak mendapat keterampilan tentang tampilan.
 
 Untuk melewati semuanya, buat proyek dengan `nx new --no-agents`.
 
@@ -19,20 +19,17 @@ Untuk melewati semuanya, buat proyek dengan `nx new --no-agents`.
 
 | Keterampilan | Meliputi |
 |---|---|
-| `nexy-principles` | urutan kerja, aturan kode, aturan penulisan |
-| `nexy-ux-audit` | pengalaman dan audit arsitektur informasi untuk dijalankan sebelum tampilan apa pun |
+| `nexy-principles` | urutan kerja, aturan kode, aturan penulisan, audit UX, loop pengujian |
 | `nexy-project` | mode, folder, konvensi file, konfigurasi, perintah |
-| `nexy-file` | `.nexy` halaman, props, kait, pulau |
-| `nexy-markdown` | `.md` dan `.mdx` konten |
+| `nexy-pages` | `.nexy` halaman, props, kait, pulau, dan `.md`/`.mdx` konten |
 | `nexy-react`, `nexy-preact`, `nexy-solid`, `nexy-vue`, `nexy-svelte` | kode idiomatik untuk kerangka klien |
 | `nexy-styling` | Tailwind, UnoCSS atau CSS biasa, dan token desain |
 | `nexy-backend` | Penangan API, tindakan, WebSocket, ISR, middleware |
 | `nexy-modular` | pengontrol, modul, injeksi, dan pelindung router modular |
 | `nexy-security` | dependensi, input, sesi, otorisasi, rahasia |
-| `nexy-testing` | loop tes pertama dan gerbang |
 | `nexy-framework-dev` | mengubah Nexy itu sendiri, bukan proyek yang dibangun dengan Nexy |
 
-Aturan yang mereka terapkan: mengaudit pengalaman sebelum membuat tampilan, menulis tes yang gagal terlebih dahulu, satu fungsi melakukan satu perawatan, satu kelas membawa satu niat, satu folder menampung satu set niat terkait, tanpa emoji, ikon SVG asli, teks biasa yang ditulis untuk orang, dan tidak ada skrip DOM tulisan tangan di React, Vue, Svelte, Solid atau Preact.
+Aturan yang mereka terapkan: mengaudit pengalaman sebelum membuat tampilan, menulis pengujian yang gagal terlebih dahulu, satu fungsi melakukan satu perawatan, satu kelas membawa satu tujuan, satu folder menampung satu set tujuan terkait, tanpa emoji, ikon SVG asli, teks biasa yang ditulis untuk orang, dan tidak ada skrip DOM tulisan tangan di React, Vue, Svelte, Solid atau Preact.
 
 ## Tambahkan mereka ke proyek yang sudah ada
 
@@ -42,9 +39,9 @@ nx skills
 
 Jalankan di root proyek. Bunyinya `nexyconfig.py` dan `package.json` untuk menemukan tumpukan, menyalin keterampilan yang cocok, dan menulis `AGENTS.md` dan `CLAUDE.md` ketika hilang.
 
-Itu tidak pernah menimpa file yang Anda tulis: `AGENTS.md` atau `CLAUDE.md` yang ada disimpan, dan perintah memberitahu Anda demikian. Tambahkan daftar keahlian ke file Anda sendiri dengan tangan jika Anda menginginkannya di sana. Keterampilan Anda sendiri dalam `.claude/skills/` atau `.agents/skills/` dibiarkan saja; hanya skill `nexy-*` yang disegarkan.
+Itu tidak pernah menimpa file yang Anda tulis: `AGENTS.md` atau `CLAUDE.md` yang ada disimpan, dan perintah memberitahu Anda demikian. Tambahkan daftar keahlian ke file Anda sendiri dengan tangan jika Anda menginginkannya di sana. Keterampilan Anda sendiri di `.claude/skills/` atau `.agents/skills/` dibiarkan saja; hanya skill `nexy-*` yang disegarkan.
 
-Jalankan `nx skills` lagi setelah Anda memutakhirkan Nexy untuk menyegarkan salinannya, dan komit hasilnya sehingga seluruh tim membagikannya.
+Jalankan `nx skills` lagi setelah Anda memutakhirkan Nexy untuk menyegarkan salinan, dan komit hasilnya sehingga seluruh tim membagikannya.
 
 ## Bagaimana agen menemukannya
 
