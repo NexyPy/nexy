@@ -41,7 +41,7 @@ def _work_order(profile: Profile) -> list[str]:
     steps = ["Write the failing test, then the least code that passes."]
     if profile.kind != "api":
         steps.insert(
-            0, "If the change has a view, audit the experience first: load `nexy-ux-audit`."
+            0, "If the change has a view, audit the experience first: see `nexy-principles`."
         )
     steps.append("Run `nx check`, `nx test` and `nx build`, and report what they print.")
     return [f"{number}. {step}" for number, step in enumerate(steps, 1)]

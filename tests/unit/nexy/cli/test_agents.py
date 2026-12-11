@@ -21,7 +21,6 @@ ALWAYS = {
     "nexy-principles",
     "nexy-project",
     "nexy-backend",
-    "nexy-testing",
     "nexy-security",
 }
 
@@ -47,24 +46,24 @@ class TestSelection:
         chosen = set(select_skills(_profile("vue")))
         assert "nexy-vue" in chosen and "nexy-react" not in chosen
 
-    def test_a_client_routed_project_has_no_nexy_pages(self):
+    def test_a_client_routed_project_has_no_page_skill(self):
         chosen = set(select_skills(_profile("react")))
-        assert "nexy-file" not in chosen and "nexy-markdown" not in chosen
+        assert "nexy-pages" not in chosen
 
-    def test_a_server_project_gets_the_page_skills(self):
+    def test_a_server_project_gets_the_page_skill(self):
         chosen = set(select_skills(_profile("none", client_routed=False)))
-        assert {"nexy-file", "nexy-markdown"} <= chosen
+        assert "nexy-pages" in chosen
 
     def test_a_server_project_with_islands_gets_the_framework_skill_too(self):
         chosen = set(select_skills(_profile("react", client_routed=False)))
-        assert {"nexy-file", "nexy-react"} <= chosen
+        assert {"nexy-pages", "nexy-react"} <= chosen
 
     def test_an_api_project_has_no_view_skills(self):
         chosen = set(select_skills(_profile("none", client_routed=False, kind="api")))
         assert chosen == ALWAYS
 
-    def test_a_project_with_views_gets_the_experience_audit_and_styling(self):
-        assert {"nexy-ux-audit", "nexy-styling"} <= set(select_skills(_profile()))
+    def test_a_project_with_views_gets_styling(self):
+        assert "nexy-styling" in select_skills(_profile())
 
 
 class TestModularRouter:
@@ -137,7 +136,7 @@ class TestInstall:
     def test_an_api_project_is_not_told_to_audit_views(self, tmp_path):
         install_agent_files(tmp_path, _profile("none", False, "tailwind", "api"))
         text = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
-        assert "nexy-ux-audit" not in text
+        assert "audit" not in text.lower()
 
 
 class TestNeverClobber:

@@ -84,9 +84,10 @@ def test_every_marker_of_a_skill_is_known_and_closed(path):
     )
 
 
-def test_a_project_without_nexy_files_gets_no_nexy_file_skill(tmp_path):
+def test_a_project_without_nexy_files_gets_the_page_skill_without_its_nexy_part(tmp_path):
     _installed_text(tmp_path, "server-react-tsx")
-    assert not (tmp_path / ".agents/skills/nexy-file").exists()
+    pages = (tmp_path / ".agents/skills/nexy-pages/SKILL.md").read_text(encoding="utf-8")
+    assert "Markdown and MDX" in pages and ".nexy" not in pages
 
 
 def test_a_server_project_without_nexy_files_still_learns_its_error_pages(tmp_path):
