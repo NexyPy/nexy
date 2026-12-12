@@ -1,5 +1,6 @@
+import re
 import sys
-from importlib.metadata import metadata
+from importlib.metadata import PackageNotFoundError, metadata
 from pathlib import Path
 from typing import Any
 
@@ -17,12 +18,30 @@ from .resolver import TemplateResolver
 from .template_setup import initialize_from_template
 
 
+def _minimum_python_requirement() -> tuple[str, str] | None:
+    try:
+        required = metadata("nexy").get("Requires-Python")
+    except PackageNotFoundError:
+        return None
+
+    if required is None:
+        return None
+
+    match = re.match(r"^\s*>=\s*(\d+(?:\.\d+){1,2})(?=\s*(?:,|$))", required)
+    if match is None:
+        return None
+
+    return required, match[1]
+
+
 def require_supported_python(
     version: tuple[int, ...] = sys.version_info[:3],
 ) -> None:
-    required = metadata("nexy")["Requires-Python"]
-    minimum = required.removeprefix(">=")
+    requirement = _minimum_python_requirement()
+    if requirement is None:
+        return
 
+    required, minimum = requirement
     if version >= tuple(map(int, minimum.split("."))):
         return
 

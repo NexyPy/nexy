@@ -1,4 +1,5 @@
 from contextlib import suppress
+from importlib.metadata import PackageNotFoundError
 
 import pytest
 import typer
@@ -103,3 +104,33 @@ def test_unsupported_new_preserves_existing_directory(tmp_path, monkeypatch):
     _run_unsupported(tmp_path, monkeypatch, ["new", "demo"])
 
     assert existing.read_text(encoding="utf-8") == "keep me"
+
+
+def test_compound_requirement_allows_supported_python(monkeypatch):
+    monkeypatch.setattr(project, "metadata", lambda _: {"Requires-Python": ">=3.12,<4"})
+    assert project.require_supported_python((3, 13, 0)) is None
+
+
+def test_compound_requirement_refuses_old_python(monkeypatch):
+    monkeypatch.setattr(project, "metadata", lambda _: {"Requires-Python": ">=3.12,<4"})
+    with pytest.raises(typer.Exit):
+        project.require_supported_python((3, 11, 0))
+
+
+@pytest.mark.parametrize("required", ["~=3.12", "!=3.13", ">=invalid"])
+def test_unknown_requirement_does_not_crash(monkeypatch, required):
+    monkeypatch.setattr(project, "metadata", lambda _: {"Requires-Python": required})
+    assert project.require_supported_python((3, 13, 0)) is None
+
+
+def test_missing_requirement_does_not_crash(monkeypatch):
+    monkeypatch.setattr(project, "metadata", lambda _: {"Requires-Python": None})
+    assert project.require_supported_python((3, 13, 0)) is None
+
+
+def test_missing_package_metadata_does_not_crash(monkeypatch):
+    def missing(_name):
+        raise PackageNotFoundError("nexy")
+
+    monkeypatch.setattr(project, "metadata", missing)
+    assert project.require_supported_python((3, 13, 0)) is None
