@@ -97,7 +97,7 @@ uv pip install -e . --group dev
 - `sites/` holds two sites that **show** `docs/` and own no text: `sites/vanilla` (a Python build script, plain HTML/CSS/JS, published to GitHub Pages by `.github/workflows/pages.yml`) and `sites/nexy` (a Nexy project). Both read the Markdown through `sites/shared/docs_source.py`. See `sites/README.md`.
 - `skills/` holds the rules for coding agents (principles, UX audit, one skill per framework,
   styling, backend, testing, framework-dev). Read `skills/nexy-principles/SKILL.md` first; start
-  every change that has a view with `skills/nexy-ux-audit/SKILL.md`.
+  every change that has a view with `skills/nexy-principles/SKILL.md`.
 - **MDX is compiled by Vite only.** Python writes the thin wrapper module of an `.mdx` route and
   nothing else: no MDX parsing or rendering in `nexy/modules/compiler/` or `nexy/template.py`.
 - There is no "Built with Nexy" badge any more (`useBadge` is gone). The dev toolbar stays.

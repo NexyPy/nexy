@@ -5,7 +5,8 @@ topic comes up (see `skills/README.md`).
 
 ## Order of work
 
-1. If the change has a view, audit the experience first (`skills/nexy-ux-audit/SKILL.md`): who uses
+1. If the change has a view, audit the experience first (the audit is in
+   `skills/nexy-principles/SKILL.md`): who uses
    it, what they came to do, how the information is organised for them.
 2. Write the test that fails.
 3. Write the least code that passes.

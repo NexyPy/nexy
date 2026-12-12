@@ -11,7 +11,7 @@ Um projeto feito com `nx new` carrega as regras que um agente de codificação p
 | `.agents/skills/` | Codex, OpenCode | as habilidades |
 | `.claude/skills/` | Claude Code, OpenCode | as mesmas habilidades |
 
-`AGENTS.md` é curto e personalizado. Um projeto Vue roteado pelo cliente lê "roteado pelo cliente, Vue, estilizado com Tailwind"; um projeto de API é informado de que não há visualizações. Somente as habilidades adequadas são copiadas: um projeto React obtém `nexy-react` e nenhuma habilidade Vue, um projeto de servidor obtém as habilidades `.nexy` e Markdown, um projeto de API não obtém nenhuma habilidade sobre visualizações.
+`AGENTS.md` é curto e personalizado. Um projeto Vue roteado pelo cliente lê "roteado pelo cliente, Vue, estilizado com Tailwind"; um projeto de API é informado de que não há visualizações. Somente as habilidades adequadas são copiadas: um projeto React obtém `nexy-react` e nenhuma habilidade Vue, um projeto de servidor obtém a habilidade de página, um projeto de API não obtém nenhuma habilidade sobre visualizações.
 
 Para pular tudo isso, crie o projeto com `nx new --no-agents`.
 
@@ -19,17 +19,14 @@ Para pular tudo isso, crie o projeto com `nx new --no-agents`.
 
 | Habilidade | Capas |
 |---|---|
-| `nexy-principles` | ordem de trabalho, regras de código, regras de escrita |
-| `nexy-ux-audit` | a auditoria de experiência e arquitetura de informação a ser executada antes de qualquer visão |
+| `nexy-principles` | ordem de trabalho, regras de código, regras de escrita, auditoria UX, loop de teste |
 | `nexy-project` | modos, pastas, convenções de arquivos, configuração, comandos |
-| `nexy-file` | `.nexy` páginas, props, ganchos, ilhas |
-| `nexy-markdown` | `.md` e `.mdx` conteúdo |
+| `nexy-pages` | `.nexy` páginas, props, ganchos, ilhas e `.md`/`.mdx` conteúdo |
 | `nexy-react`, `nexy-preact`, `nexy-solid`, `nexy-vue`, `nexy-svelte` | código idiomático para a estrutura do cliente |
 | `nexy-styling` | Tailwind, UnoCSS ou CSS simples e os tokens de design |
 | `nexy-backend` | Manipuladores de API, ações, WebSocket, ISR, middleware |
 | `nexy-modular` | controladores, módulos, injeção e proteções do roteador modular |
 | `nexy-security` | dependências, entrada, sessões, autorização, segredos |
-| `nexy-testing` | o primeiro loop de teste e as portas |
 | `nexy-framework-dev` | mudando o próprio Nexy, em vez de um projeto construído com Nexy |
 
 As regras que eles impõem: auditar a experiência antes de construir uma visualização, escrever primeiro o teste com falha, uma função faz um tratamento, uma classe carrega uma intenção, uma pasta contém um conjunto de intenções relacionadas, nenhum emoji, ícones SVG reais, texto simples escrito para pessoas e nenhum script DOM escrito à mão em React, Vue, Svelte, Solid ou Preact.
@@ -61,7 +58,7 @@ As habilidades dizem ao agente como trabalhar; eles não tornam sua saída corre
 - Execute `nx check`, `nx test` e `nx build`. As competências exigem isso e que os resultados sejam relatados, e não resumidos.
 - Dependências de auditoria que o agente adiciona (`nexy-security` explica como).
 
-Os exemplos nas habilidades são verificados pelos próprios testes do Nexy: as importações existem, os campos de configuração existem, os comandos existem, as Python análises. Isso detecta desvios, não erros de julgamento.
+Os exemplos nas habilidades são verificados pelos próprios testes do Nexy: as importações existem, os campos de configuração existem, os comandos existem, as análises Python. Isso detecta desvios, não erros de julgamento.
 
 ## Mapa
 
@@ -78,7 +75,7 @@ Um agente responde mais rápido quando sabe qual página contém a resposta.
 | Markdown ou MDX | [redução](../views/nexy/markdown.md) |
 | ajudantes HTML integrados | [componentes](../views/nexy/components.md) |
 | modo de renderização | [SSR](../rendering/ssr.md), [CSR](../rendering/csr.md), [ISR](../rendering/isr.md) |
-| um WebSocket | [soquete da web](../routing/fbr/realtime/websocket.md) |
+| um WebSocket | [websocket](../routing/fbr/realtime/websocket.md) |
 | controladores e módulos | [modular](../routing/modular/README.md) |
 | para adicionar um ponto final | [API](../routing/fbr/handlers/README.md) |
 | um formulário postado em uma página | [ações](actions.md) |
@@ -112,4 +109,4 @@ Quando os documentos e o código discordam, confie no código e diga o seguinte:
 - [CLI](../reference/cli.md): `nx new` e `nx skills`
 - [Convenções de arquivo](../reference/file-conventions.md): nomes reservados e regras de roteamento
 - [Glossário](../reference/glossary.md): as palavras nas quais essas regras se baseiam
-- [Segurança](../reference/security.md): a versão leva os pontos de habilidade de segurança para
+- [Segurança](../reference/security.md): a versão estabelece os pontos de habilidade de segurança para
