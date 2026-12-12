@@ -9,7 +9,7 @@ from nexy.__version__ import __version__
 from nexy.helpers.common import launcher
 from nexy.helpers.common.console import console
 from nexy.helpers.common.messages import error
-from nexy.modules.cli.init import InitProject, TemplateNotFoundError, template_source
+from nexy.modules.cli.init import InitProject, TemplateNotFoundError, project, template_source
 from nexy.modules.cli.init.prompts import ask_project_name
 from nexy.modules.i18n import t
 
@@ -64,6 +64,7 @@ def new(
         help=t("cli.new.help_agents", "Add AGENTS.md and the skills for coding agents."),
     ),
 ) -> None:
+    project.require_supported_python()
     launcher.banner("new", __version__)
     if template:
         _require_known_template(template)
