@@ -37,7 +37,7 @@ def default_output(input_path: str) -> str:
     """Where a component's compiled HTML goes: its namespaced path with an ``.html`` extension."""
     mapped = StringTransform.normalize_route_path_for_namespace(input_path)
     namespace = Config.NAMESPACE.strip("/")
-    return f"{namespace}/{mapped.replace('.nexy', '.html')}"
+    return f"{namespace}/{mapped.rsplit('.', 1)[0]}.html"
 
 
 def _compile_error(path: str, failure: Exception) -> NexyCompileError:

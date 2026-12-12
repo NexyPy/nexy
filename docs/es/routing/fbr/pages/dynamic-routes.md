@@ -42,6 +42,27 @@ path: prop[str]
 
 `/docs/a/b/c` da `path == "a/b/c"`.
 
+## Segmentos generales opcionales
+
+`docs/[[...path]].nexy` sirve `/docs/{path:path}` en el servidor, al igual que `[...path]`. Ambas formas tienen el mismo comportamiento de coincidencia en el servidor.
+
+```nexy filename="src/routes/docs/[[...path]].nexy"
+---
+path: prop[str]
+---
+<pre>{{ path }}</pre>
+```
+
+Para ambas formas, en el servidor:
+
+- `/docs` redirige a `/docs/` con un estado `307`.
+- `/docs/` da `path == ""`.
+- `/docs/a/b/c` da `path == "a/b/c"`.
+
+La diferencia está en la coincidencia de rutas del lado del cliente: `[[...path]]` coincide con cero o más segmentos de URL restantes, mientras que `[...path]` requiere al menos uno.
+
+Utilice un comodín opcional cuando la navegación del lado del cliente deba coincidir tanto con la URL principal como con las URL anidadas. Consulte [Vinculación y navegación](../navigation/linking-and-navigating.md).
+
 ## Grupos de rutas
 
 Un directorio entre paréntesis organiza archivos sin aparecer en la URL. Todavía participa en [la herencia](../inheritance.md): sus `layout.*` y `dependencies.py` se aplican a lo que está dentro.

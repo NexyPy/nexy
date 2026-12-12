@@ -97,7 +97,9 @@
     },
     "took": "in {duration}",
     "init": {
-      "failed": "Das Projekt konnte nicht initialisiert werden"
+      "failed": "Das Projekt konnte nicht initialisiert werden",
+      "python_unsupported": "Python {current} wird nicht unterstützt. Erforderlich: {required}.",
+      "python_install": "Ausführen: uv python install {minimum}"
     }
   },
   "dev": {
@@ -150,6 +152,7 @@
     "alias_invalid": "Verwende @, ~, # oder $, optional gefolgt von Buchstaben (zum Beispiel ~ oder @app).",
     "already": "Das Projekt ist hier bereits initialisiert",
     "ask": {
+      "agents": "Programmierst du mit KI-Werkzeugen (Claude, OpenCode, ...)?",
       "alias": "Import-Alias",
       "alias_customize": "Import-Alias anpassen?",
       "client_component": "Möchten Sie eine Client-Komponente verwenden?",
@@ -173,6 +176,8 @@
     },
     "git_restore": "das vorherige .git konnte nicht wiederhergestellt werden",
     "hint": {
+      "agents_yes": "AGENTS.md und die Skills werden zum Projekt hinzugefügt",
+      "agents_no": "kein AGENTS.md, keine Skills",
       "alias_custom": "anderes Präfix wählen, z. B. ~ oder #",
       "alias_default": "@/components/... zeigt auf src/",
       "api": "nur JSON-Endpunkte, keine Seiten",

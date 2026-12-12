@@ -64,4 +64,7 @@ class RouteDiscovery:
             return False
 
         relative_parts = path.relative_to(self.router_path).parts
-        return not any(part.startswith("_") or part.startswith(".") for part in relative_parts)
+        return not any(
+            part.startswith("_") or (part.startswith(".") and part != ".well-known")
+            for part in relative_parts
+        )

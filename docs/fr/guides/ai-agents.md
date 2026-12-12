@@ -11,7 +11,7 @@ Un projet réalisé avec `nx new` comporte les règles dont un agent de codage a
 | `.agents/skills/` | Codex, OpenCode | les compétences |
 | `.claude/skills/` | Claude Code, OpenCode | les mêmes compétences |
 
-`AGENTS.md` est court et adapté. Un projet Vue acheminé par le client indique « acheminé par le client, Vue, stylisé avec Tailwind » ; un projet API est informé qu'il n'y a pas de vues. Seules les compétences qui correspondent sont copiées : un projet React obtient `nexy-react` et aucune compétence Vue, un projet serveur obtient les compétences `.nexy` et Markdown, un projet API n'obtient aucune compétence sur les vues.
+`AGENTS.md` est court et adapté. Un projet Vue acheminé par le client indique « acheminé par le client, Vue, stylisé avec Tailwind » ; un projet API est informé qu'il n'y a pas de vues. Seules les compétences qui correspondent sont copiées : un projet React obtient `nexy-react` et aucune compétence Vue, un projet serveur obtient la compétence page, un projet API n'obtient aucune compétence sur les vues.
 
 Pour tout ignorer, créez le projet avec `nx new --no-agents`.
 
@@ -19,17 +19,14 @@ Pour tout ignorer, créez le projet avec `nx new --no-agents`.
 
 | Compétence | Couvertures |
 |---|---|
-| `nexy-principles` | ordre des travaux, règles de code, règles d'écriture |
-| `nexy-ux-audit` | l'audit d'expérience et d'architecture de l'information à exécuter avant toute vue |
+| `nexy-principles` | l'ordre des travaux, les règles de code, les règles d'écriture, l'audit UX, la boucle de test |
 | `nexy-project` | modes, dossiers, conventions de fichiers, configuration, commandes |
-| `nexy-file` | `.nexy` pages, props, crochets, îlots |
-| `nexy-markdown` | Contenu `.md` et `.mdx` |
+| `nexy-pages` | `.nexy` pages, props, crochets, îlots et contenu `.md`/`.mdx` |
 | `nexy-react`, `nexy-preact`, `nexy-solid`, `nexy-vue`, `nexy-svelte` | code idiomatique pour le framework client |
 | `nexy-styling` | Tailwind, UnoCSS ou CSS simple, et les jetons de conception |
 | `nexy-backend` | Gestionnaires d'API, actions, WebSocket, ISR, middleware |
 | `nexy-modular` | contrôleurs, modules, injection et gardes du routeur modulaire |
 | `nexy-security` | dépendances, entrées, sessions, autorisations, secrets |
-| `nexy-testing` | la première boucle de test et les portes |
 | `nexy-framework-dev` | changer Nexy lui-même, plutôt qu'un projet construit avec Nexy |
 
 Les règles qu'ils appliquent : auditer l'expérience avant de créer une vue, écrire d'abord le test qui a échoué, une fonction effectue un traitement, une classe porte une intention, un dossier contient un ensemble d'intentions associées, pas d'emoji, de véritables icônes SVG, du texte brut écrit pour les personnes et aucun script DOM écrit à la main dans React, Vue, Svelte, Solid ou Preact.

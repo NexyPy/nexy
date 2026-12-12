@@ -97,7 +97,9 @@
     },
     "took": "في {duration}",
     "init": {
-      "failed": "تعذّرت تهيئة المشروع"
+      "failed": "تعذّرت تهيئة المشروع",
+      "python_unsupported": "إصدار Python {current} غير مدعوم. المطلوب: {required}.",
+      "python_install": "نفّذ: uv python install {minimum}"
     }
   },
   "dev": {
@@ -150,6 +152,7 @@
     "alias_invalid": "استخدم @ أو ~ أو # أو $ ويمكن أن تتبعها أحرف (مثل ~ أو @app).",
     "already": "المشروع مهيّأ هنا مسبقًا",
     "ask": {
+      "agents": "هل تكتب الكود بأدوات الذكاء الاصطناعي (Claude، OpenCode، ...)؟",
       "alias": "اسم الاستيراد المختصر",
       "alias_customize": "تخصيص اسم الاستيراد المختصر؟",
       "client_component": "هل تريد استخدام مكوّن عميل؟",
@@ -173,6 +176,8 @@
     },
     "git_restore": "تعذّرت استعادة .git السابق",
     "hint": {
+      "agents_yes": "تضاف AGENTS.md و skills إلى المشروع",
+      "agents_no": "بدون AGENTS.md وبدون skills",
       "alias_custom": "اختر بادئة أخرى مثل ~ أو #",
       "alias_default": "@/components/... يشير إلى src/",
       "api": "نقاط JSON فقط دون صفحات",

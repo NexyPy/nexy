@@ -97,7 +97,7 @@ uv pip install -e . --group dev
 - `sites/` holds two sites that **show** `docs/` and own no text: `sites/vanilla` (a Python build script, plain HTML/CSS/JS, published to GitHub Pages by `.github/workflows/pages.yml`) and `sites/nexy` (a Nexy project). Both read the Markdown through `sites/shared/docs_source.py`. See `sites/README.md`.
 - `skills/` holds the rules for coding agents (principles, UX audit, one skill per framework,
   styling, backend, testing, framework-dev). Read `skills/nexy-principles/SKILL.md` first; start
-  every change that has a view with `skills/nexy-ux-audit/SKILL.md`.
+  every change that has a view with `skills/nexy-principles/SKILL.md`.
 - **MDX is compiled by Vite only.** Python writes the thin wrapper module of an `.mdx` route and
   nothing else: no MDX parsing or rendering in `nexy/modules/compiler/` or `nexy/template.py`.
 - There is no "Built with Nexy" badge any more (`useBadge` is gone). The dev toolbar stays.
@@ -121,6 +121,8 @@ uv pip install -e . --group dev
   from that file or proves it: its test, and for a page of `docs/` its translations under
   `docs/<code>/` with the line of that page in each `TRANSLATIONS.json`. Two pages, or two modules,
   are two commits, even when one change touches both.
+- **Scratch files go in `tmp/` of the project**, never in the system temp directory: agent drafts,
+  worktrees, test artifacts. `tmp/` is ignored by git; empty it when it grows.
 - **Write the docs for search**: the title is the question a person types, the first paragraph
   answers it in one sentence (both sites publish it as the meta description, cut at 200 characters),
   and the headings and the slug reuse those words. One page per question: a second page on the same

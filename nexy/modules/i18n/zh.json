@@ -97,7 +97,9 @@
     },
     "took": "用时 {duration}",
     "init": {
-      "failed": "无法初始化项目"
+      "failed": "无法初始化项目",
+      "python_unsupported": "不支持 Python {current}。所需版本：{required}。",
+      "python_install": "运行： uv python install {minimum}"
     }
   },
   "dev": {
@@ -150,6 +152,7 @@
     "alias_invalid": "使用 @、~、# 或 $,后面可跟字母(例如 ~ 或 @app)。",
     "already": "此处的项目已初始化",
     "ask": {
+      "agents": "你会用 AI 工具（Claude、OpenCode 等）写代码吗？",
       "alias": "导入别名",
       "alias_customize": "自定义导入别名?",
       "client_component": "是否使用客户端组件？",
@@ -173,6 +176,8 @@
     },
     "git_restore": "无法恢复之前的 .git",
     "hint": {
+      "agents_yes": "把 AGENTS.md 和 skills 加入项目",
+      "agents_no": "不生成 AGENTS.md 和 skills",
       "alias_custom": "选择其他前缀,如 ~ 或 #",
       "alias_default": "@/components/... 指向 src/",
       "api": "仅 JSON 接口,无页面",

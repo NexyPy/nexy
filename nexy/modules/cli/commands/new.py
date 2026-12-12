@@ -9,7 +9,7 @@ from nexy.__version__ import __version__
 from nexy.helpers.common import launcher
 from nexy.helpers.common.console import console
 from nexy.helpers.common.messages import error
-from nexy.modules.cli.init import InitProject, TemplateNotFoundError, template_source
+from nexy.modules.cli.init import InitProject, TemplateNotFoundError, project, template_source
 from nexy.modules.cli.init.prompts import ask_project_name
 from nexy.modules.i18n import t
 
@@ -34,7 +34,7 @@ def _report_failure(failure: Exception, created: Path | None) -> typer.Exit:
     return typer.Exit(code=1)
 
 
-def _scaffold(project_name: str, template: str | None, agents: bool) -> None:
+def _scaffold(project_name: str, template: str | None, agents: bool | None) -> None:
     """Create the project in its own folder, without the banner `new` already printed."""
     InitProject().run(
         template=template,
@@ -58,12 +58,13 @@ def new(
             "Initialize from a registered template (e.g. web-fbr-react).",
         ),
     ),
-    agents: bool = typer.Option(
-        True,
+    agents: bool | None = typer.Option(
+        None,
         "--agents/--no-agents",
         help=t("cli.new.help_agents", "Add AGENTS.md and the skills for coding agents."),
     ),
 ) -> None:
+    project.require_supported_python()
     launcher.banner("new", __version__)
     if template:
         _require_known_template(template)

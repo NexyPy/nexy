@@ -97,7 +97,9 @@
     },
     "took": "dalam {duration}",
     "init": {
-      "failed": "Tidak dapat menginisialisasi proyek"
+      "failed": "Tidak dapat menginisialisasi proyek",
+      "python_unsupported": "Python {current} tidak didukung. Diperlukan: {required}.",
+      "python_install": "Jalankan: uv python install {minimum}"
     }
   },
   "dev": {
@@ -150,6 +152,7 @@
     "alias_invalid": "Gunakan @, ~, # atau $, boleh diikuti huruf (misalnya ~ atau @app).",
     "already": "Proyek sudah diinisialisasi di sini",
     "ask": {
+      "agents": "Apakah Anda menulis kode dengan alat AI (Claude, OpenCode, ...)?",
       "alias": "Alias impor",
       "alias_customize": "Ubah alias impor?",
       "client_component": "Apakah Anda ingin memakai komponen klien?",
@@ -173,6 +176,8 @@
     },
     "git_restore": "tidak dapat memulihkan .git sebelumnya",
     "hint": {
+      "agents_yes": "AGENTS.md dan skills ditambahkan ke proyek",
+      "agents_no": "tanpa AGENTS.md, tanpa skills",
       "alias_custom": "pilih awalan lain, seperti ~ atau #",
       "alias_default": "@/components/... menunjuk ke src/",
       "api": "hanya endpoint JSON, tanpa halaman",

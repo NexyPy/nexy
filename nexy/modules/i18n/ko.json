@@ -97,7 +97,9 @@
     },
     "took": "({duration})",
     "init": {
-      "failed": "프로젝트를 초기화할 수 없습니다"
+      "failed": "프로젝트를 초기화할 수 없습니다",
+      "python_unsupported": "Python {current}은 지원되지 않습니다. 필요 버전: {required}.",
+      "python_install": "실행: uv python install {minimum}"
     }
   },
   "dev": {
@@ -150,6 +152,7 @@
     "alias_invalid": "@, ~, # 또는 $ 뒤에 선택적으로 문자를 붙이세요(예: ~ 또는 @app).",
     "already": "이 위치는 이미 초기화되어 있습니다",
     "ask": {
+      "agents": "AI 도구(Claude, OpenCode 등)로 코딩하시나요?",
       "alias": "import 별칭",
       "alias_customize": "import 별칭을 바꿀까요?",
       "client_component": "클라이언트 컴포넌트를 사용하시겠습니까?",
@@ -173,6 +176,8 @@
     },
     "git_restore": "이전 .git을 복원하지 못했습니다",
     "hint": {
+      "agents_yes": "AGENTS.md와 스킬을 프로젝트에 추가합니다",
+      "agents_no": "AGENTS.md와 스킬을 추가하지 않습니다",
       "alias_custom": "~ 또는 # 같은 다른 접두사 선택",
       "alias_default": "@/components/... 는 src/를 가리킴",
       "api": "JSON 엔드포인트만, 페이지 없음",

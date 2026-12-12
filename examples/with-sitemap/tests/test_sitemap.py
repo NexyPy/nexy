@@ -25,3 +25,7 @@ def test_robots_points_to_the_sitemap(client):
 
 def test_an_unknown_bake_answers_404(client):
     assert client.get("/menu/croissant").status_code == 404
+
+
+def test_well_known_security_txt_answers(client):
+    assert client.get("/.well-known/security.txt").status_code == 200
