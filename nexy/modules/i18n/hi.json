@@ -97,7 +97,9 @@
     },
     "took": "{duration} में",
     "init": {
-      "failed": "प्रोजेक्ट इनिशियलाइज़ नहीं हो सका"
+      "failed": "प्रोजेक्ट इनिशियलाइज़ नहीं हो सका",
+      "python_unsupported": "Python {current} समर्थित नहीं है। आवश्यक संस्करण: {required}।",
+      "python_install": "चलाएँ: uv python install {minimum}"
     }
   },
   "dev": {

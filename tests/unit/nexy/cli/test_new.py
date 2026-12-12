@@ -1,4 +1,7 @@
 import importlib
+from unittest.mock import Mock
+
+import pytest
 
 from nexy.modules.cli.init import GitClone
 from nexy.modules.cli.init.prompts import validate_project_name as _validate_name
@@ -87,3 +90,23 @@ class TestFailure:
         monkeypatch.setattr(new_module.InitProject, "run", create_then_fail)
         CliRunner().invoke(CLI, ["new", "demo", "--template", "web-fbr"])
         assert not (tmp_path / "demo").exists()
+
+
+@pytest.mark.parametrize("target", ["prompt", "banner"])
+def test_unsupported_python_skips_new_interaction(tmp_path, monkeypatch, target):
+    from typer.testing import CliRunner
+
+    from nexy.modules.cli import CLI
+    from nexy.modules.cli.init import project
+
+    new_module = importlib.import_module("nexy.modules.cli.commands.new")
+    guard = project.require_supported_python
+    mocks = {"prompt": Mock(return_value="demo"), "banner": Mock()}
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(new_module, "ask_project_name", mocks["prompt"])
+    monkeypatch.setattr(new_module.launcher, "banner", mocks["banner"])
+    monkeypatch.setattr(project, "require_supported_python", lambda: guard((3, 11, 0)))
+
+    CliRunner().invoke(CLI, ["new"])
+    mocks[target].assert_not_called()

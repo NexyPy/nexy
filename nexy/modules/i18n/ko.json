@@ -97,7 +97,9 @@
     },
     "took": "({duration})",
     "init": {
-      "failed": "프로젝트를 초기화할 수 없습니다"
+      "failed": "프로젝트를 초기화할 수 없습니다",
+      "python_unsupported": "Python {current}은 지원되지 않습니다. 필요 버전: {required}.",
+      "python_install": "실행: uv python install {minimum}"
     }
   },
   "dev": {

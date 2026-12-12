@@ -97,7 +97,9 @@
     },
     "took": "用时 {duration}",
     "init": {
-      "failed": "无法初始化项目"
+      "failed": "无法初始化项目",
+      "python_unsupported": "不支持 Python {current}。所需版本：{required}。",
+      "python_install": "运行： uv python install {minimum}"
     }
   },
   "dev": {

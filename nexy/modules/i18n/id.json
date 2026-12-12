@@ -97,7 +97,9 @@
     },
     "took": "dalam {duration}",
     "init": {
-      "failed": "Tidak dapat menginisialisasi proyek"
+      "failed": "Tidak dapat menginisialisasi proyek",
+      "python_unsupported": "Python {current} tidak didukung. Diperlukan: {required}.",
+      "python_install": "Jalankan: uv python install {minimum}"
     }
   },
   "dev": {
