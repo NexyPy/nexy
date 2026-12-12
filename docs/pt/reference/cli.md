@@ -18,6 +18,7 @@ O binário é `nx` (também instalado como `nexy`). `uvx nexy new` cria um proje
 | `nx format` | `nx f` | formato Python (ruff), JS/TS (mais bonito), `.nexy` arquivos |
 | `nx test` | - | execute pytest; `--client` adiciona vitest |
 | `nx routes` | - | listar rotas de aplicativos, métodos HTTP, caminhos e arquivos de origem |
+| `nx stats` | - | mostrar downloads públicos de PyPI e GitHub números para Nexy |
 | `nx telemetry` | - | mostrar, desabilitar ou habilitar eventos CLI anônimos (`status`, `disable`, `enable`) |
 | `nx skills` | - | adicione ou atualize as habilidades, `AGENTS.md` e `CLAUDE.md` para agentes de codificação |
 
@@ -32,6 +33,20 @@ nx routes
 ```
 
 Se nenhuma rota de aplicação for encontrada, ele imprime `No routes found.`.
+
+## `nx stats`
+
+```bash
+nx stats
+nx stats --refresh
+nx stats --json
+```
+
+Imprime dois grupos de figuras públicas, cada um com a hora em que foi buscado. O primeiro vem de [PyPI Stats](https://pypistats.org/packages/nexy): os downloads do pacote `nexy` do último dia, semana, mês e 180 dias, excluindo espelhos. A segunda vem da API GitHub: as estrelas, bifurcações, problemas abertos e pull requests de `NexyPy/nexy`. As solicitações não contêm credenciais e nada sobre o seu projeto e expiram após 3 segundos.
+
+Os números são armazenados em cache por uma hora em `~/.nexy/stats.json`, para que chamadas repetidas não atinjam as APIs públicas novamente (GitHub permite 60 solicitações por hora sem token). Quando uma fonte não pode ser alcançada, o comando imprime seus últimos valores armazenados em cache com o motivo, ou uma linha simples informando que a fonte está indisponível, e ainda imprime a outra fonte. Ele sai com o código 1 somente quando nenhuma fonte possui qualquer figura, nem mesmo uma em cache.
+
+Nenhuma das fontes publica downloads por país e o comando não os adivinha. Os downloads por versão precisam de uma fonte autenticada: consulte o [painel ClickPy](https://clickpy.clickhouse.com/dashboard/nexy). `nx stats` não é [telemetria](../guides/telemetry.md): ele apenas lê downloads públicos e contagens de repositórios.
 
 ## `nx telemetry`
 
@@ -49,7 +64,7 @@ Um argumento com namespace como `@acme/auth` ou `@acme/auth@1.2.0` instala uma v
 
 ## `nx publish`
 
-Execute `nx publish` de um diretório de módulo com um válido `nx.toml`, um token de registro e cada arquivo declarado. O comando arquiva `nx.toml` e os arquivos declarados, publica-os no registro e imprime o nome, a versão e a soma de verificação SHA-256 do lançamento. Um par de nome e versão não pode ser publicado duas vezes. O token é lido de `NEXY_REGISTRY_TOKEN` ou `~/.config/nexy/registry-token` e nunca é impresso. Consulte [Publicar módulos](../guides/publish-modules.md) para obter o manifesto, simulações e opções de registro.
+Execute `nx publish` a partir de um diretório de módulo com um `nx.toml` válido, um token de registro e todos os arquivos declarados. O comando arquiva `nx.toml` e os arquivos declarados, publica-os no registro e imprime o nome, a versão e a soma de verificação SHA-256 do lançamento. Um par de nome e versão não pode ser publicado duas vezes. O token é lido de `NEXY_REGISTRY_TOKEN` ou `~/.config/nexy/registry-token` e nunca é impresso. Consulte [Publicar módulos](../guides/publish-modules.md) para obter o manifesto, simulações e opções de registro.
 
 ## Bandeiras
 
@@ -70,6 +85,8 @@ Execute `nx publish` de um diretório de módulo com um válido `nx.toml`, um to
 | `add` | `--migrate` | off - executa as migrações que um módulo de registro declara |
 | `publish` | `--dry-run` | off: validar e arquivar sem fazer upload |
 | `publish` | `--registry` | `https://registry.nexypy.dev`: registro para publicar em |
+| `stats` | `--refresh` | desligado: ignore o cache de uma hora e busque os números novamente |
+| `stats` | `--json` | off: imprime as figuras como um objeto JSON |
 | `migrate` | `--init` | off - escreva a configuração Alembic ou Aerich |
 | `migrate` | `--upgrade`, `-u` | off - aplique as migrações em vez de escrever uma nova |
 | `migrate` | `--message`, `-m` | vazio - nome da nova revisão |

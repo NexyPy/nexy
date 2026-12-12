@@ -71,6 +71,7 @@
       "start": "Запустить production-сервер",
       "test": "Запустить тесты (--server / --client)",
       "skills": "Добавить навыки и AGENTS.md для кодирующих агентов",
+      "stats": "Показать публичные загрузки и показатели GitHub для Nexy",
       "info": "Print environment and project versions in one block"
     },
     "commands_header": "Доступные команды:",
@@ -282,6 +283,30 @@
     "no_build": "Нет продакшен-сборки: выполните `nexy build`, затем `nexy start`.",
     "help_open": "Открыть браузер, когда сервер ответит",
     "port_freed": "Freed port {port}: stopped process {pid}."
+  },
+  "stats": {
+    "github": {
+      "title": "GitHub {repository}"
+    },
+    "help_json": "Вывести показатели одним JSON-объектом",
+    "help_refresh": "Игнорировать часовой кеш и получить показатели заново",
+    "label": {
+      "forks": "Форки",
+      "last_180_days": "Последние 180 дней",
+      "last_day": "Последний день",
+      "last_month": "Последний месяц",
+      "last_week": "Последняя неделя",
+      "open_issues": "Открытые issue и PR",
+      "refreshed": "Обновлено",
+      "stars": "Звезды"
+    },
+    "no_countries": "Разбивки по странам нет: ее не публикуют ни PyPI Stats, ни GitHub.",
+    "per_version": "Загрузки по версиям требуют аутентифицированного источника: {url}",
+    "pypi": {
+      "title": "Загрузки {package} с PyPI"
+    },
+    "stale": "Не обновлено ({reason}), показаны данные от {time}",
+    "unavailable": "Недоступно: {reason}"
   },
   "test": {
     "failed": "Запусков тестов с ошибками: {count}",

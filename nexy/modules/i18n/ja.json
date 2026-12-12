@@ -71,6 +71,7 @@
       "start": "本番サーバーを起動する",
       "test": "テストを実行する（--server / --client）",
       "skills": "コーディングエージェント用のスキルと AGENTS.md を追加します",
+      "stats": "Nexy の公開ダウンロード数と GitHub の数値を表示する",
       "info": "Print environment and project versions in one block"
     },
     "commands_header": "利用可能なコマンド:",
@@ -282,6 +283,30 @@
     "no_build": "本番ビルドがありません。`nexy build` を実行してから `nexy start` を実行してください。",
     "help_open": "サーバーが応答したらブラウザを開く",
     "port_freed": "Freed port {port}: stopped process {pid}."
+  },
+  "stats": {
+    "github": {
+      "title": "GitHub {repository}"
+    },
+    "help_json": "数値を1つの JSON オブジェクトとして出力する",
+    "help_refresh": "1時間のキャッシュを無視して数値を再取得する",
+    "label": {
+      "forks": "フォーク",
+      "last_180_days": "直近180日",
+      "last_day": "直近1日",
+      "last_month": "直近1か月",
+      "last_week": "直近1週間",
+      "open_issues": "未解決の Issue と PR",
+      "refreshed": "更新日時",
+      "stars": "スター"
+    },
+    "no_countries": "国別の内訳はありません: PyPI Stats も GitHub も公開していません。",
+    "per_version": "バージョン別のダウンロード数には認証済みのソースが必要です: {url}",
+    "pypi": {
+      "title": "{package} の PyPI ダウンロード数"
+    },
+    "stale": "更新できませんでした ({reason})、{time} の数値を表示しています",
+    "unavailable": "利用できません: {reason}"
   },
   "test": {
     "failed": "{count} 件のテスト実行が失敗しました",

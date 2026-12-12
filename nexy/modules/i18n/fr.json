@@ -71,6 +71,7 @@
       "start": "Lancer le serveur de production",
       "test": "Lancer les tests (--server / --client)",
       "skills": "Ajouter les skills et AGENTS.md pour les agents de code",
+      "stats": "Afficher les téléchargements publics et les chiffres GitHub de Nexy",
       "info": "Print environment and project versions in one block"
     },
     "commands_header": "Commandes disponibles :",
@@ -282,6 +283,30 @@
     "no_build": "Aucun build de production : lancez `nexy build`, puis `nexy start`.",
     "help_open": "Ouvrir le navigateur dès que le serveur répond",
     "port_freed": "Freed port {port}: stopped process {pid}."
+  },
+  "stats": {
+    "github": {
+      "title": "GitHub {repository}"
+    },
+    "help_json": "Afficher les chiffres sous la forme d'un seul objet JSON",
+    "help_refresh": "Ignorer le cache d'une heure et récupérer à nouveau les chiffres",
+    "label": {
+      "forks": "Forks",
+      "last_180_days": "180 derniers jours",
+      "last_day": "Dernier jour",
+      "last_month": "Dernier mois",
+      "last_week": "Dernière semaine",
+      "open_issues": "Issues et PR ouvertes",
+      "refreshed": "Actualisé",
+      "stars": "Étoiles"
+    },
+    "no_countries": "Pas de répartition par pays : ni PyPI Stats ni GitHub n'en publient.",
+    "per_version": "Les téléchargements par version exigent une source authentifiée : {url}",
+    "pypi": {
+      "title": "Téléchargements PyPI de {package}"
+    },
+    "stale": "Non actualisé ({reason}), chiffres du {time}",
+    "unavailable": "Indisponible : {reason}"
   },
   "test": {
     "failed": "{count} exécution(s) de tests en échec",
