@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versioning f
 
 ## [Unreleased]
 
+## [2.17.4] - 2026-12-14
+
+### Fixed
+
+- **`nx new` refuses a project name that cannot be a Python package.** A name with a space or another character `uv` rejects is an error line with its reason and a hint, before any file is created, instead of a half-made directory announced as ready.
+- **`nx new` and `nx init` say the questions need a terminal.** Piped input no longer ends in an `EOFError` from the prompts: the command stops with one clear line and creates nothing.
+
 ## [2.17.3] - 2026-12-14
 
 ### Changed
