@@ -211,7 +211,7 @@
     "initializing": "Initializing {name}...",
     "installed_uv": "Installed uv",
     "installing_uv": "Installing uv",
-    "like_nexy": "Like Nexy",
+    "follow_nexy": "If Nexy saved you time, follow it and help others discover it.",
     "merging": "Directory not empty, merging files...",
     "migrated": "Created the first migration and the tables",
     "migration_skipped": "The tables were not created: {problem}",

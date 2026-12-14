@@ -349,12 +349,16 @@ def print_success_message(
     project_dir_name: str | None = None, orm: str = "None", migrated: bool = False
 ) -> None:
     _print_next_steps(project_dir_name, orm, migrated)
-    _print_like_nexy()
+    _print_follow_nexy()
 
 
-def _print_like_nexy() -> None:
-    """Invite the developer to follow the project, once the project is ready."""
-    console.print("\n" + t("init.like_nexy", "Like Nexy") + "\n")
+def _print_follow_nexy() -> None:
+    """Invite the developer to follow and share the project, once it is ready."""
+    message = t(
+        "init.follow_nexy",
+        "If Nexy saved you time, follow it and help others discover it.",
+    )
+    console.print("\n" + message + "\n")
     for label, url in _COMMUNITY_LINKS:
         launcher.entry(label, url, style="cyan")
 

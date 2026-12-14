@@ -7,6 +7,15 @@ import re
 import pytest
 
 from nexy.modules.cli.init import template_setup
+from nexy.modules.i18n import _detect_locale
+
+
+@pytest.fixture
+def english(monkeypatch):
+    monkeypatch.setenv("NEXY_LANG", "en")
+    _detect_locale.cache_clear()
+    yield
+    _detect_locale.cache_clear()
 
 
 @pytest.fixture
@@ -52,6 +61,11 @@ def test_a_project_whose_tables_exist_is_not_told_to_migrate(commands):
 def test_the_success_message_invites_the_developer_to_follow_the_project(url, capsys):
     template_setup.print_success_message("demo")
     assert url in capsys.readouterr().out
+
+
+def test_the_footer_invites_the_developer_to_share_the_project(english, capsys):
+    template_setup.print_success_message("demo")
+    assert "If Nexy saved you time, follow it and help others discover it." in capsys.readouterr().out
 
 
 def test_the_descriptions_line_up_on_the_longest_command(capsys):
