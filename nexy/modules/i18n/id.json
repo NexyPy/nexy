@@ -211,7 +211,7 @@
     "initializing": "Menginisialisasi {name}...",
     "installed_uv": "uv terpasang",
     "installing_uv": "Memasang uv",
-    "like_nexy": "Suka Nexy",
+    "follow_nexy": "Beri bintang Nexy di GitHub, ikuti di LinkedIn, dan bantu proyek ini tumbuh.",
     "merging": "Direktori tidak kosong, menggabungkan berkas...",
     "migrated": "Migrasi pertama dan tabel telah dibuat",
     "migration_skipped": "Tabel tidak dibuat: {problem}",

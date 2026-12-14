@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versioning f
 
 ## [Unreleased]
 
+## [2.17.3] - 2026-12-14
+
+### Changed
+
+- **The end of `nx new` asks developers to support Nexy.** The one-sentence invitation names a star on GitHub and a follow on LinkedIn, then asks the developer to help the project grow. The three community links stay below, and all 12 CLI catalogs carry the same message.
+
+### Fixed
+
+- **`nx dev` keeps its shutdown graceful when Ctrl+C is pressed twice.** A repeated Ctrl+C no longer sets uvicorn's `force_exit`, so the lifespan shutdown completes and Starlette's pending receive is not cancelled when the loop closes. The random Error traceback printed on stop is gone.
+
 ## [2.17.2] - 2026-12-14
 
 ### Added

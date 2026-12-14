@@ -175,7 +175,7 @@ def world(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     for name in ("banner", "entry"):
         monkeypatch.setattr(launcher, name, lambda *a, **k: None)
     monkeypatch.setattr("uvicorn.Config", lambda *a, **k: SimpleNamespace(args=a, kwargs=k))
-    monkeypatch.setattr("uvicorn.Server", FakeUvicornServer)
+    monkeypatch.setattr(dev_module, "_DevServer", FakeUvicornServer)
     monkeypatch.delenv(dev_module.DEV_ENV_VAR, raising=False)
     state.config = config
     return state
@@ -520,3 +520,22 @@ class TestBrowserOpener:
         monkeypatch.setattr(dev_module.threading, "Thread", lambda *a, **k: started.append(k))
         dev_module._BrowserOpener(None).watch(SimpleNamespace(started=True), lambda: True)
         assert started == []
+
+
+def test_a_ctrl_c_still_asks_uvicorn_to_stop():
+    server = dev_module._DevServer(SimpleNamespace())
+    server.handle_exit(signal.SIGINT, None)
+    assert server.should_exit is True
+
+
+def test_repeated_ctrl_c_keeps_the_shutdown_graceful():
+    server = dev_module._DevServer(SimpleNamespace())
+    for _ in range(2):
+        server.handle_exit(signal.SIGINT, None)
+    assert server.force_exit is False
+
+
+def test_sigterm_still_stops_uvicorn():
+    server = dev_module._DevServer(SimpleNamespace())
+    server.handle_exit(signal.SIGTERM, None)
+    assert server.should_exit is True
