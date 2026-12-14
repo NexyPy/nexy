@@ -60,6 +60,10 @@
     "not_compiled": "{path} konnte nicht kompiliert werden"
   },
   "cli": {
+    "ask": {
+      "no_terminal": "Die Fragen brauchen ein Terminal.",
+      "no_terminal_hint": "Führe den Befehl in einem Terminal aus."
+    },
     "cmd": {
       "build": "Projekt für die Produktion kompilieren",
       "check": "Typen aller Projektdateien prüfen",
@@ -85,6 +89,7 @@
       "failed": "Das Projekt konnte nicht erstellt werden",
       "help_arg": "Name des zu erstellenden Projekts (legt ein neues Verzeichnis an)",
       "help_template": "Aus einer registrierten Vorlage initialisieren (z. B. web-fbr-react).",
+      "invalid_name": "'{name}' ist kein gültiger Projektname.",
       "prompt": "Projektname:",
       "template_unknown": "Unbekannte Vorlage '{template}'.",
       "help_agents": "AGENTS.md und die Skills für Code-Agenten hinzufügen."

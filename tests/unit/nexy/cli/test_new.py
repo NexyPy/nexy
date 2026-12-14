@@ -34,6 +34,69 @@ def test_validate_name_rejects_existing_dir(tmp_path, monkeypatch) -> None:
     assert isinstance(_validate_name("taken"), str)
 
 
+class TestBadProjectName:
+    """A name that cannot be a Python package is refused before anything is created."""
+
+    def _run(self, tmp_path, monkeypatch, name):
+        from typer.testing import CliRunner
+
+        from nexy.modules.cli import CLI
+
+        monkeypatch.chdir(tmp_path)
+        return CliRunner().invoke(CLI, ["new", name, "--template", "web-fbr"])
+
+    def test_the_exit_code_is_one(self, tmp_path, monkeypatch):
+        assert self._run(tmp_path, monkeypatch, "My App").exit_code == 1
+
+    def test_the_name_is_named_in_the_error(self, tmp_path, monkeypatch):
+        result = self._run(tmp_path, monkeypatch, "My App")
+        assert "error: 'My App' is not a valid project name." in result.output
+
+    def test_the_reason_is_given_as_a_hint(self, tmp_path, monkeypatch):
+        result = self._run(tmp_path, monkeypatch, "My App")
+        assert "hint: Use only letters, numbers, hyphens, underscores." in result.output
+
+    def test_no_directory_is_left_behind(self, tmp_path, monkeypatch):
+        self._run(tmp_path, monkeypatch, "My App")
+        assert not (tmp_path / "My App").exists()
+
+
+class TestNoTerminal:
+    """Without a terminal the questions say so, instead of failing with EOFError."""
+
+    def _run(self, tmp_path, monkeypatch, *args):
+        from typer.testing import CliRunner
+
+        from nexy.modules.cli import CLI
+
+        monkeypatch.chdir(tmp_path)
+        return CliRunner().invoke(CLI, ["new", *args])
+
+    def test_asking_the_project_name_says_it_plainly(self, tmp_path, monkeypatch):
+        result = self._run(tmp_path, monkeypatch)
+        assert "error: The questions need a terminal." in result.output
+
+    def test_no_eoferror_leaks(self, tmp_path, monkeypatch):
+        result = self._run(tmp_path, monkeypatch)
+        assert "EOFError" not in result.output
+
+    def test_the_questionnaire_says_it_plainly(self, tmp_path, monkeypatch):
+        result = self._run(tmp_path, monkeypatch, "demo")
+        assert "error: The questions need a terminal." in result.output
+
+    def test_no_directory_is_created_for_the_questionnaire(self, tmp_path, monkeypatch):
+        self._run(tmp_path, monkeypatch, "demo")
+        assert not (tmp_path / "demo").exists()
+
+    def test_a_terminal_does_not_stop(self, monkeypatch):
+        from types import SimpleNamespace
+
+        from nexy.modules.cli.init import prompts
+
+        monkeypatch.setattr(prompts.sys, "stdin", SimpleNamespace(isatty=lambda: True))
+        prompts.require_terminal()
+
+
 class TestFailure:
     """A project that cannot be created ends with one clear line, not a Python traceback."""
 

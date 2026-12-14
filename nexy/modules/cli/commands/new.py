@@ -8,9 +8,9 @@ from rich.markup import escape
 from nexy.__version__ import __version__
 from nexy.helpers.common import launcher
 from nexy.helpers.common.console import console
-from nexy.helpers.common.messages import error
+from nexy.helpers.common.messages import error, hint
 from nexy.modules.cli.init import InitProject, TemplateNotFoundError, project, template_source
-from nexy.modules.cli.init.prompts import ask_project_name
+from nexy.modules.cli.init.prompts import ask_project_name, project_name_problem
 from nexy.modules.i18n import t
 
 
@@ -73,6 +73,12 @@ def new(
         project_name = project_name or ask_project_name()
         if not project_name:
             return
+        problem = project_name_problem(Path(project_name).resolve().name)
+        if problem:
+            message = t("cli.new.invalid_name", "'{name}' is not a valid project name.")
+            error(message.format(name=project_name))
+            hint(problem)
+            raise typer.Exit(code=1)
         created = Path(project_name).resolve()
         _scaffold(project_name, template, agents)
     except KeyboardInterrupt:
