@@ -20,6 +20,7 @@ example `uv run nexy dev`: that is where your own packages are.
 | `nx format` | `nx f` | format Python (ruff), JS/TS (prettier), `.nexy` files |
 | `nx test` | - | run pytest; `--client` adds vitest |
 | `nx routes` | - | list application routes, HTTP methods, paths and source files |
+| `nx stats` | - | show public PyPI downloads and GitHub figures for Nexy |
 | `nx telemetry` | - | show, disable or enable anonymous CLI events (`status`, `disable`, `enable`) |
 | `nx skills` | - | add or refresh the skills, `AGENTS.md` and `CLAUDE.md` for coding agents |
 
@@ -34,6 +35,31 @@ nx routes
 ```
 
 If no application routes are found, it prints `No routes found.`.
+
+## `nx stats`
+
+```bash
+nx stats
+nx stats --refresh
+nx stats --json
+```
+
+Prints two groups of public figures, each with the time it was fetched. The first comes from
+[PyPI Stats](https://pypistats.org/packages/nexy): the downloads of the `nexy` package for the last
+day, week, month and 180 days, mirrors excluded. The second comes from the GitHub API: the stars,
+forks, and open issues and pull requests of `NexyPy/nexy`. The requests carry no credentials and nothing about your project, and time out after 3
+seconds.
+
+The figures are cached for one hour in `~/.nexy/stats.json`, so repeated calls do not hit the
+public APIs again (GitHub allows 60 requests an hour without a token). When a source cannot be
+reached, the command prints its last cached figures with the reason, or one plain line saying the
+source is unavailable, and still prints the other source. It exits with code 1 only when no
+source has any figure, not even a cached one.
+
+Neither source publishes downloads per country, and the command does not guess them. Downloads per
+version need an authenticated source: see the
+[ClickPy dashboard](https://clickpy.clickhouse.com/dashboard/nexy). `nx stats` is not
+[telemetry](../guides/telemetry.md): it only reads public download and repository counts.
 
 ## `nx telemetry`
 
@@ -72,6 +98,8 @@ Run `nx publish` from a module directory with a valid `nx.toml`, a registry toke
 | `add` | `--migrate` | off - run the migrations a registry module declares |
 | `publish` | `--dry-run` | off: validate and archive without uploading |
 | `publish` | `--registry` | `https://registry.nexypy.dev`: registry to publish to |
+| `stats` | `--refresh` | off: ignore the one-hour cache and fetch the figures again |
+| `stats` | `--json` | off: print the figures as one JSON object |
 | `migrate` | `--init` | off - write the Alembic or Aerich setup |
 | `migrate` | `--upgrade`, `-u` | off - apply the migrations instead of writing a new one |
 | `migrate` | `--message`, `-m` | empty - name of the new revision |

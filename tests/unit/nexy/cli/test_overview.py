@@ -16,6 +16,10 @@ def test_running_nx_alone_lists_the_commands():
     assert all(name in out for name in ("dev", "start", "build", "migrate"))
 
 
+def test_running_nx_alone_lists_stats():
+    assert "stats" in runner.invoke(CLI, []).output
+
+
 def test_the_version_flag_prints_the_version():
     result = runner.invoke(CLI, ["--version"])
     assert result.exit_code == 0 and "nexy" in result.output
