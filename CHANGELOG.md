@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versioning f
 
 ## [Unreleased]
 
+## [2.17.1] - 2026-12-14
+
+### Fixed
+
+- **`nx dev` can fall back to polling when inotify watches are exhausted.** Set `CHOKIDAR_USEPOLLING=1` to avoid `ENOSPC: System limit for number of file watchers reached` on systems with a saturated inotify watch limit (#791).
+
 ## [2.17.0] - 2026-12-12
 
 ### Added
