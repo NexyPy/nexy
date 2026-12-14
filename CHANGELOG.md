@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versioning f
 
 ## [Unreleased]
 
+## [2.17.2] - 2026-12-14
+
+### Added
+
+- **`nx stats` shows the public PyPI downloads and GitHub figures of Nexy.** The PyPI Stats figures give the downloads of `nexy` for the last day, week, month and 180 days, mirrors excluded; the GitHub API gives the stars, forks, and open issues and pull requests of `NexyPy/nexy`. Each source is dated when it was fetched, the requests time out after 3 seconds, carry no credentials and nothing about the project, and the figures are cached for one hour in `~/.nexy/stats.json` (`--refresh` skips the cache, `--json` prints one object). A source that fails still lets the other print, with its last cached figures and the reason or one `Unavailable` line, and the command exits with code 1 only when no source has any figure. Neither source publishes a country breakdown, and per-version downloads need an authenticated source, so the command points to the ClickPy dashboard (#783).
+
+### Changed
+
+- **The per-user `~/.nexy` directory is named in one place**, `nexy_home()`, shared by telemetry and the stats cache.
+
+### Thanks
+
+- @PrathamShenoy14: feat(cli): add nx stats from public download and repository data (#783)
+
 ## [2.17.1] - 2026-12-14
 
 ### Fixed
