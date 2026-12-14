@@ -47,5 +47,5 @@ The one allowed script is a short one in the layout head that sets the saved the
 - Inside a `.nexy` template, wrap Svelte's `{ }` blocks in `{% raw %}...{% endraw %}`.
 <!-- /nexy:nexy -->
 
-Run `nexy-ux-audit` before building a view, and test first
-(`nexy-testing`).
+Before building a view, follow `nexy-principles`: the UX audit,
+then the test.

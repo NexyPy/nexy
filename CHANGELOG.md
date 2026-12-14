@@ -5,6 +5,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versioning f
 
 ## [Unreleased]
 
+## [2.17.0] - 2026-12-12
+
+### Added
+
+- **Dotted route files and `.well-known` paths are served.** `robots.txt.nexy`, `ads.txt.py` and files under `.well-known/` keep their dotted URL while the module name is normalized for Python, a dotted `.py` route imports from its file when the module is not found, and a custom `/sitemap.xml` or `/robots.txt` route is no longer listed inside the generated sitemap (#776).
+- **`nx new` asks whether you code with AI tools**, and writes `AGENTS.md` and the skills only when the answer is yes; `--agents/--no-agents` overrides the answer, so `nx init` can choose too (#782).
+
+### Changed
+
+- **The client-side routing question defaults to Yes** in `nx new` (#782).
+- **The coding-agent skills are fewer and wider.** `.nexy` and Markdown pages share `nexy-pages`, and the UX audit and the test loop now live in `nexy-principles`: a web `.nexy` project gets 6 skills instead of 9, a modular one 7 instead of 10, an API project 4 instead of 5.
+
+### Fixed
+
+- **`nx new` and `nx init` refuse an unsupported Python before writing anything**, with the current version, the version `Requires-Python` asks for and the `uv python install` command that fixes it. A missing requirement or package metadata no longer crashes the guard, and `nx new` checks before prompting for the project name (#787).
+- **`nx init` keeps the exit code of an explicit `Exit`** instead of reporting it as a failed initialization (#787).
+- **The "Like Nexy" invite is separated from its links** in the output of `nx new` and `nx init`.
+
+### Documentation
+
+- **Optional catch-all segments (`[[...path]]`) are documented**, with the difference from `[...path]`, and all 11 translations are updated (#784).
+- **The Nexy Discord server is linked** for contributors.
+- **Agent scratch files are documented as staying in the project's `tmp/`**, and the skill table follows the reduced skill set.
+
+### Thanks
+
+- @devsumaiyask: feat(router): support dotted route files and .well-known paths (#776)
+- @gaikwadsankalp: fix(cli): reject unsupported Python versions before scaffolding (#787)
+- @Godson-T: docs: document optional catch-all routes (#784)
+
 ## [2.16.0] - 2026-12-06
 
 ### Added

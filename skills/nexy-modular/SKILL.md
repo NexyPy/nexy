@@ -115,7 +115,7 @@ class AdminController:
 ## Views from a controller
 
 `useViews("src/apps/app_view.nexy")` from `nexy.hooks` renders a `.nexy` view; nest one inside
-another to wrap it in a layout. For `.nexy` syntax load `nexy-file`.
+another to wrap it in a layout. For `.nexy` syntax load `nexy-pages`.
 <!-- /nexy:nexy -->
 
 ## Rules
@@ -124,4 +124,4 @@ another to wrap it in a layout. For `.nexy` syntax load `nexy-file`.
 - A controller adapts HTTP to a service call. Logic lives in the service, where it is tested without
   HTTP.
 - Authorization is explicit: a guard or a check in the handler (see `nexy-security`).
-- Write the test first (`nexy-testing`).
+- Write the test first (`nexy-principles`).

@@ -9,11 +9,9 @@ as they are.
 
 | Skill | Load it when |
 |---|---|
-| [nexy-principles](nexy-principles/SKILL.md) | always: order of work, code rules, writing rules |
-| [nexy-ux-audit](nexy-ux-audit/SKILL.md) | the change has a view: a page, a component, a form, a message |
+| [nexy-principles](nexy-principles/SKILL.md) | always: order of work, code rules, writing rules, the UX audit and the test loop |
 | [nexy-project](nexy-project/SKILL.md) | creating or moving files, choosing server or client mode |
-| [nexy-file](nexy-file/SKILL.md) | writing a `.nexy` page, layout or component |
-| [nexy-markdown](nexy-markdown/SKILL.md) | writing `.md` or `.mdx` content |
+| [nexy-pages](nexy-pages/SKILL.md) | writing a page: `.nexy`, `.md` or `.mdx` |
 | [nexy-react](nexy-react/SKILL.md) | writing `.tsx` with React |
 | [nexy-preact](nexy-preact/SKILL.md) | writing `.tsx` with Preact |
 | [nexy-solid](nexy-solid/SKILL.md) | writing `.tsx` with Solid |
@@ -23,7 +21,6 @@ as they are.
 | [nexy-backend](nexy-backend/SKILL.md) | API handlers, actions, WebSocket, ISR, middleware |
 | [nexy-modular](nexy-modular/SKILL.md) | controllers, modules, injection, guards: `useRouter` or `src/apps` |
 | [nexy-security](nexy-security/SKILL.md) | adding a dependency, handling input, sessions, authorization |
-| [nexy-testing](nexy-testing/SKILL.md) | writing the test first, running the gates |
 | [nexy-framework-dev](nexy-framework-dev/SKILL.md) | changing Nexy itself, not a project built with it |
 
 ## Get them in a project
@@ -38,7 +35,7 @@ A project made with `nx new` already has them. Nexy writes:
 | `.claude/skills/` | the skills for Claude Code and OpenCode |
 
 Only the skills that fit the project are copied: a client-routed Vue project gets `nexy-vue` and no
-`.nexy` skill; an API project gets no view skill. A shared skill is cut to the mode too, so a
+page skill; an API project gets no view skill. A shared skill is cut to the mode too, so a
 client-routed or an API project never reads about `.nexy` files. `nx new --no-agents` skips all of
 it.
 

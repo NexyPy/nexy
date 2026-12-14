@@ -52,5 +52,5 @@ const count = ref(0);
 - Inside a `.nexy` template, wrap Vue's `{{ }}` in `{% raw %}...{% endraw %}`.
 <!-- /nexy:nexy -->
 
-Run `nexy-ux-audit` before building a view, follow
-`nexy-styling`, and test first (`nexy-testing`).
+Before building a view, follow `nexy-principles`: the UX audit, then
+`nexy-styling`, then the test.

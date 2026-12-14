@@ -73,5 +73,5 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
 ## Before building the view
 
-Run `nexy-ux-audit`. Style with the project's mode
-(`nexy-styling`). Test per `nexy-testing`.
+Follow `nexy-principles` for the UX audit and the test. Style with the
+project's mode (`nexy-styling`).

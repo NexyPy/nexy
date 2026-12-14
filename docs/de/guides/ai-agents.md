@@ -11,7 +11,7 @@ Ein mit `nx new` erstelltes Projekt enthält die Regeln, die ein Programmieragen
 | `.agents/skills/` | Codex, OpenCode | die Fähigkeiten |
 | `.claude/skills/` | Claude Code, OpenCode | die gleichen Fähigkeiten |
 
-`AGENTS.md` ist kurz und maßgeschneidert. Ein vom Client weitergeleitetes Vue-Projekt lautet „client-routed, Vue, styled with Tailwind“; Einem API-Projekt wird mitgeteilt, dass es keine Ansichten gibt. Es werden nur die passenden Skills kopiert: Ein React-Projekt bekommt `nexy-react` und keinen Vue-Skill, ein Serverprojekt bekommt die `.nexy`- und Markdown-Skills, ein API-Projekt bekommt keinen Skill über Ansichten.
+`AGENTS.md` ist kurz und maßgeschneidert. Ein vom Client weitergeleitetes Vue-Projekt lautet „client-routed, Vue, styled with Tailwind“; Einem API-Projekt wird mitgeteilt, dass es keine Ansichten gibt. Es werden nur die passenden Skills kopiert: Ein React-Projekt bekommt `nexy-react` und keinen Vue-Skill, ein Serverprojekt bekommt den Seiten-Skill, ein API-Projekt bekommt keinen Skill über Ansichten.
 
 Um alles zu überspringen, erstellen Sie das Projekt mit `nx new --no-agents`.
 
@@ -19,17 +19,14 @@ Um alles zu überspringen, erstellen Sie das Projekt mit `nx new --no-agents`.
 
 | Geschicklichkeit | Abdeckungen |
 |---|---|
-| `nexy-principles` | Arbeitsreihenfolge, Coderegeln, Schreibregeln |
-| `nexy-ux-audit` | Das Erlebnis- und Informationsarchitektur-Audit muss vor jeder Ansicht durchgeführt werden |
+| `nexy-principles` | Arbeitsreihenfolge, Coderegeln, Schreibregeln, das UX-Audit, die Testschleife |
 | `nexy-project` | Modi, Ordner, Dateikonventionen, Konfiguration, Befehle |
-| `nexy-file` | `.nexy` Seiten, props, Haken, Inseln |
-| `nexy-markdown` | `.md` und `.mdx` Inhalt |
+| `nexy-pages` | `.nexy` Seiten, props, Hooks, Inseln und `.md`/`.mdx` Inhalte |
 | `nexy-react`, `nexy-preact`, `nexy-solid`, `nexy-vue`, `nexy-svelte` | Idiomatischer Code für das Client-Framework |
 | `nexy-styling` | Tailwind, UnoCSS oder einfaches CSS und die Design-Tokens |
 | `nexy-backend` | API-Handler, Aktionen, WebSocket, ISR, Middleware |
 | `nexy-modular` | Controller, Module, Einspritzung und Schutzvorrichtungen des modularen Routers |
 | `nexy-security` | Abhängigkeiten, Eingaben, Sitzungen, Autorisierung, Geheimnisse |
-| `nexy-testing` | die Test-First-Schleife und die Tore |
 | `nexy-framework-dev` | Ändern von Nexy selbst und nicht eines mit Nexy erstellten Projekts |
 
 Die Regeln, die sie durchsetzen: Überprüfen Sie die Erfahrung, bevor Sie eine Ansicht erstellen, schreiben Sie zuerst den fehlgeschlagenen Test, eine Funktion führt eine Behandlung durch, eine Klasse trägt eine Absicht, ein Ordner enthält einen Satz verwandter Absichten, keine Emojis, echte SVG-Symbole, einfacher Text für Personen und keine handgeschriebenen DOM-Skripte in React, Vue, Svelte, Solid oder Preact.
@@ -42,7 +39,7 @@ nx skills
 
 Führen Sie es im Stammverzeichnis des Projekts aus. Es liest `nexyconfig.py` und `package.json`, um den Stapel zu finden, kopiert die passenden Fähigkeiten und schreibt `AGENTS.md` und `CLAUDE.md`, wenn sie fehlen.
 
-Eine von Ihnen geschriebene Datei wird niemals überschrieben: Eine vorhandene Datei `AGENTS.md` oder `CLAUDE.md` wird beibehalten, und der Befehl teilt Ihnen dies mit. Fügen Sie die Fertigkeitsliste manuell zu Ihrer eigenen Datei hinzu, wenn Sie sie dort haben möchten. Eine eigene Fertigkeit in `.claude/skills/` oder `.agents/skills/` bleibt unberücksichtigt; Nur die Fertigkeiten `nexy-*` werden aktualisiert.
+Eine von Ihnen geschriebene Datei wird niemals überschrieben: Eine vorhandene Datei `AGENTS.md` oder `CLAUDE.md` bleibt erhalten, und der Befehl teilt Ihnen dies mit. Fügen Sie die Fertigkeitsliste manuell zu Ihrer eigenen Datei hinzu, wenn Sie sie dort haben möchten. Eine eigene Fertigkeit in `.claude/skills/` oder `.agents/skills/` bleibt unberücksichtigt; Nur die Fertigkeiten `nexy-*` werden aktualisiert.
 
 Führen Sie `nx skills` erneut aus, nachdem Sie Nexy aktualisiert haben, um die Kopien zu aktualisieren, und übermitteln Sie das Ergebnis, damit das gesamte Team es teilt.
 
@@ -93,7 +90,7 @@ Ein Agent antwortet schneller, wenn er weiß, auf welcher Seite sich die Antwort
 1. `__nexy__/` wird generiert. Bearbeiten Sie es niemals, schreiben Sie es niemals fest. Löschen Sie es, um einen sauberen Build zu erzwingen.
 2. Eine Datei pro URL. `index.nexy` und `index.py` für denselben Pfad ist ein Fehler, keine Prioritätsregel.
 3. Reservierte Namen in `src/routes/`: `layout.nexy`, `loading.nexy`, `errors.nexy`, `notfound.nexy`, `dependencies.py`, `__init__.py`. Verwenden Sie sie nicht für Inhalte.
-4. `.nexy` frontmatter ist Python, das pro Anfrage ausgeführt wird. Keine Nebenwirkungen auf Modulebene: keine Datei-Handles, keine Datenbankverbindungen, keine Netzwerkaufrufe beim Import.
+4. `.nexy` Frontmatter ist Python, das pro Anfrage ausgeführt wird. Keine Nebenwirkungen auf Modulebene: keine Datei-Handles, keine Datenbankverbindungen, keine Netzwerkaufrufe beim Import.
 5. `.py` in `src/routes/` ist ein API-Handler. Methoden sind Funktionsnamen (`GET`, `POST`, ...).
 6. Die Konfiguration lebt in `nexyconfig.py`, nicht in Umgebungsvariablen und nicht in verstreuten Konstanten.
 7. Autoescaping ist in `.nexy`-Vorlagen aktiviert: Schreiben Sie `| safe` nur für HTML, das Sie selbst gerendert haben.

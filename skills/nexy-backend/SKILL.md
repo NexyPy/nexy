@@ -91,4 +91,4 @@ A client that sends `Accept: application/json` receives `{"detail": "..."}`. Err
 - Configuration comes from `nexyconfig.py`, not from scattered constants.
 - No side effects at import time: no connections, no file handles, no network calls.
 - Type everything; `mypy --strict` must pass.
-- Write the test first (`nexy-testing`).
+- Write the test first (`nexy-principles`).

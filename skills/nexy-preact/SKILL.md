@@ -54,6 +54,5 @@ export default function RootLayout({ children }: { children: ComponentChildren }
   refresh }`, one request per URL shared by every component.
 - Icons are SVG components. No emoji.
 
-Run `nexy-ux-audit` before building a view, follow
-`nexy-styling`, and write the test first
-(`nexy-testing`).
+Before building a view, follow `nexy-principles`: the UX audit, then
+`nexy-styling`, then the test.

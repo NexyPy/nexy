@@ -16,8 +16,8 @@ repository's root `AGENTS.md`.
 
 `AGENTS.md` is short and tailored. A client-routed Vue project reads "client-routed, Vue, styled
 with Tailwind"; an API project is told there are no views. Only the skills that fit are copied: a
-React project gets `nexy-react` and no Vue skill, a server project gets the `.nexy` and Markdown
-skills, an API project gets no skill about views.
+React project gets `nexy-react` and no Vue skill, a server project gets the page skill, an API
+project gets no skill about views.
 
 To skip all of it, create the project with `nx new --no-agents`.
 
@@ -25,17 +25,14 @@ To skip all of it, create the project with `nx new --no-agents`.
 
 | Skill | Covers |
 |---|---|
-| `nexy-principles` | order of work, code rules, writing rules |
-| `nexy-ux-audit` | the experience and information-architecture audit to run before any view |
+| `nexy-principles` | order of work, code rules, writing rules, the UX audit, the test loop |
 | `nexy-project` | modes, folders, file conventions, configuration, commands |
-| `nexy-file` | `.nexy` pages, props, hooks, islands |
-| `nexy-markdown` | `.md` and `.mdx` content |
+| `nexy-pages` | `.nexy` pages, props, hooks, islands, and `.md`/`.mdx` content |
 | `nexy-react`, `nexy-preact`, `nexy-solid`, `nexy-vue`, `nexy-svelte` | idiomatic code for the client framework |
 | `nexy-styling` | Tailwind, UnoCSS or plain CSS, and the design tokens |
 | `nexy-backend` | API handlers, actions, WebSocket, ISR, middleware |
 | `nexy-modular` | controllers, modules, injection and guards of the modular router |
 | `nexy-security` | dependencies, input, sessions, authorization, secrets |
-| `nexy-testing` | the test-first loop and the gates |
 | `nexy-framework-dev` | changing Nexy itself, rather than a project built with Nexy |
 
 The rules they enforce: audit the experience before building a view, write the failing test first,
