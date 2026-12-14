@@ -225,7 +225,11 @@ function nexyPlugin(): Plugin {
               '**/__nexy__/client/**',
               '**/__nexy__/**/*.{html,py}',
               '**/.git/**'
-            ]
+            ],
+            // When the OS inotify watch limit is exhausted (ENOSPC), set
+            // CHOKIDAR_USEPOLLING=1 to fall back to polling.
+            usePolling: process.env.CHOKIDAR_USEPOLLING === '1',
+            interval: 300
           }
         },
 
