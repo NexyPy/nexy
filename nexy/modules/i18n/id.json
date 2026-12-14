@@ -60,6 +60,10 @@
     "not_compiled": "Tidak dapat mengompilasi {path}"
   },
   "cli": {
+    "ask": {
+      "no_terminal": "Pertanyaan membutuhkan terminal.",
+      "no_terminal_hint": "Jalankan perintah di terminal."
+    },
     "cmd": {
       "build": "Kompilasi proyek untuk deployment produksi",
       "check": "Periksa tipe pada semua berkas proyek",
@@ -85,6 +89,7 @@
       "failed": "Proyek tidak dapat dibuat",
       "help_arg": "Nama proyek yang dibuat (membuat direktori baru)",
       "help_template": "Inisialisasi dari templat terdaftar (mis. web-fbr-react).",
+      "invalid_name": "'{name}' bukan nama proyek yang valid.",
       "prompt": "Nama proyek:",
       "template_unknown": "Templat '{template}' tidak dikenal.",
       "help_agents": "Tambahkan AGENTS.md dan skill untuk agen pengodean."
