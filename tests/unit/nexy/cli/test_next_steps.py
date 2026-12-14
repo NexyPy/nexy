@@ -63,7 +63,8 @@ def test_the_success_message_invites_the_developer_to_follow_the_project(url, ca
     assert url in capsys.readouterr().out
 
 
-def test_the_footer_invites_the_developer_to_share_the_project(english, capsys):
+@pytest.mark.usefixtures("english")
+def test_the_footer_invites_the_developer_to_share_the_project(capsys):
     template_setup.print_success_message("demo")
     assert "Star Nexy on GitHub, follow us on LinkedIn and help it grow." in capsys.readouterr().out
 
