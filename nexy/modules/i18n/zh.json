@@ -211,7 +211,7 @@
     "initializing": "正在初始化 {name}...",
     "installed_uv": "已安装 uv",
     "installing_uv": "正在安装 uv",
-    "follow_nexy": "如果 Nexy 为您节省了时间，请关注并推荐给其他开发者。",
+    "follow_nexy": "在 GitHub 上给 Nexy 点星，在 LinkedIn 上关注我们，帮助项目成长。",
     "merging": "目录不为空，正在合并文件...",
     "migrated": "已创建第一个迁移和数据表",
     "migration_skipped": "未能创建数据表：{problem}",

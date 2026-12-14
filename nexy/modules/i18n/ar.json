@@ -211,7 +211,7 @@
     "initializing": "جارٍ تهيئة {name}...",
     "installed_uv": "تم تثبيت uv",
     "installing_uv": "جارٍ تثبيت uv",
-    "follow_nexy": "إذا وفر لك Nexy الوقت، فتابعه وأخبر مطورين آخرين به.",
+    "follow_nexy": "أعطِ Nexy نجمة على GitHub، وتابعنا على LinkedIn، وساعد المشروع على النمو.",
     "merging": "المجلد ليس فارغًا، جارٍ دمج الملفات...",
     "migrated": "تم إنشاء أول ترحيل والجداول",
     "migration_skipped": "لم يتم إنشاء الجداول: {problem}",

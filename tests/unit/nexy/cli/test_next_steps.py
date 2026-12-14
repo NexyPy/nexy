@@ -65,7 +65,7 @@ def test_the_success_message_invites_the_developer_to_follow_the_project(url, ca
 
 def test_the_footer_invites_the_developer_to_share_the_project(english, capsys):
     template_setup.print_success_message("demo")
-    assert "If Nexy saved you time, follow it and help others discover it." in capsys.readouterr().out
+    assert "Star Nexy on GitHub, follow us on LinkedIn and help it grow." in capsys.readouterr().out
 
 
 def test_the_descriptions_line_up_on_the_longest_command(capsys):

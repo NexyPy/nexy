@@ -211,7 +211,7 @@
     "initializing": "Inicializando {name}...",
     "installed_uv": "uv instalado",
     "installing_uv": "Instalando uv",
-    "follow_nexy": "Si Nexy te ha ahorrado tiempo, síguelo y ayuda a otros a descubrirlo.",
+    "follow_nexy": "Dale una estrella a Nexy en GitHub, síguelo en LinkedIn y ayuda al proyecto a crecer.",
     "merging": "El directorio no está vacío, fusionando archivos...",
     "migrated": "Se crearon la primera migración y las tablas",
     "migration_skipped": "No se crearon las tablas: {problem}",

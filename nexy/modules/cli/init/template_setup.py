@@ -356,7 +356,7 @@ def _print_follow_nexy() -> None:
     """Invite the developer to follow and share the project, once it is ready."""
     message = t(
         "init.follow_nexy",
-        "If Nexy saved you time, follow it and help others discover it.",
+        "Star Nexy on GitHub, follow us on LinkedIn and help it grow.",
     )
     console.print("\n" + message + "\n")
     for label, url in _COMMUNITY_LINKS:
