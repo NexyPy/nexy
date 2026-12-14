@@ -60,6 +60,10 @@
     "not_compiled": "无法编译 {path}"
   },
   "cli": {
+    "ask": {
+      "no_terminal": "这些问题需要一个终端。",
+      "no_terminal_hint": "请在终端中运行该命令。"
+    },
     "cmd": {
       "build": "编译项目以用于生产部署",
       "check": "对项目所有文件进行类型检查",
@@ -85,6 +89,7 @@
       "failed": "无法创建项目",
       "help_arg": "要创建的项目名称（会创建新目录）",
       "help_template": "从已注册的模板初始化（例如 web-fbr-react）。",
+      "invalid_name": "'{name}' 不是有效的项目名称。",
       "prompt": "项目名称：",
       "template_unknown": "未知模板“{template}”。",
       "help_agents": "为编码代理添加 AGENTS.md 和 skills。"

@@ -76,12 +76,28 @@ def test_a_named_template_renders_the_starter_of_the_package(name, tmp_path, mon
     assert _rendered_by_name(name, tmp_path, monkeypatch) == expected
 
 
+def test_a_template_skips_the_questionnaire_and_its_terminal_check(tmp_path, monkeypatch) -> None:
+    from nexy.modules.cli.init import project as project_module
+
+    def no_terminal() -> None:
+        raise AssertionError("a template must not ask for a terminal")
+
+    rendered: list[str] = []
+    monkeypatch.setattr(project_module, "require_terminal", no_terminal)
+    monkeypatch.setattr(
+        project_module.InitProject, "_from_template", lambda _self, name, *_a: rendered.append(name)
+    )
+    InitProject().run(project_dir=str(tmp_path), template="web-fbr", show_title=False)
+    assert rendered == ["web-fbr"]
+
+
 @pytest.mark.parametrize(("flag", "expected"), [(False, False), (None, True)])
 def test_the_agents_flag_overrides_the_questionnaire(flag, expected, tmp_path, monkeypatch) -> None:
     from types import SimpleNamespace
 
     from nexy.modules.cli.init import project as project_module
 
+    monkeypatch.setattr(project_module, "require_terminal", lambda: None)
     monkeypatch.setattr(project_module.ProjectPrompter, "ask_all", lambda _self: {"agents": True})
     monkeypatch.setattr(
         project_module, "tui", SimpleNamespace(transcript=SimpleNamespace(erase_all=lambda: None))

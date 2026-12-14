@@ -12,7 +12,7 @@ from nexy.helpers.common.messages import error, hint
 from nexy.modules.cli import tui
 from nexy.modules.i18n import t
 
-from .prompts import ProjectPrompter
+from .prompts import ProjectPrompter, require_terminal
 from .registry import template_source
 from .resolver import TemplateResolver
 from .template_setup import initialize_from_template
@@ -75,6 +75,9 @@ class InitProject:
     ) -> None:
         """Main execution flow for project initialization."""
         require_supported_python()
+        if template is None:
+            # Before the directory exists: a missing terminal must leave nothing behind.
+            require_terminal()
         dest = self._destination(project_dir)
         if show_title:
             launcher.banner(command, self.version)

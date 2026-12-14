@@ -60,6 +60,10 @@
     "not_compiled": "Could not compile {path}"
   },
   "cli": {
+    "ask": {
+      "no_terminal": "The questions need a terminal.",
+      "no_terminal_hint": "Run the command in a terminal."
+    },
     "cmd": {
       "build": "Compile project for production deployment",
       "check": "Run type checking across all project files",
@@ -85,6 +89,7 @@
       "failed": "Could not create the project",
       "help_arg": "Name of the project to create (creates a new directory)",
       "help_template": "Initialize from a registered template (e.g. web-fbr-react).",
+      "invalid_name": "'{name}' is not a valid project name.",
       "prompt": "Project name:",
       "template_unknown": "Unknown template '{template}'.",
       "help_agents": "Add AGENTS.md and the skills for coding agents."
