@@ -18,6 +18,7 @@ Die Binärdatei ist `nx` (auch als `nexy` installiert). `uvx nexy new` erstellt 
 | `nx format` | `nx f` | Formatieren Sie Python (Ruff), JS/TS (hübscher), `.nexy` Dateien |
 | `nx test` | - | lauf pytest; `--client` fügt vitest hinzu |
 | `nx routes` | - | Listen Sie Anwendungsrouten, HTTP-Methoden, Pfade und Quelldateien auf |
+| `nx stats` | - | öffentliche PyPI-Downloads und GitHub Zahlen für Nexy anzeigen |
 | `nx telemetry` | - | anonyme CLI-Ereignisse anzeigen, deaktivieren oder aktivieren (`status`, `disable`, `enable`) |
 | `nx skills` | - | Fügen Sie die Fähigkeiten `AGENTS.md` und `CLAUDE.md` für Codierungsagenten hinzu oder aktualisieren Sie sie |
 
@@ -32,6 +33,20 @@ nx routes
 ```
 
 Wenn keine Anwendungsrouten gefunden werden, wird `No routes found.` gedruckt.
+
+## `nx stats`
+
+```bash
+nx stats
+nx stats --refresh
+nx stats --json
+```
+
+Druckt zwei Gruppen von Persönlichkeiten des öffentlichen Lebens mit jeweils der Uhrzeit des Abrufs. Die erste stammt von [PyPI Stats](https://pypistats.org/packages/nexy): die Downloads des `nexy`-Pakets für den letzten Tag, die letzte Woche, den letzten Monat und 180 Tage, Spiegelungen ausgenommen. Der zweite kommt von der GitHub API: die Sterne, Forks und offenen Issues und Pull Requests von `NexyPy/nexy`. Die Anfragen enthalten keine Anmeldeinformationen und nichts über Ihr Projekt und werden nach 3 Sekunden abgebrochen.
+
+Die Zahlen werden eine Stunde lang in `~/.nexy/stats.json` zwischengespeichert, sodass wiederholte Aufrufe nicht erneut auf die öffentlichen APIs treffen (GitHub ermöglicht 60 Anfragen pro Stunde ohne Token). Wenn eine Quelle nicht erreichbar ist, gibt der Befehl die letzten zwischengespeicherten Zahlen mit dem Grund oder einer einfachen Zeile aus, die besagt, dass die Quelle nicht verfügbar ist, und druckt trotzdem die andere Quelle. Es wird nur mit Code 1 beendet, wenn keine Quelle eine Figur hat, nicht einmal eine zwischengespeicherte.
+
+Keine der Quellen veröffentlicht Downloads pro Land, und der Befehl errät sie nicht. Für Downloads pro Version ist eine authentifizierte Quelle erforderlich: siehe [ClickPy-Dashboard](https://clickpy.clickhouse.com/dashboard/nexy). `nx stats` ist nicht [telemetry](../guides/telemetry.md): Es liest nur die Anzahl öffentlicher Downloads und Repositorys.
 
 ## `nx telemetry`
 
@@ -61,7 +76,7 @@ Führen Sie `nx publish` aus einem Modulverzeichnis mit einem gültigen `nx.toml
 | `build` | `--check` | off – führt ruff und mypy nach dem Build aus |
 | `format` | `--check` | aus – melden statt umschreiben |
 | `test` | `--client` | off - Führen Sie auch vitest anstelle von pytest allein aus |
-| `test` | `--no-server` | on – Überspringen Sie pytest, wenn Sie nur Client-Tests wünschen |
+| `test` | `--no-server` | on – Überspringen Sie pytest, wenn Sie nur Clienttests wünschen |
 | `new` | `--template`, `-t` | none – Klonen Sie eine registrierte Vorlage ohne Eingabeaufforderungen |
 | `new` | `--no-agents` | Agenten ein – überspringen `AGENTS.md` und die Agentenfähigkeiten |
 | `add` | `--ui`, `--url` | off – erzwingt einen Registrierungsnamen oder eine URL, wenn diese nicht eindeutig ist |
@@ -70,13 +85,15 @@ Führen Sie `nx publish` aus einem Modulverzeichnis mit einem gültigen `nx.toml
 | `add` | `--migrate` | off – Führen Sie die Migrationen aus, die ein Registrierungsmodul deklariert |
 | `publish` | `--dry-run` | aus: validieren und archivieren ohne Hochladen |
 | `publish` | `--registry` | `https://registry.nexypy.dev`: Registrierung, in der veröffentlicht werden soll |
+| `stats` | `--refresh` | aus: Ignorieren Sie den einstündigen Cache und rufen Sie die Zahlen erneut ab |
+| `stats` | `--json` | off: Drucken Sie die Zahlen als ein JSON-Objekt |
 | `migrate` | `--init` | off - Schreiben Sie das Alembic- oder Aerich-Setup |
 | `migrate` | `--upgrade`, `-u` | off – Wenden Sie die Migrationen an, anstatt eine neue zu schreiben |
 | `migrate` | `--message`, `-m` | leer – Name der neuen Revision |
 
 ## Ausgabe
 
-Bei langen Schritten (Pakete installieren, kompilieren, bündeln) wird ein Kreisel mit der verstrichenen Zeit und der letzten Zeile angezeigt, die der Befehl ausgegeben hat. Lassen Sie dann eine Zeile stehen, wie es uv tut: `Synced .venv with uv in 1.4s`. Eine Gruppe von Schritten (die Installationen von `nx new`) zeigt auch einen Fortschrittsbalken und die Anzahl der abgeschlossenen Schritte an, `2/5`. Ein fehlgeschlagener Schritt ist eine `error:`-Zeile mit ihrer Ursache, `cause: exit 1 after 2.1s`, gefolgt von den letzten Zeilen der Befehlsausgabe, anstatt sie auszublenden. Etwas, das Sie sich ansehen sollten, lautet `warning: ...` und was als nächstes zu tun ist `hint: ...`. Die Entwicklungsprotokolle lauten `GET » /about 200 in 12ms` für Anfragen und `vite » ...` für Vite.
+Bei langen Schritten (Pakete installieren, kompilieren, bündeln) wird ein Spinner mit der verstrichenen Zeit und der letzten Zeile angezeigt, die der Befehl ausgegeben hat. Lassen Sie dann eine Zeile stehen, wie es uv tut: `Synced .venv with uv in 1.4s`. Eine Gruppe von Schritten (die Installationen von `nx new`) zeigt auch einen Fortschrittsbalken und die Anzahl der abgeschlossenen Schritte an, `2/5`. Ein fehlgeschlagener Schritt ist eine `error:`-Zeile mit ihrer Ursache, `cause: exit 1 after 2.1s`, gefolgt von den letzten Zeilen der Befehlsausgabe, anstatt sie auszublenden. Etwas, das Sie sich ansehen sollten, lautet `warning: ...` und was als nächstes zu tun ist `hint: ...`. Entwicklungsprotokolle lauten `GET » /about 200 in 12ms` für Anfragen und `vite » ...` für Vite.
 
 ## Fehler beim Ausführen von `nx dev`
 
@@ -96,7 +113,7 @@ Das Speichern einer beschädigten Datei stoppt niemals den Server. Eine `.py`-Da
   Fix it and save: the server keeps its last working version.
 ```
 
-Eine Datei, die analysiert wird, aber beim Laden der Anwendung fehlschlägt (ein fehlender Import, ein Fehler auf Modulebene), wird auf die gleiche Weise gemeldet und `nx dev` wartet auf Ihre nächste Speicherung; Es wird nichts bereitgestellt, bis die Anwendung erneut geladen wird. Eine gültige Speicherung lautet `nexy » update <file>`, während der Server neu lädt. Markdown-Dateien außerhalb von `src/routes`, wie etwa `README.md`, sind keine Seiten und lösen nichts aus. `nx start` ist strenger: Es wird mit Code 1 beendet und startet nichts, wenn eine Routendatei nicht geladen werden kann oder wenn `nx build` das Projekt noch nicht erstellt hat.
+Eine Datei, die analysiert wird, aber beim Laden der Anwendung fehlschlägt (ein fehlender Import, ein Fehler auf Modulebene), wird auf die gleiche Weise gemeldet und `nx dev` wartet auf Ihre nächste Speicherung; Es wird nichts bereitgestellt, bis die Anwendung erneut geladen wird. Ein gültiger Speicher lautet `nexy » update <file>`, während der Server neu lädt. Markdown-Dateien außerhalb von `src/routes`, wie etwa `README.md`, sind keine Seiten und lösen nichts aus. `nx start` ist strenger: Es wird mit Code 1 beendet und startet nichts, wenn eine Routendatei nicht geladen werden kann oder wenn `nx build` das Projekt noch nicht erstellt hat.
 
 ## Fragen von `nx new`
 
@@ -109,13 +126,13 @@ Eine Datei, die analysiert wird, aber beim Laden der Anwendung fehlschlägt (ein
 | ORM | SQLModel, SQLAlchemy, Tortoise-ORM, Keine Datenbank |
 | Datenbank (mit einem ORM) | SQLite, PostgreSQL, Neon, MySQL / MariaDB, Andere (Sie geben die URL ein) |
 
-Der Datenbanktreiber für das ausgewählte ORM wird mit installiert (`psycopg`, `pymysql`, `asyncpg` oder `aiomysql`) und die URL wird nach `.env` geschrieben.
+Der Datenbanktreiber für das gewählte ORM wird mit installiert (`psycopg`, `pymysql`, `asyncpg` oder `aiomysql`) und die URL wird nach `.env` geschrieben.
 
 Vor der Installation von Paketen prüft `nx new` die Verbindung. Ohne eine werden die Installationen übersprungen und Sie werden aufgefordert, `uv sync` und die Installation Ihres Paketmanagers später auszuführen. Bei einem davon druckt es die Latenz und Download-Geschwindigkeit aus und warnt, wenn die Verbindung langsam ist (über 400 ms oder unter 100 KB/s). Jede Installationszeile benennt das Tool und den Ordner, den es füllt, zum Beispiel `pnpm install node_modules` oder `uv sync .venv`.
 
 ## Was `dev`, `build` und `start` erschaffen
 
-Bevor sie ausgeführt werden, erstellen die drei Befehle ein leeres `__init__.py` in `src/` und in jedem Ordner darunter, der eine `.py`- oder `.nexy`-Datei enthält, sodass eine Route wie `src/routes/users.py` in allen auf die gleiche Weise importiert. Vorhandene Dateien werden nie berührt und `nx dev` macht dasselbe noch einmal, wenn Sie einen Ordner hinzufügen. Der Bytecode Python geht an `__nexy__/__pycache__`, sodass neben Ihren Quellen kein Ordner `__pycache__` angezeigt wird.
+Bevor sie ausgeführt werden, erstellen die drei Befehle ein leeres `__init__.py` in `src/` und in jedem Ordner darunter, der eine `.py`- oder `.nexy`-Datei enthält, sodass eine Route wie `src/routes/users.py` in allen auf die gleiche Weise importiert. Vorhandene Dateien werden nie berührt und `nx dev` macht dasselbe noch einmal, wenn Sie einen Ordner hinzufügen. Python-Bytecode geht an `__nexy__/__pycache__`, sodass neben Ihren Quellen kein Ordner `__pycache__` angezeigt wird.
 
 ## Sprache
 

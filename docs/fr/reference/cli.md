@@ -18,8 +18,9 @@ Le binaire est `nx` (également installé sous le nom `nexy`). `uvx nexy new` cr
 | `nx format` | `nx f` | format Python (ruff), JS/TS (plus joli), `.nexy` fichiers |
 | `nx test` | - | exécuter pytest; `--client` ajoute vitest |
 | `nx routes` | - | répertorier les routes d'application, les méthodes HTTP, les chemins et les fichiers sources |
+| `nx stats` | - | afficher les téléchargements publics PyPI et les chiffres GitHub pour Nexy |
 | `nx telemetry` | - | afficher, désactiver ou activer les événements CLI anonymes (`status`, `disable`, `enable`) |
-| `nx skills` | - | ajouter ou actualiser les compétences, `AGENTS.md` et `CLAUDE.md` pour les agents de codage |
+| `nx skills` | - | ajouter ou rafraîchir les compétences, `AGENTS.md` et `CLAUDE.md` pour les agents de codage |
 
 ## `nx routes`
 
@@ -32,6 +33,20 @@ nx routes
 ```
 
 Si aucune route d'application n'est trouvée, il imprime `No routes found.`.
+
+## `nx stats`
+
+```bash
+nx stats
+nx stats --refresh
+nx stats --json
+```
+
+Imprime deux groupes de personnalités publiques, chacun avec l'heure à laquelle il a été récupéré. Le premier vient de [PyPI Stats](https://pypistats.org/packages/nexy) : les téléchargements du package `nexy` pour le dernier jour, semaine, mois et 180 jours, miroirs exclus. La seconde vient de l'API GitHub : les étoiles, les forks, les problèmes ouverts et les demandes d'extraction de `NexyPy/nexy`. Les requêtes ne comportent aucune information d'identification et rien sur votre projet, et expirent au bout de 3 secondes.
+
+Les chiffres sont mis en cache pendant une heure dans `~/.nexy/stats.json`, de sorte que les appels répétés ne parviennent plus aux API publiques (GitHub autorise 60 requêtes par heure sans jeton). Lorsqu'une source ne peut pas être atteinte, la commande imprime ses derniers chiffres mis en cache avec la raison, ou une ligne simple indiquant que la source n'est pas disponible, et imprime toujours l'autre source. Il se termine avec le code 1 uniquement lorsqu'aucune source n'a de chiffre, pas même en cache.
+
+Aucune des deux sources ne publie les téléchargements par pays, et la commande ne les devine pas. Les téléchargements par version nécessitent une source authentifiée : voir le [Tableau de bord ClickPy](https://clickpy.clickhouse.com/dashboard/nexy). `nx stats` n'est pas une [télémétrie](../guides/telemetry.md) : il lit uniquement le nombre de téléchargements publics et de référentiels.
 
 ## `nx telemetry`
 
@@ -62,7 +77,7 @@ Exécutez `nx publish` à partir d'un répertoire de module avec un `nx.toml` va
 | `format` | `--check` | off - rapport au lieu de réécrire |
 | `test` | `--client` | off - exécute également Vitest au lieu de pytest seul |
 | `test` | `--no-server` | on - ignorer pytest lorsque vous souhaitez uniquement des tests clients |
-| `new` | `--template`, `-t` | aucun - clone un modèle enregistré sans invite |
+| `new` | `--template`, `-t` | aucun - cloner un modèle enregistré sans invite |
 | `new` | `--no-agents` | agents activés - ignorer `AGENTS.md` et les compétences de l'agent |
 | `add` | `--ui`, `--url` | off - force un nom de registre ou une URL lorsqu'il est ambigu |
 | `add` | `--all`, `-a` | off - ajoute tous les composants du registre |
@@ -70,6 +85,8 @@ Exécutez `nx publish` à partir d'un répertoire de module avec un `nx.toml` va
 | `add` | `--migrate` | off - exécute les migrations déclarées par un module de registre |
 | `publish` | `--dry-run` | off : valider et archiver sans uploader |
 | `publish` | `--registry` | `https://registry.nexypy.dev` : registre sur lequel publier |
+| `stats` | `--refresh` | off : ignorez le cache d'une heure et récupérez les chiffres |
+| `stats` | `--json` | off : imprime les chiffres comme un seul objet JSON |
 | `migrate` | `--init` | off - écrit la configuration Alembic ou Aerich |
 | `migrate` | `--upgrade`, `-u` | off - appliquer les migrations au lieu d'en écrire une nouvelle |
 | `migrate` | `--message`, `-m` | vide - nom de la nouvelle révision |
@@ -96,11 +113,11 @@ L'enregistrement d'un fichier cassé n'arrête jamais le serveur. Un fichier `.p
   Fix it and save: the server keeps its last working version.
 ```
 
-Un fichier qui analyse mais échoue au chargement de l'application (une importation manquante, une erreur au niveau du module) est signalé de la même manière et `nx dev` attend votre prochaine sauvegarde ; rien n'est servi jusqu'à ce que l'application se charge à nouveau. Une sauvegarde valide lit `nexy » update <file>` pendant le rechargement du serveur. Les fichiers Markdown en dehors de `src/routes`, tels que `README.md`, ne sont pas des pages et ne déclenchent rien. `nx start` est plus strict : il se termine avec le code 1, et ne démarre rien, si un fichier de route ne peut pas se charger ou si `nx build` n'a pas encore construit le projet.
+Un fichier qui analyse mais échoue au chargement de l'application (une importation manquante, une erreur au niveau du module) est signalé de la même manière et `nx dev` attend votre prochaine sauvegarde ; rien n'est servi jusqu'à ce que l'application se charge à nouveau. Une sauvegarde valide indique `nexy » update <file>` pendant le rechargement du serveur. Les fichiers Markdown en dehors de `src/routes`, tels que `README.md`, ne sont pas des pages et ne déclenchent rien. `nx start` est plus strict : il se termine avec le code 1, et ne démarre rien, si un fichier de route ne peut pas se charger ou si `nx build` n'a pas encore construit le projet.
 
 ## Questions de `nx new`
 
-`nx new` demande, dans cet ordre : le routeur basé sur les fichiers, le type de projet (web ou API), le routage côté client, le framework client, comment styliser l'application, l'alias d'importation, l'ORM, la base de données et l'URL de la base de données. Chaque option a une brève description et celle actuelle est mise en surbrillance. Les questions qui ne s'appliquent pas sont ignorées (un projet API n'a ni cadre ni style ; en choisissant **Aucune base de données** car l'ORM ignore la base de données et l'URL). Déplacez-vous avec les touches fléchées (ou `j`/`k`, ou un chiffre), confirmez avec `enter`, revenez à la question précédente avec la touche fléchée gauche ou `esc`, quittez avec `ctrl+c`.
+`nx new` demande, dans cet ordre : le routeur basé sur un fichier, le type de projet (Web ou API), le routage côté client, le framework client, comment styliser l'application, l'alias d'importation, l'ORM, la base de données et l'URL de la base de données. Chaque option a une brève description et celle actuelle est mise en surbrillance. Les questions qui ne s'appliquent pas sont ignorées (un projet API n'a ni cadre ni style ; en choisissant **Aucune base de données** car l'ORM ignore la base de données et l'URL). Déplacez-vous avec les touches fléchées (ou `j`/`k`, ou un chiffre), confirmez avec `enter`, revenez à la question précédente avec la touche fléchée gauche ou `esc`, quittez avec `ctrl+c`.
 
 | Question | Choix |
 |---|---|
@@ -109,7 +126,7 @@ Un fichier qui analyse mais échoue au chargement de l'application (une importat
 | ORM | SQLModel, SQLAlchemy, Tortue-ORM, Aucune base de données |
 | Base de données (avec un ORM) | SQLite, PostgreSQL, Neon, MySQL / MariaDB, Autre (vous tapez l'URL) |
 
-Le pilote de base de données pour l'ORM choisi est installé avec celui-ci (`psycopg`, `pymysql`, `asyncpg` ou `aiomysql`), et l'URL est écrite dans `.env`.
+Le pilote de base de données de l'ORM choisi est installé avec celui-ci (`psycopg`, `pymysql`, `asyncpg` ou `aiomysql`), et l'URL est écrite dans `.env`.
 
 Avant d'installer les packages, `nx new` vérifie la connexion. Sans cela, il ignore les installations et vous demande d'exécuter `uv sync` et l'installation de votre gestionnaire de packages plus tard. Avec un, il imprime la latence et la vitesse de téléchargement, et avertit lorsque la connexion est lente (plus de 400 ms ou moins de 100 Ko/s). Chaque ligne d'installation nomme l'outil et le dossier qu'il remplit, par exemple `pnpm install node_modules` ou `uv sync .venv`.
 
@@ -132,7 +149,7 @@ Tout le reste est en anglais, tout comme tout message qu'une langue n'a pas enco
 `nx build` compile les routes, puis regroupe le client lorsque `useVite` est activé.
 
 > [!NOTE]
-> il n'y a pas de drapeau `--static`. L'hébergement statique est un choix de déploiement, pas un mode de construction - voir [Déploiement](../deployment/README.md).
+> il n'y a pas d'indicateur `--static`. L'hébergement statique est un choix de déploiement, pas un mode de construction - voir [Déploiement](../deployment/README.md).
 
 ## Travailler sur Nexy lui-même
 

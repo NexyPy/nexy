@@ -16,6 +16,7 @@ from nexy.modules.cli.commands import (
     init,
     publish,
     start,
+    stats,
     test,
 )
 from nexy.modules.cli.commands.migrate import migrate
@@ -63,6 +64,7 @@ _COMMANDS: list[tuple[Callable[..., Any], str | None, str | None]] = [
     (build, None, "b"),
     (check, None, "c"),
     (info, None, None),
+    (stats, None, None),
     (format_, "format", "f"),
     (test, None, None),
     (init, None, "i"),
