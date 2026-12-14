@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 import typer
+import uvicorn
 from rich.markup import escape
 
 from nexy.__version__ import __version__
@@ -198,6 +199,17 @@ class _BrowserOpener:
             webbrowser.open(url)
 
 
+class _DevServer(uvicorn.Server):
+    """A dev server that keeps Ctrl+C graceful, even when pressed more than once."""
+
+    def handle_exit(self, sig: int, frame: Any) -> None:
+        super().handle_exit(sig, frame)
+        if sig == signal.SIGINT:
+            # A forced exit skips lifespan shutdown and leaves Starlette's pending
+            # receive to be cancelled when the loop closes, which prints a traceback.
+            self.force_exit = False
+
+
 class _Reloader:
     """Runs uvicorn and restarts it whenever the watcher asks."""
 
@@ -279,11 +291,9 @@ class _Reloader:
             pass
 
     def _run(self, endpoint: Endpoint) -> None:
-        import uvicorn
-
         from nexy.helpers.server.uvicorn_config import DEV_SERVE_LIMITS, NEXY_LOG_CONFIG
 
-        self._server = server = uvicorn.Server(
+        self._server = server = _DevServer(
             uvicorn.Config(
                 _APP,
                 host=endpoint.host,
