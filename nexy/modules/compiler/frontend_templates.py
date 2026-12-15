@@ -126,6 +126,6 @@ def render_module_tail(template_abs_ref: str, render_wrapper: str) -> str:
         "        'children': children,\n"
         "    }\n"
         "    context.update(kwargs)\n"
-        f"    rendered = str(__Template().render({template_abs_ref!r}, context))\n"
+        f"    rendered = __Template().render({template_abs_ref!r}, context)\n"
         f"    return {render_wrapper}\n"
     )
