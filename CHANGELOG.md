@@ -5,6 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versioning f
 
 ## [Unreleased]
 
+## [2.18.0] - 2026-12-14
+
+### Changed
+
+- **The `/todos` starter is a three-column kanban board.** To do, Doing and Done each list their tasks with a count, a status dot and an empty state; a card moves by drag and drop, by its chevron buttons (keyboard and screen readers), or by posting its form. A task carries a `status` instead of a boolean `done`, `move_todo` replaces `toggle_todo`, and the board renames a title in place, deletes a card and clears the done column.
+- **The client starters call their actions with `useAction`.** Each page imports the typed actions from `@nexy/actions` and lets the hook of `@nexy/client` track pending, data and error, as the Actions guide shows; `src/lib/todos.ts` keeps only the columns, the words and the helpers the six frameworks share.
+- **The server `/todos` page posts every change to its `@Action` path.** Each control is a real form whose action is `__actions_path`, so the page works without JavaScript, and the board is read through the `todos()` action when the page renders. The demo intro and the round-trip panel are gone from the page.
+
+### Fixed
+
+- **A form cloned from a `<template>` posts to its real path.** Its `action` property resolves against the template's inert document, which has no URL, so the board reads the attribute instead; drag and drop on the server page had posted to the page itself.
+
 ## [2.17.4] - 2026-12-14
 
 ### Fixed
