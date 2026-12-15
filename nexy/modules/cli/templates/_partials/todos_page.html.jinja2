@@ -1,41 +1,95 @@
-{#- The server-rendered /todos page. `actions` maps each action name to the URL that runs it; the
-    script reads them, and the classes of a task, from data attributes. A title typed by a visitor is written with
-    textContent, never read as HTML. -#}
-{%- from "todos_icons.html.jinja2" import pencil, cross -%}
+{#- The server-rendered /todos board. Every change is a real form posted to the path of its
+    @Action (__actions_path), so the page works without JavaScript; todos_script.html.jinja2 then
+    upgrades the forms with fetch, drag and drop. A title typed by a visitor is written with
+    textContent, never read as HTML.
+
+    The card list is rendered again at request time by the .nexy engine, so the loop and its
+    expressions are written as text here (`tag` and `out`), not evaluated while scaffolding. -#}
+{%- from "todos_icons.html.jinja2" import pencil, cross, chevron_left, chevron_right -%}
 {%- from "todos_classes.jinja2" import k, c, cls with context -%}
-{%- set call_dd = '<span data-todos-call>none</span>' -%}{%- set took_dd = '<span data-todos-took>...</span>' -%}
-<section{{ k("section") }} data-todos data-task-class="{{ c.task }}" data-done-class="{{ c.task_done }}" data-edit-class="{{ c.edit }}"{% for name, url in actions.items() %} data-{{ name | replace("_", "-") }}="{{ url }}"{% endfor %}>
-{% filter indent(2, true) %}{% include "todos_intro.html.jinja2" %}{% endfilter %}
-  <div{{ k("card") }}>
-    <form{{ k("form") }} data-todos-new>
-      <input{{ k("input") }} name="title" placeholder="What needs to be done?" aria-label="New task" maxlength="200" autocomplete="off" />
-      <button{{ k("add") }} type="submit">Add</button>
+{%- set columns = [("todo", "To do"), ("doing", "Doing"), ("done", "Done")] -%}
+{%- set labels = {"todo": "To do", "doing": "Doing", "done": "Done"} -%}
+{%- set order = ["todo", "doing", "done"] -%}
+{%- set empty_text = {
+  "todo": "Nothing to do. Add a first task.",
+  "doing": "Nothing in progress. Move a task here.",
+  "done": "Nothing done yet.",
+} -%}
+{#- The path of each action is filled by the .nexy engine at request time, not here. -#}
+{%- set path = {
+  "add_todo": "{{ __actions_path['add_todo'] }}",
+  "move_todo": "{{ __actions_path['move_todo'] }}",
+  "rename_todo": "{{ __actions_path['rename_todo'] }}",
+  "delete_todo": "{{ __actions_path['delete_todo'] }}",
+  "clear_done": "{{ __actions_path['clear_done'] }}",
+} -%}
+{%- macro tag(text) -%}{{ "{% " ~ text ~ " %}" }}{%- endmacro -%}
+{%- macro out(text) -%}{{ "{{ " ~ text ~ " }}" }}{%- endmacro -%}
+{%- macro items_in(key) -%}items | selectattr('status', 'equalto', '{{ key }}') | list{%- endmacro -%}
+{%- macro card(id, title, key) -%}
+{%- set index = order.index(key) -%}
+{%- set before = order[index - 1] if index > 0 else None -%}
+{%- set after = order[index + 1] if index < 2 else None -%}
+<li{{ k("card") }} data-card="{{ id }}" data-status="{{ key }}" tabindex="-1" draggable="true">
+  <span{{ k("card_title") if key != "done" else k("card_title_done") }} data-title>{{ title }}</span>
+  <div{{ k("actions") }}>
+    <form method="post" action="{{ path['move_todo'] }}" data-action="move_todo" data-move="-1"{% if not before %} hidden{% endif %}>
+      <input type="hidden" name="todo_id" value="{{ id }}" data-id>
+      <input type="hidden" name="status" value="{{ before or key }}">
+      <button type="submit"{{ k("action") }} aria-label="Move to {{ labels[before] if before else labels[key] }}">{{ chevron_left() }}</button>
     </form>
-    <p{{ k("note") }} aria-live="polite" data-todos-note></p>
-    <div{{ k("bar") }}>
-      <div{{ k("filters") }} role="group" aria-label="Show">
-        <button type="button"{{ k("filter") }} aria-pressed="true" data-filter="all">All <span{{ k("count") }}>0</span></button>
-        <button type="button"{{ k("filter") }} aria-pressed="false" data-filter="todo">To do <span{{ k("count") }}>0</span></button>
-        <button type="button"{{ k("filter") }} aria-pressed="false" data-filter="done">Done <span{{ k("count") }}>0</span></button>
-      </div>
-      <button type="button"{{ k("clear") }} disabled data-todos-clear>Clear done</button>
-    </div>
-    <ul{{ k("list") }} aria-label="Tasks" data-todos-list></ul>
-    <p{{ k("empty") }} data-todos-empty>Asking the server for the tasks...</p>
-    <footer{{ k("foot") }}>
-      <span><span data-todos-left>0</span> left</span>
-      <span><span data-todos-total>0</span> on the server</span>
-    </footer>
-    <template data-todos-row>
-      <li{{ k("row") }}>
-        <input type="checkbox"{{ k("check") }} data-check />
-        <span{{ k("task") }} data-title></span>
-        <div{{ k("actions") }}>
-          <button type="button"{{ k("action") }} aria-label="Rename" data-rename>{{ pencil() }}</button>
-          <button type="button"{{ k("action") }} data-danger aria-label="Delete" data-delete>{{ cross() }}</button>
-        </div>
-      </li>
-    </template>
+    <form method="post" action="{{ path['move_todo'] }}" data-action="move_todo" data-move="1"{% if not after %} hidden{% endif %}>
+      <input type="hidden" name="todo_id" value="{{ id }}" data-id>
+      <input type="hidden" name="status" value="{{ after or key }}">
+      <button type="submit"{{ k("action") }} aria-label="Move to {{ labels[after] if after else labels[key] }}">{{ chevron_right() }}</button>
+    </form>
+    <button type="button"{{ k("action") }} aria-label="Rename" data-rename>{{ pencil() }}</button>
+    <form method="post" action="{{ path['delete_todo'] }}" data-action="delete_todo" data-after="column">
+      <input type="hidden" name="todo_id" value="{{ id }}" data-id>
+      <button type="submit"{{ k("action") }} data-danger aria-label="Delete">{{ cross() }}</button>
+    </form>
   </div>
-</section>
+</li>
+{%- endmacro -%}
+<section{{ k("section") }} data-todos data-task-class="{{ c.card_title }}" data-done-class="{{ c.card_title_done }}" data-edit-class="{{ c.input }}">
+{% filter indent(2, true) %}{% include "todos_intro.html.jinja2" %}{% endfilter %}
+  <p{{ k("note") }} aria-live="polite" data-todos-note></p>
+  <div{{ k("board") }}>
+    {% for key, label in columns %}
+    {% set where = items_in(key) %}
+    <section{{ k("column") }} data-column="{{ key }}" tabindex="-1" aria-labelledby="column-{{ key }}">
+      <header{{ k("column_head") }}>
+        <h2{{ k("column_title") }} id="column-{{ key }}"><span{{ k("column_dot") }} data-dot="{{ key }}"></span>{{ label }}</h2>
+        <span{{ k("column_count") }} data-count="{{ key }}">{{ out(where ~ " | length") }}</span>
+      </header>
+      <ul{{ k("list") }} aria-label="{{ label }} tasks" data-list="{{ key }}">
+        {{ tag("for todo in " ~ where) }}
+        {{ card(out("todo.id"), out("todo.title | e"), key) }}
+        {{ tag("endfor") }}
+      </ul>
+      <p{{ k("empty") }} data-empty="{{ key }}"{{ out("' hidden' if " ~ where ~ " else ''") }}>{{ empty_text[key] }}</p>
+      {% if key == "todo" %}
+      <form{{ k("form") }} method="post" action="{{ path['add_todo'] }}" data-action="add_todo" data-after="input">
+        <input{{ k("input") }} name="title" placeholder="What needs to be done?" aria-label="New task" maxlength="200" autocomplete="off" required>
+        <button{{ k("add") }} type="submit">Add</button>
+      </form>
+      {% elif key == "done" %}
+      <div{{ k("column_foot") }}>
+        <form method="post" action="{{ path['clear_done'] }}" data-action="clear_done" data-after="column">
+          <button{{ k("clear") }} type="submit" data-clear{{ out("' disabled' if not (" ~ where ~ ") else ''") }}>Clear done</button>
+        </form>
+      </div>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </div>
+  <template data-card-template>
+    {{ card(0, "", "todo") }}
+  </template>
+  {#- The rename field the script opens replaces a title; this form gives it the action path. -#}
+  <form method="post" action="{{ path['rename_todo'] }}" data-action="rename_todo" hidden>
+    <input type="hidden" name="todo_id">
+    <input type="hidden" name="title">
+  </form>
 {% include "todos_script.html.jinja2" %}
+</section>

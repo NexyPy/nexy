@@ -1,37 +1,40 @@
 {% if useCSR %}
-{%- from "todos_icons.html.jinja2" import pencil, cross -%}
+{%- from "todos_icons.html.jinja2" import pencil, cross, chevron_left, chevron_right -%}
 {%- from "todos_classes.jinja2" import k, c, cls with context -%}
 {%- if client_framework == "vue" -%}
-{%- set call_dd = '{{ last?.call ?? "none" }}' -%}{%- set took_dd = "{{ took(last) }}" -%}
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
-import { EMPTY, FILTERS, LOADING, count, server, shown, took } from "../lib/todos";
-import type { Answer, Filter, Todo } from "../lib/todos";
+import { onMounted, ref } from "vue";
+import { useAction } from "@nexy/client";
+import { add_todo, clear_done, delete_todo, move_todo, rename_todo, todos } from "@nexy/actions";
+import { COLUMNS, EMPTY, LOADING, beside, focusCard, inColumn, label, reason, toTodos } from "../shared/utils/todos";
+import type { ServerBoard, Status, Todo } from "../shared/types/todos";
 
 const items = ref<Todo[]>([]);
-const filter = ref<Filter>("all");
+const note = ref("");
 const editing = ref<number | null>(null);
 const draft = ref("");
-const note = ref("");
-const last = ref<Answer | null>(null);
-const pending = ref(false);
-const visible = computed(() => shown(items.value, filter.value));
 const vFocus = { mounted: (element: HTMLElement) => element.focus() };
 
-async function run(call: Promise<Answer>): Promise<Answer> {
-  const answer = await call;
-  if (answer.items) items.value = answer.items;
-  note.value = answer.note;
-  last.value = answer;
-  return answer;
+function onBoard(board: ServerBoard) {
+  items.value = toTodos(board);
+  note.value = board.note ?? "";
 }
 
-async function add(event: Event) {
+function onFail(error: Error) {
+  note.value = reason(error);
+}
+
+const { run: runLoad, data: loaded } = useAction(todos, { onSuccess: onBoard, onError: onFail });
+const { run: runAdd, pending: adding } = useAction(add_todo, { onSuccess: onBoard, onError: onFail });
+const { run: runMove } = useAction(move_todo, { onSuccess: onBoard, onError: onFail });
+const { run: runRename } = useAction(rename_todo, { onSuccess: onBoard, onError: onFail });
+const { run: runRemove } = useAction(delete_todo, { onSuccess: onBoard, onError: onFail });
+const { run: runClear, pending: clearing } = useAction(clear_done, { onSuccess: onBoard, onError: onFail });
+
+async function addTask(event: Event) {
   const form = event.currentTarget as HTMLFormElement;
-  pending.value = true;
-  const answer = await run(server.add(String(new FormData(form).get("title") ?? "")));
-  pending.value = false;
-  if (answer.items && !answer.note) form.reset();
+  const board = await runAdd({ title: String(new FormData(form).get("title") ?? "") });
+  if (board && !board.note) form.reset();
 }
 
 function edit(todo: Todo) {
@@ -42,83 +45,110 @@ function edit(todo: Todo) {
 async function save(todo: Todo) {
   if (editing.value !== todo.id) return;
   editing.value = null;
-  if (draft.value.trim() !== todo.title) await run(server.rename(todo.id, draft.value));
+  if (draft.value.trim() !== todo.title) await runRename({ todo_id: todo.id, title: draft.value });
 }
 
-onMounted(() => run(server.load()));
+async function moveTo(todo: Todo, status: Status | null) {
+  if (!status) return;
+  await runMove({ todo_id: todo.id, status });
+  focusCard(todo.id);
+}
+
+function dragStart(event: DragEvent, todo: Todo) {
+  event.dataTransfer?.setData("text/plain", String(todo.id));
+}
+
+function over(event: DragEvent) {
+  (event.currentTarget as HTMLElement).dataset.over = "true";
+}
+
+function leave(event: DragEvent) {
+  const column = event.currentTarget as HTMLElement;
+  if (!column.contains(event.relatedTarget as Node | null)) delete column.dataset.over;
+}
+
+async function drop(event: DragEvent, status: Status) {
+  event.preventDefault();
+  delete (event.currentTarget as HTMLElement).dataset.over;
+  const todo = items.value.find((one) => one.id === Number(event.dataTransfer?.getData("text/plain")));
+  if (todo) await moveTo(todo, status);
+}
+
+onMounted(() => runLoad());
 </script>
 
 <template>
   <section{{ k("section") }}>
 {% filter indent(4, true) %}{% include "todos_intro.html.jinja2" %}{% endfilter %}
-    <div{{ k("card") }}>
-      <form{{ k("form") }} @submit.prevent="add">
-        <input{{ k("input") }} name="title" placeholder="What needs to be done?" aria-label="New task" maxlength="200" autocomplete="off" />
-        <button{{ k("add") }} type="submit" :disabled="pending">Add</button>
-      </form>
-      <p{{ k("note") }} aria-live="polite">{{ "{{ note }}" }}</p>
-      <div{{ k("bar") }}>
-        <div{{ k("filters") }} role="group" aria-label="Show">
-          <button v-for="option in FILTERS" :key="option.key" type="button"{{ k("filter") }} :aria-pressed="filter === option.key" @click="filter = option.key">
-            {{ "{{ option.label }}" }} <span{{ k("count") }}>{{ "{{ count(items, option.key) }}" }}</span>
-          </button>
+    <p{{ k("note") }} aria-live="polite">{{ "{{ note }}" }}</p>
+    <div{{ k("board") }}>
+      <section v-for="column in COLUMNS" :key="column.key"{{ k("column") }} :data-column="column.key" :aria-labelledby="`column-${column.key}`" @dragover.prevent="over" @dragleave="leave" @drop="drop($event, column.key)">
+        <header{{ k("column_head") }}>
+          <h2{{ k("column_title") }} :id="`column-${column.key}`"><span{{ k("column_dot") }} :data-dot="column.key"></span>{{ "{{ column.label }}" }}</h2>
+          <span{{ k("column_count") }}>{{ "{{ inColumn(items, column.key).length }}" }}</span>
+        </header>
+        <ul{{ k("list") }} :aria-label="`${column.label} tasks`">
+          <li v-for="todo in inColumn(items, column.key)" :key="todo.id"{{ k("card") }} :data-card="todo.id" tabindex="-1" draggable="true" @dragstart="dragStart($event, todo)">
+            <input v-if="editing === todo.id" v-model="draft" v-focus{{ k("input") }} aria-label="Rename the task" @keydown.enter="save(todo)" @keydown.escape="editing = null" @blur="save(todo)" />
+            <span v-else :class="todo.status === 'done' ? '{{ c.card_title_done }}' : '{{ c.card_title }}'" @dblclick="edit(todo)">{{ "{{ todo.title }}" }}</span>
+            <div{{ k("actions") }}>
+              <button v-if="beside(todo.status, -1)" type="button"{{ k("action") }} :aria-label="`Move to ${label(beside(todo.status, -1))}`" @click="moveTo(todo, beside(todo.status, -1))">{{ chevron_left() }}</button>
+              <button v-if="beside(todo.status, 1)" type="button"{{ k("action") }} :aria-label="`Move to ${label(beside(todo.status, 1))}`" @click="moveTo(todo, beside(todo.status, 1))">{{ chevron_right() }}</button>
+              <button type="button"{{ k("action") }} aria-label="Rename" @click="edit(todo)">{{ pencil() }}</button>
+              <button type="button"{{ k("action") }} data-danger aria-label="Delete" @click="runRemove({ todo_id: todo.id })">{{ cross() }}</button>
+            </div>
+          </li>
+        </ul>
+        <p v-if="inColumn(items, column.key).length === 0"{{ k("empty") }}>{{ "{{ loaded ? EMPTY[column.key] : LOADING }}" }}</p>
+        <form v-if="column.key === 'todo'"{{ k("form") }} @submit.prevent="addTask">
+          <input{{ k("input") }} name="title" placeholder="What needs to be done?" aria-label="New task" maxlength="200" autocomplete="off" />
+          <button{{ k("add") }} type="submit" :disabled="adding">Add</button>
+        </form>
+        <div v-if="column.key === 'done'"{{ k("column_foot") }}>
+          <button type="button"{{ k("clear") }} :disabled="inColumn(items, 'done').length === 0 || clearing" @click="runClear()">Clear done</button>
         </div>
-        <button type="button"{{ k("clear") }} :disabled="count(items, 'done') === 0" @click="run(server.clear())">Clear done</button>
-      </div>
-      <ul{{ k("list") }} aria-label="Tasks">
-        <li v-for="todo in visible" :key="todo.id"{{ k("row") }}>
-          <input type="checkbox"{{ k("check") }} :checked="todo.done" :aria-label="`Done: ${todo.title}`" @change="run(server.toggle(todo.id))" />
-          <input v-if="editing === todo.id" v-model="draft" v-focus{{ k("edit") }} aria-label="Rename the task" @keydown.enter="save(todo)" @keydown.escape="editing = null" @blur="save(todo)" />
-          <span v-else :class="todo.done ? '{{ c.task_done }}' : '{{ c.task }}'" @dblclick="edit(todo)">{{ "{{ todo.title }}" }}</span>
-          <div{{ k("actions") }}>
-            <button type="button"{{ k("action") }} aria-label="Rename" @click="edit(todo)">{{ pencil() }}</button>
-            <button type="button"{{ k("action") }} data-danger aria-label="Delete" @click="run(server.remove(todo.id))">{{ cross() }}</button>
-          </div>
-        </li>
-      </ul>
-      <p v-if="visible.length === 0"{{ k("empty") }}>{{ "{{ last ? EMPTY[filter] : LOADING }}" }}</p>
-      <footer{{ k("foot") }}>
-        <span>{{ "{{ count(items, 'todo') }}" }} left</span>
-        <span>{{ "{{ items.length }}" }} on the server</span>
-      </footer>
+      </section>
     </div>
   </section>
 </template>
 {%- elif client_framework == "svelte" -%}
-{%- set call_dd = '{last?.call ?? "none"}' -%}{%- set took_dd = "{took(last)}" -%}
 <script lang="ts">
   import { onMount } from "svelte";
-  import { EMPTY, FILTERS, LOADING, count, server, shown, took } from "../lib/todos";
-  import type { Answer, Filter, Todo } from "../lib/todos";
+  import { useAction } from "@nexy/client";
+  import { add_todo, clear_done, delete_todo, move_todo, rename_todo, todos } from "@nexy/actions";
+  import { COLUMNS, EMPTY, LOADING, beside, focusCard, inColumn, label, reason, toTodos } from "../shared/utils/todos";
+  import type { ServerBoard, Status, Todo } from "../shared/types/todos";
 
   let items = $state<Todo[]>([]);
-  let filter = $state<Filter>("all");
+  let note = $state("");
   let editing = $state<number | null>(null);
   let draft = $state("");
-  let note = $state("");
-  let last = $state<Answer | null>(null);
-  let pending = $state(false);
-  const visible = $derived(shown(items, filter));
+
+  function onBoard(board: ServerBoard) {
+    items = toTodos(board);
+    note = board.note ?? "";
+  }
+
+  function onFail(error: Error) {
+    note = reason(error);
+  }
+
+  const load = useAction(todos, { onSuccess: onBoard, onError: onFail });
+  const add = useAction(add_todo, { onSuccess: onBoard, onError: onFail });
+  const move = useAction(move_todo, { onSuccess: onBoard, onError: onFail });
+  const rename = useAction(rename_todo, { onSuccess: onBoard, onError: onFail });
+  const remove = useAction(delete_todo, { onSuccess: onBoard, onError: onFail });
+  const clear = useAction(clear_done, { onSuccess: onBoard, onError: onFail });
 
   function focus(element: HTMLElement) {
     element.focus();
   }
 
-  async function run(call: Promise<Answer>): Promise<Answer> {
-    const answer = await call;
-    if (answer.items) items = answer.items;
-    note = answer.note;
-    last = answer;
-    return answer;
-  }
-
-  async function add(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
+  async function addTask(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault();
     const form = event.currentTarget;
-    pending = true;
-    const answer = await run(server.add(String(new FormData(form).get("title") ?? "")));
-    pending = false;
-    if (answer.items && !answer.note) form.reset();
+    const board = await add.run({ title: String(new FormData(form).get("title") ?? "") });
+    if (board && !board.note) form.reset();
   }
 
   function edit(todo: Todo) {
@@ -129,7 +159,7 @@ onMounted(() => run(server.load()));
   async function save(todo: Todo) {
     if (editing !== todo.id) return;
     editing = null;
-    if (draft.trim() !== todo.title) await run(server.rename(todo.id, draft));
+    if (draft.trim() !== todo.title) await rename.run({ todo_id: todo.id, title: draft });
   }
 
   function key(event: KeyboardEvent, todo: Todo) {
@@ -137,102 +167,138 @@ onMounted(() => run(server.load()));
     if (event.key === "Escape") editing = null;
   }
 
-  onMount(() => run(server.load()));
+  async function moveTo(todo: Todo, status: Status | null) {
+    if (!status) return;
+    await move.run({ todo_id: todo.id, status });
+    focusCard(todo.id);
+  }
+
+  function dragStart(event: DragEvent, todo: Todo) {
+    event.dataTransfer?.setData("text/plain", String(todo.id));
+  }
+
+  async function drop(event: DragEvent, status: Status) {
+    event.preventDefault();
+    delete (event.currentTarget as HTMLElement).dataset.over;
+    const todo = items.find((one) => one.id === Number(event.dataTransfer?.getData("text/plain")));
+    if (todo) await moveTo(todo, status);
+  }
+
+  onMount(() => load.run());
 </script>
 
 <section{{ k("section") }}>
 {% filter indent(2, true) %}{% include "todos_intro.html.jinja2" %}{% endfilter %}
-  <div{{ k("card") }}>
-    <form{{ k("form") }} onsubmit={add}>
-      <input{{ k("input") }} name="title" placeholder="What needs to be done?" aria-label="New task" maxlength="200" autocomplete="off" />
-      <button{{ k("add") }} type="submit" disabled={pending}>Add</button>
-    </form>
-    <p{{ k("note") }} aria-live="polite">{note}</p>
-    <div{{ k("bar") }}>
-      <div{{ k("filters") }} role="group" aria-label="Show">
-        {{ "{#" }}each FILTERS as option (option.key)}
-          <button type="button"{{ k("filter") }} aria-pressed={filter === option.key} onclick={() => (filter = option.key)}>
-            {option.label} <span{{ k("count") }}>{count(items, option.key)}</span>
-          </button>
-        {/each}
-      </div>
-      <button type="button"{{ k("clear") }} disabled={count(items, "done") === 0} onclick={() => run(server.clear())}>Clear done</button>
-    </div>
-    <ul{{ k("list") }} aria-label="Tasks">
-      {{ "{#" }}each visible as todo (todo.id)}
-        <li{{ k("row") }}>
-          <input type="checkbox"{{ k("check") }} checked={todo.done} aria-label={`Done: ${todo.title}`} onchange={() => run(server.toggle(todo.id))} />
-          {{ "{#" }}if editing === todo.id}
-            <input bind:value={draft} use:focus{{ k("edit") }} aria-label="Rename the task" onkeydown={(event) => key(event, todo)} onblur={() => save(todo)} />
-          {:else}
-            <span class={todo.done ? "{{ c.task_done }}" : "{{ c.task }}"} role="presentation" ondblclick={() => edit(todo)}>{todo.title}</span>
-          {/if}
-          <div{{ k("actions") }}>
-            <button type="button"{{ k("action") }} aria-label="Rename" onclick={() => edit(todo)}>{{ pencil() }}</button>
-            <button type="button"{{ k("action") }} data-danger aria-label="Delete" onclick={() => run(server.remove(todo.id))}>{{ cross() }}</button>
+  <p{{ k("note") }} aria-live="polite">{note}</p>
+  <div{{ k("board") }}>
+    {{ "{#" }}each COLUMNS as column (column.key)}
+      <section{{ k("column") }} data-column={column.key} aria-labelledby="column-{column.key}" ondragover={(event) => { event.preventDefault(); event.currentTarget.dataset.over = "true"; }} ondragleave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) delete event.currentTarget.dataset.over; }} ondrop={(event) => drop(event, column.key)}>
+        <header{{ k("column_head") }}>
+          <h2{{ k("column_title") }} id="column-{column.key}"><span{{ k("column_dot") }} data-dot={column.key}></span>{column.label}</h2>
+          <span{{ k("column_count") }}>{inColumn(items, column.key).length}</span>
+        </header>
+        <ul{{ k("list") }} aria-label="{column.label} tasks">
+          {{ "{#" }}each inColumn(items, column.key) as todo (todo.id)}
+            {@const before = beside(todo.status, -1)}
+            {@const after = beside(todo.status, 1)}
+            <li{{ k("card") }} data-card={todo.id} tabindex="-1" draggable="true" ondragstart={(event) => dragStart(event, todo)}>
+              {{ "{#" }}if editing === todo.id}
+                <input bind:value={draft} use:focus{{ k("input") }} aria-label="Rename the task" onkeydown={(event) => key(event, todo)} onblur={() => save(todo)} />
+              {:else}
+                <span class={todo.status === "done" ? "{{ c.card_title_done }}" : "{{ c.card_title }}"} ondblclick={() => edit(todo)}>{todo.title}</span>
+              {/if}
+              <div{{ k("actions") }}>
+                {{ "{#" }}if before}<button type="button"{{ k("action") }} aria-label="Move to {label(before)}" onclick={() => moveTo(todo, before)}>{{ chevron_left() }}</button>{/if}
+                {{ "{#" }}if after}<button type="button"{{ k("action") }} aria-label="Move to {label(after)}" onclick={() => moveTo(todo, after)}>{{ chevron_right() }}</button>{/if}
+                <button type="button"{{ k("action") }} aria-label="Rename" onclick={() => edit(todo)}>{{ pencil() }}</button>
+                <button type="button"{{ k("action") }} data-danger aria-label="Delete" onclick={() => remove.run({ todo_id: todo.id })}>{{ cross() }}</button>
+              </div>
+            </li>
+          {/each}
+        </ul>
+        {{ "{#" }}if inColumn(items, column.key).length === 0}
+          <p{{ k("empty") }}>{$load.data ? EMPTY[column.key] : LOADING}</p>
+        {/if}
+        {{ "{#" }}if column.key === "todo"}
+          <form{{ k("form") }} onsubmit={addTask}>
+            <input{{ k("input") }} name="title" placeholder="What needs to be done?" aria-label="New task" maxlength="200" autocomplete="off" />
+            <button{{ k("add") }} type="submit" disabled={$add.pending}>Add</button>
+          </form>
+        {/if}
+        {{ "{#" }}if column.key === "done"}
+          <div{{ k("column_foot") }}>
+            <button type="button"{{ k("clear") }} disabled={inColumn(items, "done").length === 0 || $clear.pending} onclick={() => clear.run()}>Clear done</button>
           </div>
-        </li>
-      {/each}
-    </ul>
-    {{ "{#" }}if visible.length === 0}
-      <p{{ k("empty") }}>{last ? EMPTY[filter] : LOADING}</p>
-    {/if}
-    <footer{{ k("foot") }}>
-      <span>{count(items, "todo")} left</span>
-      <span>{items.length} on the server</span>
-    </footer>
+        {/if}
+      </section>
+    {/each}
   </div>
 </section>
+{%- elif client_framework == "react" -%}
+import BoardColumn from "@/shared/components/board/board-column.tsx";
+import { useBoard } from "@/shared/hooks/useBoard";
+import { COLUMNS } from "@/shared/utils/todos";
+
+export default function Todos() {
+  const board = useBoard();
+  return (
+    <section{{ k("section") }}>
+{% filter indent(6, true) %}{% include "todos_intro.html.jinja2" %}{% endfilter %}
+      <p{{ k("note") }} aria-live="polite">{board.note}</p>
+      <div{{ k("board") }}>
+        {COLUMNS.map((column) => (
+          <BoardColumn key={column.key} column={column} board={board} />
+        ))}
+      </div>
+    </section>
+  );
+}
 {%- else -%}
 {%- set solid = client_framework == "solid" -%}
-{%- set react = client_framework == "react" -%}
 {%- set g = "()" if solid else "" -%}
-{%- set call_dd = '{last' ~ g ~ '?.call ?? "none"}' -%}{%- set took_dd = "{took(last" ~ g ~ ")}" -%}
-{%- set typed = "onChange" if react else "onInput" -%}
 {% if solid %}import { For, Show, createSignal, onMount } from "solid-js";
-{% elif react %}import { useEffect, useRef, useState } from "react";
 {% else %}import { useEffect, useRef, useState } from "preact/hooks";
-{% endif %}import { EMPTY, FILTERS, LOADING, count, server, shown, took } from "../lib/todos";
-import type { Answer, Filter, Todo } from "../lib/todos";
+{% endif %}import { useAction } from "@nexy/client";
+import { add_todo, clear_done, delete_todo, move_todo, rename_todo, todos } from "@nexy/actions";
+import { COLUMNS, EMPTY, LOADING, beside, focusCard, inColumn, label, reason, toTodos } from "../shared/utils/todos";
+import type { ServerBoard, Status, Todo } from "../shared/types/todos";
 
 type Typed = { currentTarget: HTMLInputElement };
 
 export default function Todos() {
 {% if solid %}  const [items, setItems] = createSignal<Todo[]>([]);
-  const [filter, setFilter] = createSignal<Filter>("all");
+  const [note, setNote] = createSignal("");
   const [editing, setEditing] = createSignal<number | null>(null);
   const [draft, setDraft] = createSignal("");
-  const [note, setNote] = createSignal("");
-  const [last, setLast] = createSignal<Answer | null>(null);
-  const [pending, setPending] = createSignal(false);
-  const visible = () => shown(items(), filter());
 {% else %}  const [items, setItems] = useState<Todo[]>([]);
-  const [filter, setFilter] = useState<Filter>("all");
+  const [note, setNote] = useState("");
   const [editing, setEditing] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
-  const [note, setNote] = useState("");
-  const [last, setLast] = useState<Answer | null>(null);
-  const [pending, setPending] = useState(false);
   // The task whose field is open, read when the field closes: a field taken out of the page can
   // still send blur after Enter or Escape closed it, and the state it sees is the old one.
   const open = useRef<number | null>(null);
-  const visible = shown(items, filter);
 {% endif %}
-  async function run(call: Promise<Answer>): Promise<Answer> {
-    const answer = await call;
-    if (answer.items) setItems(answer.items);
-    setNote(answer.note);
-    setLast(answer);
-    return answer;
+  function onBoard(board: ServerBoard) {
+    setItems(toTodos(board));
+    setNote(board.note ?? "");
   }
 
-  async function add(event: { preventDefault(): void; currentTarget: HTMLFormElement }) {
+  function onFail(error: Error) {
+    setNote(reason(error));
+  }
+
+  const load = useAction(todos, { onSuccess: onBoard, onError: onFail });
+  const add = useAction(add_todo, { onSuccess: onBoard, onError: onFail });
+  const move = useAction(move_todo, { onSuccess: onBoard, onError: onFail });
+  const rename = useAction(rename_todo, { onSuccess: onBoard, onError: onFail });
+  const remove = useAction(delete_todo, { onSuccess: onBoard, onError: onFail });
+  const clear = useAction(clear_done, { onSuccess: onBoard, onError: onFail });
+
+  async function addTask(event: { preventDefault(): void; currentTarget: HTMLFormElement }) {
     event.preventDefault();
     const form = event.currentTarget;
-    setPending(true);
-    const answer = await run(server.add(String(new FormData(form).get("title") ?? "")));
-    setPending(false);
-    if (answer.items && !answer.note) form.reset();
+    const board = await add.run({ title: String(new FormData(form).get("title") ?? "") });
+    if (board && !board.note) form.reset();
   }
 
   function edit(todo: Todo) {
@@ -254,7 +320,7 @@ export default function Todos() {
   }
 
   async function save(todo: Todo, title: string) {
-    if (close(todo) && title.trim() !== todo.title) await run(server.rename(todo.id, title));
+    if (close(todo) && title.trim() !== todo.title) await rename.run({ todo_id: todo.id, title });
   }
 
   function key(event: { key: string; currentTarget: HTMLInputElement }, todo: Todo) {
@@ -262,80 +328,109 @@ export default function Todos() {
     if (event.key === "Escape") close(todo);
   }
 
-{% if solid %}  onMount(() => run(server.load()));
+  async function moveTo(todo: Todo, status: Status | null) {
+    if (!status) return;
+    await move.run({ todo_id: todo.id, status });
+    focusCard(todo.id);
+  }
+
+  function dragStart(event: { dataTransfer: DataTransfer | null }, todo: Todo) {
+    event.dataTransfer?.setData("text/plain", String(todo.id));
+  }
+
+  function drop(event: { preventDefault(): void; dataTransfer: DataTransfer | null }, status: Status) {
+    event.preventDefault();
+    const todo = items{{ g }}.find((one) => one.id === Number(event.dataTransfer?.getData("text/plain")));
+    if (todo) moveTo(todo, status);
+  }
+
+{% if solid %}  onMount(() => load.run());
 {% else %}  useEffect(() => {
-    run(server.load());
+    load.run();
   }, []);
 {% endif %}
-{%- set row -%}
-<li{% if not solid %} key={todo.id}{% endif %}{{ k("row") }}>
-  <input type="checkbox"{{ k("check") }} checked={todo.done} aria-label={`Done: ${todo.title}`} onChange={() => run(server.toggle(todo.id))} />
+  function card(todo: Todo) {
+    const before = beside(todo.status, -1);
+    const after = beside(todo.status, 1);
+    return (
+      <li{% if not solid %} key={todo.id}{% endif %}{{ k("card") }} data-card={todo.id} tabIndex={-1} draggable={true} onDragStart={(event) => dragStart(event, todo)}>
 {%- if solid %}
-  <Show when={editing() === todo.id} fallback={<span class={todo.done ? "{{ c.task_done }}" : "{{ c.task }}"} onDblClick={() => edit(todo)}>{todo.title}</span>}>
-    <input value={draft()} ref={(element) => queueMicrotask(() => element.focus())}{{ k("edit") }} aria-label="Rename the task" onInput={(event: Typed) => setDraft(event.currentTarget.value)} onKeyDown={(event) => key(event, todo)} onBlur={(event) => save(todo, event.currentTarget.value)} />
-  </Show>
+        <Show when={editing() === todo.id} fallback={<span class={todo.status === "done" ? "{{ c.card_title_done }}" : "{{ c.card_title }}"} onDblClick={() => edit(todo)}>{todo.title}</span>}>
+          <input value={draft()} ref={(element) => queueMicrotask(() => element.focus())}{{ k("input") }} aria-label="Rename the task" onInput={(event: Typed) => setDraft(event.currentTarget.value)} onKeyDown={(event) => key(event, todo)} onBlur={(event) => save(todo, event.currentTarget.value)} />
+        </Show>
 {%- else %}
-  {editing === todo.id ? (
-    <input value={draft} {% if react %}autoFocus{% else %}ref={(element) => element?.focus()}{% endif %}{{ k("edit") }} aria-label="Rename the task" {{ typed }}={(event: Typed) => setDraft(event.currentTarget.value)} onKeyDown={(event) => key(event, todo)} onBlur={(event) => save(todo, event.currentTarget.value)} />
-  ) : (
-    <span {{ cls }}={todo.done ? "{{ c.task_done }}" : "{{ c.task }}"} onDoubleClick={() => edit(todo)}>{todo.title}</span>
-  )}
+        {editing === todo.id ? (
+          <input value={draft} ref={(element) => element?.focus()}{{ k("input") }} aria-label="Rename the task" onInput={(event: Typed) => setDraft(event.currentTarget.value)} onKeyDown={(event) => key(event, todo)} onBlur={(event) => save(todo, event.currentTarget.value)} />
+        ) : (
+          <span {{ cls }}={todo.status === "done" ? "{{ c.card_title_done }}" : "{{ c.card_title }}"} onDoubleClick={() => edit(todo)}>{todo.title}</span>
+        )}
 {%- endif %}
-  <div{{ k("actions") }}>
-    <button type="button"{{ k("action") }} aria-label="Rename" onClick={() => edit(todo)}>{{ pencil() }}</button>
-    <button type="button"{{ k("action") }} data-danger aria-label="Delete" onClick={() => run(server.remove(todo.id))}>{{ cross() }}</button>
-  </div>
-</li>
-{%- endset %}
+        <div{{ k("actions") }}>
+          {before && <button type="button"{{ k("action") }} aria-label={`Move to ${label(before)}`} onClick={() => moveTo(todo, before)}>{{ chevron_left() }}</button>}
+          {after && <button type="button"{{ k("action") }} aria-label={`Move to ${label(after)}`} onClick={() => moveTo(todo, after)}>{{ chevron_right() }}</button>}
+          <button type="button"{{ k("action") }} aria-label="Rename" onClick={() => edit(todo)}>{{ pencil() }}</button>
+          <button type="button"{{ k("action") }} data-danger aria-label="Delete" onClick={() => remove.run({ todo_id: todo.id })}>{{ cross() }}</button>
+        </div>
+      </li>
+    );
+  }
+
   return (
     <section{{ k("section") }}>
 {% filter indent(6, true) %}{% include "todos_intro.html.jinja2" %}{% endfilter %}
-      <div{{ k("card") }}>
-        <form{{ k("form") }} onSubmit={add}>
-          <input{{ k("input") }} name="title" placeholder="What needs to be done?" aria-label="New task" maxLength={200} autoComplete="off" />
-          <button{{ k("add") }} type="submit" disabled={pending{{ g }}}>Add</button>
-        </form>
-        <p{{ k("note") }} aria-live="polite">{note{{ g }}}</p>
-        <div{{ k("bar") }}>
-          <div{{ k("filters") }} role="group" aria-label="Show">
+      <p{{ k("note") }} aria-live="polite">{note{{ g }}}</p>
+      <div{{ k("board") }}>
 {%- if solid %}
-            <For each={FILTERS}>{(option) => (
-              <button type="button"{{ k("filter") }} aria-pressed={filter() === option.key} onClick={() => setFilter(option.key)}>
-                {option.label} <span{{ k("count") }}>{count(items(), option.key)}</span>
-              </button>
-            )}</For>
+        <For each={COLUMNS}>{(column) => (
+          <section{{ k("column") }} data-column={column.key} aria-labelledby={`column-${column.key}`} onDragOver={(event) => { event.preventDefault(); event.currentTarget.dataset.over = "true"; }} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) delete event.currentTarget.dataset.over; }} onDrop={(event) => { delete event.currentTarget.dataset.over; drop(event, column.key); }}>
+            <header{{ k("column_head") }}>
+              <h2{{ k("column_title") }} id={`column-${column.key}`}><span{{ k("column_dot") }} data-dot={column.key}></span>{column.label}</h2>
+              <span{{ k("column_count") }}>{inColumn(items(), column.key).length}</span>
+            </header>
+            <ul{{ k("list") }} aria-label={`${column.label} tasks`}>
+              <For each={inColumn(items(), column.key)}>{(todo) => card(todo)}</For>
+            </ul>
+            <Show when={inColumn(items(), column.key).length === 0}>
+              <p{{ k("empty") }}>{load.data() ? EMPTY[column.key] : LOADING}</p>
+            </Show>
+            <Show when={column.key === "todo"}>
+              <form{{ k("form") }} onSubmit={addTask}>
+                <input{{ k("input") }} name="title" placeholder="What needs to be done?" aria-label="New task" maxLength={200} autoComplete="off" />
+                <button{{ k("add") }} type="submit" disabled={add.pending()}>Add</button>
+              </form>
+            </Show>
+            <Show when={column.key === "done"}>
+              <div{{ k("column_foot") }}>
+                <button type="button"{{ k("clear") }} disabled={inColumn(items(), "done").length === 0 || clear.pending()} onClick={() => clear.run()}>Clear done</button>
+              </div>
+            </Show>
+          </section>
+        )}</For>
 {%- else %}
-            {FILTERS.map((option) => (
-              <button key={option.key} type="button"{{ k("filter") }} aria-pressed={filter === option.key} onClick={() => setFilter(option.key)}>
-                {option.label} <span{{ k("count") }}>{count(items, option.key)}</span>
-              </button>
-            ))}
+        {COLUMNS.map((column) => (
+          <section key={column.key}{{ k("column") }} data-column={column.key} aria-labelledby={`column-${column.key}`} onDragOver={(event) => { event.preventDefault(); event.currentTarget.dataset.over = "true"; }} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) delete event.currentTarget.dataset.over; }} onDrop={(event) => { delete event.currentTarget.dataset.over; drop(event, column.key); }}>
+            <header{{ k("column_head") }}>
+              <h2{{ k("column_title") }} id={`column-${column.key}`}><span{{ k("column_dot") }} data-dot={column.key}></span>{column.label}</h2>
+              <span{{ k("column_count") }}>{inColumn(items, column.key).length}</span>
+            </header>
+            <ul{{ k("list") }} aria-label={`${column.label} tasks`}>
+              {inColumn(items, column.key).map(card)}
+            </ul>
+            {inColumn(items, column.key).length === 0 && <p{{ k("empty") }}>{load.data ? EMPTY[column.key] : LOADING}</p>}
+            {column.key === "todo" && (
+              <form{{ k("form") }} onSubmit={addTask}>
+                <input{{ k("input") }} name="title" placeholder="What needs to be done?" aria-label="New task" maxLength={200} autoComplete="off" />
+                <button{{ k("add") }} type="submit" disabled={add.pending}>Add</button>
+              </form>
+            )}
+            {column.key === "done" && (
+              <div{{ k("column_foot") }}>
+                <button type="button"{{ k("clear") }} disabled={inColumn(items, "done").length === 0 || clear.pending} onClick={() => clear.run()}>Clear done</button>
+              </div>
+            )}
+          </section>
+        ))}
 {%- endif %}
-          </div>
-          <button type="button"{{ k("clear") }} disabled={count(items{{ g }}, "done") === 0} onClick={() => run(server.clear())}>Clear done</button>
-        </div>
-        <ul{{ k("list") }} aria-label="Tasks">
-{%- if solid %}
-          <For each={visible()}>{(todo) => (
-{{ row | indent(12, true) }}
-          )}</For>
-{%- else %}
-          {visible.map((todo) => (
-{{ row | indent(12, true) }}
-          ))}
-{%- endif %}
-        </ul>
-{%- if solid %}
-        <Show when={visible().length === 0}>
-          <p{{ k("empty") }}>{last() ? EMPTY[filter()] : LOADING}</p>
-        </Show>
-{%- else %}
-        {visible.length === 0 && <p{{ k("empty") }}>{last ? EMPTY[filter] : LOADING}</p>}
-{%- endif %}
-        <footer{{ k("foot") }}>
-          <span>{count(items{{ g }}, "todo")} left</span>
-          <span>{items{{ g }}.length} on the server</span>
-        </footer>
       </div>
     </section>
   );

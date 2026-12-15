@@ -2,8 +2,8 @@
   // The root layout writes the whole document; the page arrives as `children`.
   import type { Snippet } from "svelte";
 
-  import Footer from "@/components/footer.svelte";
-  import Header from "@/components/header.svelte";
+  import Footer from "@/shared/components/layout/footer.svelte";
+  import Header from "@/shared/components/layout/header.svelte";
 
   let { children }: { children?: Snippet } = $props();
 </script>

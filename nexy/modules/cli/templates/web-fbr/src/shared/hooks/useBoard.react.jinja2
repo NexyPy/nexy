@@ -1,0 +1,98 @@
+{% if useCSR %}import { useEffect, useRef, useState } from "react";
+import { useAction } from "@nexy/client";
+import { add_todo, clear_done, delete_todo, move_todo, rename_todo, todos } from "@nexy/actions";
+import type { ServerBoard, Status, Todo } from "@/shared/types/todos";
+import { focusCard, reason, toTodos } from "@/shared/utils/todos";
+
+/** The board state and every call it makes: the page renders what this returns. */
+export function useBoard() {
+  const [items, setItems] = useState<Todo[]>([]);
+  const [note, setNote] = useState("");
+  const [editing, setEditing] = useState<number | null>(null);
+  const [draft, setDraft] = useState("");
+  const open = useRef<number | null>(null);
+
+  /** Takes the whole board the server answered with, never a guess. */
+  const onBoard = (board: ServerBoard) => {
+    setItems(toTodos(board));
+    setNote(board.note ?? "");
+  };
+
+  const onFail = (error: Error) => setNote(reason(error));
+
+  const load = useAction(todos, { onSuccess: onBoard, onError: onFail });
+  const add = useAction(add_todo, { onSuccess: onBoard, onError: onFail });
+  const move = useAction(move_todo, { onSuccess: onBoard, onError: onFail });
+  const rename = useAction(rename_todo, { onSuccess: onBoard, onError: onFail });
+  const remove = useAction(delete_todo, { onSuccess: onBoard, onError: onFail });
+  const clear = useAction(clear_done, { onSuccess: onBoard, onError: onFail });
+
+  useEffect(() => {
+    load.run();
+  }, []);
+
+  /** Adds a task; true when the server accepted it, so the form can empty itself. */
+  async function addTask(title: string): Promise<boolean> {
+    const board = await add.run({ title });
+    return Boolean(board && !board.note);
+  }
+
+  function edit(todo: Todo) {
+    open.current = todo.id;
+    setEditing(todo.id);
+    setDraft(todo.title);
+  }
+
+  /** Closes the field; true when it was still open on this task. */
+  function close(todo: Todo): boolean {
+    const wasOpen = open.current === todo.id;
+    open.current = null;
+    setEditing(null);
+    return wasOpen;
+  }
+
+  async function save(todo: Todo, title: string) {
+    if (close(todo) && title.trim() !== todo.title) await rename.run({ todo_id: todo.id, title });
+  }
+
+  async function moveTo(todo: Todo, status: Status | null) {
+    if (!status) return;
+    await move.run({ todo_id: todo.id, status });
+    focusCard(todo.id);
+  }
+
+  function drop(id: number, status: Status) {
+    const todo = items.find((one) => one.id === id);
+    if (todo) void moveTo(todo, status);
+  }
+
+  function removeTodo(todo: Todo) {
+    void remove.run({ todo_id: todo.id });
+  }
+
+  function clearDone() {
+    void clear.run();
+  }
+
+  return {
+    items,
+    note,
+    editing,
+    draft,
+    loaded: load.data !== undefined,
+    adding: add.pending,
+    clearing: clear.pending,
+    setDraft,
+    edit,
+    close,
+    save,
+    moveTo,
+    drop,
+    addTask,
+    removeTodo,
+    clearDone,
+  };
+}
+
+export type Board = ReturnType<typeof useBoard>;
+{% endif %}

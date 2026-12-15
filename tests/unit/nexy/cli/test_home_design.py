@@ -132,9 +132,9 @@ class TestSwitch:
     @pytest.mark.parametrize(("framework", "use_csr"), FRAMEWORKS)
     def test_it_is_an_accessible_switch(self, tmp_path, framework, use_csr):
         _scaffold(tmp_path, framework, use_csr)
-        components = tmp_path / "src" / "components"
-        toggles = [*components.glob("theme-toggle.*"), *components.glob("ThemeToggle.*")]
-        holder = toggles[0] if toggles else components / "header.nexy"
+        components = tmp_path / "src" / "shared" / "components"
+        toggles = [*components.rglob("theme-toggle.*"), *components.rglob("ThemeToggle.*")]
+        holder = toggles[0] if toggles else components / "layout" / "header.nexy"
         text = holder.read_text(encoding="utf-8")
         assert 'role="switch"' in text and "aria-checked" in text and "aria-label" in text
 

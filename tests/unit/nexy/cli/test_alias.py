@@ -24,7 +24,7 @@ def test_anything_else_is_refused_with_a_message(alias):
 def _project(tmp_path: Path) -> Path:
     (tmp_path / "src" / "routes").mkdir(parents=True)
     (tmp_path / "src" / "routes" / "layout.nexy").write_text(
-        'from "@/components/header.nexy" import Header\nimport "@nexy/vite"\n', encoding="utf-8"
+        'from "@/shared/components/layout/header.nexy" import Header\nimport "@nexy/vite"\n', encoding="utf-8"
     )
     (tmp_path / "src" / "page.tsx").write_text("import A from '@/a.tsx'\n", encoding="utf-8")
     (tmp_path / "tsconfig.json").write_text('{"paths": {"@/*": ["./src/*"]}}', encoding="utf-8")
@@ -41,7 +41,7 @@ def test_the_default_alias_changes_nothing(tmp_path):
 def test_imports_use_the_new_prefix(tmp_path):
     apply_alias(_project(tmp_path), "~")
     text = (tmp_path / "src" / "routes" / "layout.nexy").read_text("utf-8")
-    assert 'from "~/components/header.nexy"' in text
+    assert 'from "~/shared/components/layout/header.nexy"' in text
 
 
 def test_single_quoted_imports_are_rewritten_too(tmp_path):

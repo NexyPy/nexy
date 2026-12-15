@@ -1,5 +1,15 @@
-{%- set actions = {} -%}
-{%- for name in ["todos", "add_todo", "toggle_todo", "rename_todo", "delete_todo", "clear_done"] -%}
-{%- set _ = actions.update({name: "{{ __actions_path['" ~ name ~ "'] }}"}) -%}
-{%- endfor -%}
+{% if orm == "Tortoise-ORM" %}
+---
+from src.apps.todos.todo_actions import todos
+from src.configs.db import run
+
+items = run(todos()).items
+---
+{% else %}
+---
+from src.apps.todos.todo_actions import todos
+
+items = todos().items
+---
+{% endif %}
 {% include "todos_page.html.jinja2" %}

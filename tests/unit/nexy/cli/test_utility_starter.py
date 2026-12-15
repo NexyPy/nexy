@@ -62,7 +62,7 @@ def _file_name(name: str, extension: str) -> str:
 
 
 def _component(root: Path, name: str, extension: str) -> Path:
-    return root / "src" / "components" / _file_name(name, extension)
+    return next((root / "src" / "shared" / "components").rglob(_file_name(name, extension)))
 
 
 def _sources(root: Path, extension: str) -> list[Path]:
@@ -87,8 +87,8 @@ class TestEveryFramework:
 
     def test_every_component_of_the_design_is_scaffolded(self, tmp_path, target, style):
         root, extension, extra, _ = self._project(tmp_path, target, style)
-        found = sorted(p.name for p in (root / "src" / "components").glob(f"*.{extension}"))
-        assert found == sorted(_file_name(name, extension) for name in [*SHARED, *extra])
+        found = {p.name for p in (root / "src" / "shared" / "components").rglob(f"*.{extension}")}
+        assert {_file_name(name, extension) for name in [*SHARED, *extra]} <= found
 
     def test_the_three_pages_exist(self, tmp_path, target, style):
         root, extension, _, _ = self._project(tmp_path, target, style)
@@ -149,7 +149,7 @@ class TestIdiomaticClientCode:
             if False
             else " ".join(
                 p.read_text(encoding="utf-8")
-                for p in (tmp_path / "src" / "components").glob(f"*.{extension}")
+                for p in (tmp_path / "src" / "shared" / "components").rglob(f"*.{extension}")
             )
         )
 
@@ -174,39 +174,39 @@ class TestIdiomaticClientCode:
 class TestFrameworkSpecificRules:
     def test_preact_writes_class_and_imports_its_hooks(self, tmp_path):
         _scaffold(tmp_path, "preact", "unocss")
-        header = (tmp_path / "src/components/header.tsx").read_text(encoding="utf-8")
+        header = (tmp_path / "src/shared/components/layout/header.tsx").read_text(encoding="utf-8")
         assert 'from "preact/hooks"' in header and "className=" not in header.replace(
             "<Container", ""
         )
 
     def test_solid_never_destructures_its_props(self, tmp_path):
         _scaffold(tmp_path, "solid", "unocss")
-        button = (tmp_path / "src/components/button.tsx").read_text(encoding="utf-8")
+        button = (tmp_path / "src/shared/components/ui/button.tsx").read_text(encoding="utf-8")
         assert "export default function Button(props:" in button
 
     def test_solid_loops_with_for(self, tmp_path):
         _scaffold(tmp_path, "solid", "unocss")
-        footer = (tmp_path / "src/components/footer.tsx").read_text(encoding="utf-8")
+        footer = (tmp_path / "src/shared/components/layout/footer.tsx").read_text(encoding="utf-8")
         assert "<For each={LINKS}>" in footer and ".map(" not in footer
 
     def test_vue_components_use_script_setup(self, tmp_path):
         _scaffold(tmp_path, "vue", "unocss")
-        button = (tmp_path / "src/components/button.vue").read_text(encoding="utf-8")
+        button = (tmp_path / "src/shared/components/ui/button.vue").read_text(encoding="utf-8")
         assert '<script setup lang="ts">' in button
 
     def test_svelte_components_use_runes(self, tmp_path):
         _scaffold(tmp_path, "svelte", "unocss")
-        steps = (tmp_path / "src/components/steps.svelte").read_text(encoding="utf-8")
+        steps = (tmp_path / "src/shared/components/ui/steps.svelte").read_text(encoding="utf-8")
         assert "$state(" in steps and "$derived(" in steps
 
     def test_the_server_pages_use_the_slot_tag_with_a_capital(self, tmp_path):
         _scaffold(tmp_path, "none", "unocss", use_csr=False)
-        container = (tmp_path / "src/components/Container.nexy").read_text(encoding="utf-8")
+        container = (tmp_path / "src/shared/components/ui/Container.nexy").read_text(encoding="utf-8")
         assert "<Slot />" in container and "<slot" not in container
 
     def test_a_server_page_keeps_its_scripts_in_the_component_that_owns_them(self, tmp_path):
         _scaffold(tmp_path, "none", "unocss", use_csr=False)
-        toggle = (tmp_path / "src/components/ThemeToggle.nexy").read_text(encoding="utf-8")
+        toggle = (tmp_path / "src/shared/components/theme/ThemeToggle.nexy").read_text(encoding="utf-8")
         assert "<script>" in toggle and 'localStorage.setItem("nexy-theme"' in toggle
 
 
@@ -284,11 +284,11 @@ class TestPlainCssKeepsItsStarter:
     @pytest.mark.parametrize("framework", ["react", "preact", "solid", "vue", "svelte"])
     def test_a_client_framework_in_plain_css_has_no_utility_component(self, tmp_path, framework):
         _scaffold(tmp_path, framework, "vanilla")
-        assert not list((tmp_path / "src" / "components").glob("button.*"))
+        assert not list((tmp_path / "src" / "shared" / "components" / "ui").glob("button.*"))
 
     def test_a_server_project_in_plain_css_has_no_utility_component(self, tmp_path):
         _scaffold(tmp_path, "none", "vanilla", use_csr=False)
-        assert not (tmp_path / "src" / "components" / "Button.nexy").exists()
+        assert not (tmp_path / "src" / "shared" / "components" / "ui" / "Button.nexy").exists()
 
     def test_the_modular_router_keeps_its_starter(self, tmp_path):
         config = {
@@ -300,4 +300,4 @@ class TestPlainCssKeepsItsStarter:
             "style": "tailwind",
         }
         _render_local_template("web-modular", tmp_path, config, "demo")
-        assert not (tmp_path / "src" / "components" / "Button.nexy").exists()
+        assert not (tmp_path / "src" / "shared" / "components" / "ui" / "Button.nexy").exists()

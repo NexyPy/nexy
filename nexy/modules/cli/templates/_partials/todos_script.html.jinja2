@@ -1,116 +1,199 @@
 {% raw %}<script>
+  // The board works as forms first: each one posts to the path of its action. This script keeps the
+  // page in place: it sends the same forms with fetch, redraws the columns from the answer, adds
+  // drag and drop, and gives the focus back to the card that changed.
   (function () {
-    const root = document.querySelector("[data-todos]");
+    var root = document.querySelector("[data-todos]");
     if (!root) return;
-    const $ = (selector) => root.querySelector(selector);
-    const list = $("[data-todos-list]");
-    const row = $("[data-todos-row]");
-    const form = $("[data-todos-new]");
-    const EMPTY = { all: "Nothing to do. Add a first task above.", todo: "Nothing left to do.", done: "Nothing done yet." };
-    let items = [];
-    let filter = "all";
+    var note = root.querySelector("[data-todos-note]");
+    var template = root.querySelector("[data-card-template]");
+    var labels = { todo: "To do", doing: "Doing", done: "Done" };
+    var order = ["todo", "doing", "done"];
+    var dragged = null;
 
-    // Calls one action, times it, and shows the list the server answered with.
-    async function call(name, body) {
-      const started = performance.now();
-      $("[data-todos-call]").textContent = name;
+    // One card of the board, built from the template the page rendered.
+    function card(todo) {
+      var node = template.content.firstElementChild.cloneNode(true);
+      var title = node.querySelector("[data-title]");
+      node.dataset.card = String(todo.id);
+      node.dataset.status = todo.status;
+      title.textContent = todo.title;
+      title.className = todo.status === "done" ? root.dataset.doneClass : root.dataset.taskClass;
+      node.querySelectorAll("[data-id]").forEach(function (input) {
+        input.value = String(todo.id);
+      });
+      var index = order.indexOf(todo.status);
+      node.querySelectorAll("[data-move]").forEach(function (form) {
+        var target = order[index + Number(form.dataset.move)];
+        form.hidden = !target;
+        if (!target) return;
+        form.querySelector("[name=status]").value = target;
+        form.querySelector("button").setAttribute("aria-label", "Move to " + labels[target]);
+      });
+      return node;
+    }
+
+    // The whole board is redrawn from the server's answer: the page never guesses a state.
+    function render(items) {
+      order.forEach(function (key) {
+        var cards = items.filter(function (todo) { return todo.status === key; });
+        root.querySelector('[data-list="' + key + '"]').replaceChildren(...cards.map(card));
+        root.querySelector('[data-count="' + key + '"]').textContent = String(cards.length);
+        root.querySelector('[data-empty="' + key + '"]').hidden = cards.length > 0;
+      });
+      root.querySelector("[data-clear]").disabled = !items.some(function (todo) { return todo.status === "done"; });
+    }
+
+    function focusCard(id) {
+      requestAnimationFrame(function () {
+        var node = root.querySelector('[data-card="' + id + '"]');
+        if (node) node.focus();
+      });
+    }
+
+    function focusColumn(key) {
+      requestAnimationFrame(function () {
+        var node = root.querySelector('[data-column="' + key + '"]');
+        if (node) node.focus();
+      });
+    }
+
+    // Sends one form as JSON and redraws the board with what the server answers.
+    async function send(form) {
+      var body = {};
+      new FormData(form).forEach(function (value, key) { body[key] = value; });
+      if (body.todo_id) body.todo_id = Number(body.todo_id);
       try {
-        const response = await fetch(root.dataset[name.replace(/_(.)/g, (_, c) => c.toUpperCase())], {
+        // The action path is read from the form: a form cloned out of a <template> resolves its
+        // `action` property against the template's inert document, which has no URL.
+        var response = await fetch(form.getAttribute("action"), {
           method: "POST",
           headers: { "content-type": "application/json", accept: "application/json" },
-          body: JSON.stringify(body || {}),
+          body: JSON.stringify(body),
         });
         if (!response.ok) throw new Error(response.status + " " + response.statusText);
-        const board = await response.json();
-        $("[data-todos-took]").textContent = Math.round(performance.now() - started) + " ms";
-        $("[data-todos-note]").textContent = board.note;
-        items = board.items;
-        render();
-        return !board.note;
+        var answer = await response.json();
+        render(answer.items);
+        note.textContent = answer.note;
+        return true;
       } catch (error) {
-        $("[data-todos-took]").textContent = "no answer";
-        $("[data-todos-note]").textContent = "No answer from the server: " + error.message;
+        note.textContent = "No answer from the server: " + error.message;
         return false;
       }
     }
 
-    const matches = (todo, key) => key === "all" || todo.done === (key === "done");
-
-    function item(todo) {
-      const li = row.content.firstElementChild.cloneNode(true);
-      const check = li.querySelector("[data-check]");
-      const title = li.querySelector("[data-title]");
-      li.dataset.id = todo.id;
-      check.checked = todo.done;
-      check.setAttribute("aria-label", "Done: " + todo.title);
-      title.className = todo.done ? root.dataset.doneClass : root.dataset.taskClass;
-      title.textContent = todo.title;
-      return li;
-    }
-
-    function render() {
-      const visible = items.filter((todo) => matches(todo, filter));
-      list.replaceChildren(...visible.map(item));
-      $("[data-todos-empty]").hidden = visible.length > 0;
-      $("[data-todos-empty]").textContent = EMPTY[filter];
-      root.querySelectorAll("[data-filter]").forEach(function (button) {
-        button.setAttribute("aria-pressed", button.dataset.filter === filter);
-        button.lastElementChild.textContent = items.filter((todo) => matches(todo, button.dataset.filter)).length;
+    root.addEventListener("submit", function (event) {
+      var form = event.target.closest("form[data-action]");
+      if (!form) return;
+      event.preventDefault();
+      var column = form.closest("[data-column]");
+      var id = Number(new FormData(form).get("todo_id")) || null;
+      send(form).then(function (ok) {
+        if (!ok) return;
+        if (form.dataset.after === "input") {
+          form.reset();
+          form.querySelector("input[name=title]").focus();
+        } else if (form.dataset.after === "column") {
+          focusColumn(column ? column.dataset.column : "done");
+        } else if (id) {
+          focusCard(id);
+        }
       });
-      $("[data-todos-clear]").disabled = !items.some((todo) => todo.done);
-      $("[data-todos-left]").textContent = items.filter((todo) => !todo.done).length;
-      $("[data-todos-total]").textContent = items.length;
+    });
+
+    var renamer = root.querySelector('form[data-action="rename_todo"]');
+
+    function rename(id, title) {
+      renamer.querySelector("[name=todo_id]").value = String(id);
+      renamer.querySelector("[name=title]").value = title;
+      send(renamer).then(function (ok) { if (ok) focusCard(id); });
     }
 
-    // Swaps a title for a field: Enter or leaving the field saves, Escape gives up.
-    function edit(li) {
-      const todo = items.find((one) => String(one.id) === li.dataset.id);
-      const field = document.createElement("input");
+    // The pencil, or a double click on the title, edits in place; Enter saves, Escape gives up.
+    function edit(title) {
+      var card = title.closest("[data-card]");
+      if (!card || card.querySelector("[data-edit]")) return;
+      var field = document.createElement("input");
       field.className = root.dataset.editClass;
-      field.value = todo.title;
+      field.value = title.textContent;
+      field.maxLength = 200;
       field.setAttribute("aria-label", "Rename the task");
-      let done = false;
-      const finish = function (save) {
+      field.dataset.edit = "true";
+      title.hidden = true;
+      title.after(field);
+      field.focus();
+      field.select();
+      var done = false;
+      function finish(save) {
         if (done) return;
         done = true;
-        if (save && field.value.trim() !== todo.title) call("rename_todo", { todo_id: todo.id, title: field.value });
-        else render();
-      };
+        var value = field.value.trim();
+        field.remove();
+        title.hidden = false;
+        if (save && value && value !== title.textContent) rename(Number(card.dataset.card), value);
+        else card.focus();
+      }
       field.addEventListener("keydown", function (event) {
         if (event.key === "Enter") finish(true);
         if (event.key === "Escape") finish(false);
       });
-      field.addEventListener("blur", () => finish(true));
-      li.querySelector("[data-title]").replaceWith(field);
-      field.focus();
+      field.addEventListener("blur", function () { finish(true); });
     }
 
-    form.addEventListener("submit", async function (event) {
+    root.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-rename]");
+      if (button) edit(button.closest("[data-card]").querySelector("[data-title]"));
+    });
+
+    root.addEventListener("dblclick", function (event) {
+      var title = event.target.closest("[data-title]");
+      if (title) edit(title);
+    });
+
+    // A drop is the same move form, filled with the card and the column it landed on.
+    function move(id, status) {
+      var form = template.content.querySelector('form[data-action="move_todo"]').cloneNode(true);
+      form.querySelector("[name=todo_id]").value = String(id);
+      form.querySelector("[name=status]").value = status;
+      send(form).then(function (ok) { if (ok) focusCard(id); });
+    }
+
+    root.addEventListener("dragstart", function (event) {
+      var node = event.target.closest("[data-card]");
+      if (!node) return;
+      dragged = node.dataset.card;
+      node.dataset.dragging = "true";
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", dragged);
+    });
+
+    root.addEventListener("dragend", function (event) {
+      var node = event.target.closest("[data-card]");
+      if (node) delete node.dataset.dragging;
+      root.querySelectorAll("[data-over]").forEach(function (column) { delete column.dataset.over; });
+      dragged = null;
+    });
+
+    root.addEventListener("dragover", function (event) {
+      var column = event.target.closest("[data-column]");
+      if (!column || !dragged) return;
       event.preventDefault();
-      form.lastElementChild.disabled = true;
-      if (await call("add_todo", { title: form.elements.title.value })) form.reset();
-      form.lastElementChild.disabled = false;
+      event.dataTransfer.dropEffect = "move";
+      column.dataset.over = "true";
     });
-    list.addEventListener("change", function (event) {
-      if (event.target.matches("[data-check]")) {
-        call("toggle_todo", { todo_id: Number(event.target.closest("li").dataset.id) });
-      }
+
+    root.addEventListener("dragleave", function (event) {
+      var column = event.target.closest("[data-column]");
+      if (column && !column.contains(event.relatedTarget)) delete column.dataset.over;
     });
-    list.addEventListener("dblclick", function (event) {
-      if (event.target.matches("[data-title]")) edit(event.target.closest("li"));
+
+    root.addEventListener("drop", function (event) {
+      var column = event.target.closest("[data-column]");
+      if (!column) return;
+      event.preventDefault();
+      delete column.dataset.over;
+      var id = Number(event.dataTransfer.getData("text/plain") || dragged);
+      if (id) move(id, column.dataset.column);
     });
-    list.addEventListener("click", function (event) {
-      const li = event.target.closest("li");
-      if (event.target.closest("[data-rename]")) edit(li);
-      if (event.target.closest("[data-delete]")) call("delete_todo", { todo_id: Number(li.dataset.id) });
-    });
-    root.querySelectorAll("[data-filter]").forEach(function (button) {
-      button.addEventListener("click", function () {
-        filter = button.dataset.filter;
-        render();
-      });
-    });
-    $("[data-todos-clear]").addEventListener("click", () => call("clear_done"));
-    call("todos");
   })();
 </script>{% endraw %}

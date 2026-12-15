@@ -7,7 +7,7 @@ class TodoModel(SQLModel, table=True):
 
     id: int | None = Field(default=None, primary_key=True)
     title: str = Field(max_length=200)
-    done: bool = False
+    status: str = Field(default="todo", max_length=20)
 {% elif orm == "SQLAlchemy" %}
 from sqlalchemy import Boolean, Column, Integer, MetaData, String
 from sqlalchemy.orm import DeclarativeBase
@@ -31,7 +31,7 @@ class TodoModel(Base):
 
     id = Column(Integer, primary_key=True)
     title = Column(String(200), nullable=False)
-    done = Column(Boolean, nullable=False, default=False)
+    status = Column(String(20), nullable=False, default="todo")
 {% elif orm == "Tortoise-ORM" %}
 from tortoise import fields
 from tortoise.models import Model
@@ -40,7 +40,7 @@ from tortoise.models import Model
 class TodoModel(Model):
     id = fields.IntField(pk=True)
     title = fields.CharField(max_length=200)
-    done = fields.BooleanField(default=False)
+    status = fields.CharField(max_length=20, default="todo")
 
     class Meta:
         table = "todos"

@@ -25,18 +25,18 @@ def _scaffold(dest: Path, framework: str, use_csr: bool, style: str = "tailwind"
 
 
 def _sheet(tmp_path: Path, ext: str) -> str:
-    return (tmp_path / "src" / "components" / f"sheet.{ext}").read_text(encoding="utf-8")
+    return (tmp_path / "src" / "shared" / "components" / "layout" / f"sheet.{ext}").read_text(encoding="utf-8")
 
 
 def _header(tmp_path: Path, ext: str) -> str:
-    return (tmp_path / "src" / "components" / f"header.{ext}").read_text(encoding="utf-8")
+    return (tmp_path / "src" / "shared" / "components" / "layout" / f"header.{ext}").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize(("framework", "ext"), CSR)
 class TestClientSheet:
     def test_the_sheet_is_a_component_of_the_project(self, tmp_path, framework, ext):
         _scaffold(tmp_path, framework, True)
-        assert (tmp_path / "src" / "components" / f"sheet.{ext}").is_file()
+        assert (tmp_path / "src" / "shared" / "components" / "layout" / f"sheet.{ext}").is_file()
 
     def test_the_sheet_is_a_modal_dialog(self, tmp_path, framework, ext):
         _scaffold(tmp_path, framework, True)
@@ -91,22 +91,22 @@ class TestClientSheetDialog:
 class TestServerRenderedSheet:
     def test_the_header_uses_the_same_sheet(self, tmp_path):
         _scaffold(tmp_path, "none", False)
-        header = (tmp_path / "src" / "components" / "Header.nexy").read_text(encoding="utf-8")
+        header = (tmp_path / "src" / "shared" / "components" / "layout" / "Header.nexy").read_text(encoding="utf-8")
         assert "data-sheet" in header
 
     def test_the_server_sheet_is_a_modal_dialog(self, tmp_path):
         _scaffold(tmp_path, "none", False)
-        header = (tmp_path / "src" / "components" / "Header.nexy").read_text(encoding="utf-8")
+        header = (tmp_path / "src" / "shared" / "components" / "layout" / "Header.nexy").read_text(encoding="utf-8")
         assert 'aria-modal="true"' in header
 
     def test_the_server_sheet_closes_on_escape(self, tmp_path):
         _scaffold(tmp_path, "none", False)
-        header = (tmp_path / "src" / "components" / "Header.nexy").read_text(encoding="utf-8")
+        header = (tmp_path / "src" / "shared" / "components" / "layout" / "Header.nexy").read_text(encoding="utf-8")
         assert "Escape" in header
 
     def test_the_server_sheet_comes_from_the_left_edge(self, tmp_path):
         _scaffold(tmp_path, "none", False)
-        header = (tmp_path / "src" / "components" / "Header.nexy").read_text(encoding="utf-8")
+        header = (tmp_path / "src" / "shared" / "components" / "layout" / "Header.nexy").read_text(encoding="utf-8")
         assert "left-0" in header
 
 
