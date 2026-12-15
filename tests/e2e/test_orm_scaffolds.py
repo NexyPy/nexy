@@ -41,7 +41,7 @@ MODELS = {
 }
 # How each template is asked for its rows: an API route, or the action of the /todos page.
 ASK = {
-    "web-fbr": ("action", "src.actions.todos.todos"),
+    "web-fbr": ("action", "src.shared.actions.todos.todos"),
     "web-modular": ("action", "src.apps.todos.todo_actions.todos"),
     "api-fbr": ("route", "/"),
     "api-modular": ("route", "/users"),
@@ -198,7 +198,7 @@ def test_a_new_project_has_its_tables_without_a_manual_migration(tmp_path, templ
 
 
 ADD_ACTION = {
-    "web-fbr": "src.actions.todos.add_todo",
+    "web-fbr": "src.shared.actions.todos.add_todo",
     "web-modular": "src.apps.todos.todo_actions.add_todo",
 }
 ADD = """

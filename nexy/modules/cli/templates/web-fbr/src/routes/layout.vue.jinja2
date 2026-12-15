@@ -6,8 +6,8 @@
 defineOptions({ inheritAttrs: false });
 import { ref } from "vue";
 import { Link } from "@nexy/client";
-import Sheet from "@/components/sheet.vue";
-import ThemeToggle from "@/components/theme-toggle.vue";
+import Sheet from "@/shared/components/layout/sheet.vue";
+import ThemeToggle from "@/shared/components/theme/theme-toggle.vue";
 
 const open = ref(false);
 const opener = ref<HTMLButtonElement | null>(null);

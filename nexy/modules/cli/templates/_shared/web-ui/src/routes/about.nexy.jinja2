@@ -1,8 +1,8 @@
 {% if not useCSR %}{% set client = {"none": "HTML", "react": "React", "preact": "Preact", "solid": "Solid", "vue": "Vue", "svelte": "Svelte"}[client_framework] %}{% raw %}---
-from "@/components/Button.nexy" import Button
-from "@/components/Container.nexy" import Container
-from "@/components/Eyebrow.nexy" import Eyebrow
-from "@/components/Frame.nexy" import Frame
+from "@/shared/components/ui/Button.nexy" import Button
+from "@/shared/components/ui/Container.nexy" import Container
+from "@/shared/components/ui/Eyebrow.nexy" import Eyebrow
+from "@/shared/components/ui/Frame.nexy" import Frame
 
 facts = [
     ("Server", "FastAPI"),

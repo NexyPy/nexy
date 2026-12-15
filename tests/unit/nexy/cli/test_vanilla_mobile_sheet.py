@@ -23,7 +23,7 @@ def _scaffold(dest: Path, framework: str = "none", use_csr: bool = False) -> Pat
 
 
 def _header(tmp_path: Path, name: str = "header.nexy") -> str:
-    return (tmp_path / "src" / "components" / name).read_text(encoding="utf-8")
+    return next((tmp_path / "src" / "shared" / "components").rglob(name)).read_text(encoding="utf-8")
 
 
 def _css(tmp_path: Path) -> str:
@@ -77,11 +77,11 @@ class TestTheServerHeader:
 
 
 CLIENT_FILES = {
-    "react": ("src/components/header.tsx", "src/components/sheet.tsx"),
-    "preact": ("src/components/header.tsx", "src/components/sheet.tsx"),
-    "solid": ("src/components/header.tsx", "src/components/sheet.tsx"),
-    "vue": ("src/routes/layout.vue", "src/components/sheet.vue"),
-    "svelte": ("src/routes/layout.svelte", "src/components/sheet.svelte"),
+    "react": ("src/shared/components/layout/header.tsx", "src/shared/components/layout/sheet.tsx"),
+    "preact": ("src/shared/components/layout/header.tsx", "src/shared/components/layout/sheet.tsx"),
+    "solid": ("src/shared/components/layout/header.tsx", "src/shared/components/layout/sheet.tsx"),
+    "vue": ("src/routes/layout.vue", "src/shared/components/layout/sheet.vue"),
+    "svelte": ("src/routes/layout.svelte", "src/shared/components/layout/sheet.svelte"),
 }
 
 

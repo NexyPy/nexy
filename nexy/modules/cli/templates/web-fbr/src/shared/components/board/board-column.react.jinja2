@@ -1,0 +1,74 @@
+{% if useCSR %}
+{%- from "todos_classes.jinja2" import k with context -%}
+import type { DragEvent, FormEvent } from "react";
+
+import BoardCard from "@/shared/components/board/board-card.tsx";
+import type { Board } from "@/shared/hooks/useBoard";
+import type { Column } from "@/shared/types/todos";
+import { EMPTY, LOADING, inColumn } from "@/shared/utils/todos";
+
+type ColumnProps = {
+  column: Column;
+  board: Board;
+};
+
+/** One column of the board: its cards, and the one control that belongs to it. */
+export default function BoardColumn({ column, board }: ColumnProps) {
+  const cards = inColumn(board.items, column.key);
+
+  function over(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+    event.currentTarget.dataset.over = "true";
+  }
+
+  function leave(event: DragEvent<HTMLElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) delete event.currentTarget.dataset.over;
+  }
+
+  function drop(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+    delete event.currentTarget.dataset.over;
+    board.drop(Number(event.dataTransfer.getData("text/plain")), column.key);
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (await board.addTask(String(new FormData(form).get("title") ?? ""))) form.reset();
+  }
+
+  return (
+    <section{{ k("column") }} data-column={column.key} aria-labelledby={`column-${column.key}`} onDragOver={over} onDragLeave={leave} onDrop={drop}>
+      <header{{ k("column_head") }}>
+        <h2{{ k("column_title") }} id={`column-${column.key}`}>
+          <span{{ k("column_dot") }} data-dot={column.key}></span>
+          {column.label}
+        </h2>
+        <span{{ k("column_count") }}>{cards.length}</span>
+      </header>
+      <ul{{ k("list") }} aria-label={`${column.label} tasks`}>
+        {cards.map((todo) => (
+          <BoardCard key={todo.id} todo={todo} board={board} />
+        ))}
+      </ul>
+      {cards.length === 0 && <p{{ k("empty") }}>{board.loaded ? EMPTY[column.key] : LOADING}</p>}
+      {column.key === "todo" && (
+        <form{{ k("form") }} onSubmit={submit}>
+          <input{{ k("input") }} name="title" placeholder="What needs to be done?" aria-label="New task" maxLength={200} autoComplete="off" />
+          <button{{ k("add") }} type="submit" disabled={board.adding}>
+            Add
+          </button>
+        </form>
+      )}
+      {column.key === "done" && (
+        <div{{ k("column_foot") }}>
+          <button type="button"{{ k("clear") }} disabled={cards.length === 0 || board.clearing} onClick={board.clearDone}>
+            Clear done
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+{% endif %}

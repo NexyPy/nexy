@@ -1,0 +1,66 @@
+{% if useCSR %}
+{%- from "todos_icons.html.jinja2" import pencil, cross, chevron_left, chevron_right -%}
+{%- from "todos_classes.jinja2" import k, c, cls with context -%}
+import type { KeyboardEvent } from "react";
+
+import IconButton from "@/shared/components/ui/icon-button.tsx";
+import type { Board } from "@/shared/hooks/useBoard";
+import type { Todo } from "@/shared/types/todos";
+import { beside, label } from "@/shared/utils/todos";
+
+type CardProps = {
+  todo: Todo;
+  board: Board;
+};
+
+/** One task of the board: its title, and what can be done to it. */
+export default function BoardCard({ todo, board }: CardProps) {
+  const before = beside(todo.status, -1);
+  const after = beside(todo.status, 1);
+  const editing = board.editing === todo.id;
+
+  function keyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter") void board.save(todo, event.currentTarget.value);
+    if (event.key === "Escape") board.close(todo);
+  }
+
+  return (
+    <li{{ k("card") }} data-card={todo.id} tabIndex={-1} draggable={true} onDragStart={(event) => event.dataTransfer.setData("text/plain", String(todo.id))}>
+      {editing ? (
+        <input
+          value={board.draft}
+          autoFocus
+          {{ k("input") }}
+          aria-label="Rename the task"
+          onChange={(event) => board.setDraft(event.currentTarget.value)}
+          onKeyDown={keyDown}
+          onBlur={(event) => void board.save(todo, event.currentTarget.value)}
+        />
+      ) : (
+        <span {{ cls }}={todo.status === "done" ? "{{ c.card_title_done }}" : "{{ c.card_title }}"} onDoubleClick={() => board.edit(todo)}>
+          {todo.title}
+        </span>
+      )}
+      <div{{ k("actions") }}>
+        {before && (
+          <IconButton label={`Move to ${label(before)}`} onClick={() => void board.moveTo(todo, before)}>
+            {{ chevron_left() }}
+          </IconButton>
+        )}
+        {after && (
+          <IconButton label={`Move to ${label(after)}`} onClick={() => void board.moveTo(todo, after)}>
+            {{ chevron_right() }}
+          </IconButton>
+        )}
+        <IconButton label="Rename" onClick={() => board.edit(todo)}>
+          {{ pencil() }}
+        </IconButton>
+        <IconButton label="Delete" danger onClick={() => board.removeTodo(todo)}>
+          {{ cross() }}
+        </IconButton>
+      </div>
+    </li>
+  );
+}
+
+{% endif %}

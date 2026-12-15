@@ -30,4 +30,5 @@ def test_the_starter_pyproject_ends_with_one_newline(tmp_path):
     from nexy.modules.cli.constants import TEMPLATES_DIR
 
     source = (TEMPLATES_DIR / "_shared" / "web" / "pyproject.toml.jinja2").read_text("utf-8")
-    assert _rendered(tmp_path, source).endswith('">=3.12"\n')
+    rendered = _rendered(tmp_path, source)
+    assert rendered.endswith("\n") and not rendered.endswith("\n\n")

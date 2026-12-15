@@ -29,15 +29,15 @@ def _scaffold(dest: Path, framework: str, use_csr: bool) -> Path:
 class TestClientRouted:
     def test_the_theme_toggle_is_a_switch_component_of_the_project(self, tmp_path, framework, ext):
         _scaffold(tmp_path, framework, True)
-        component = tmp_path / "src" / "components" / f"theme-toggle.{ext}"
+        component = tmp_path / "src" / "shared" / "components" / "theme" / f"theme-toggle.{ext}"
         text = component.read_text(encoding="utf-8")
         assert 'role="switch"' in text and "data-theme-toggle" in text
 
     def test_the_layout_sets_the_theme_before_the_page_paints(self, tmp_path, framework, ext):
         _scaffold(tmp_path, framework, True)
-        routes, components = tmp_path / "src" / "routes", tmp_path / "src" / "components"
+        routes, components = tmp_path / "src" / "routes", tmp_path / "src" / "shared" / "components"
         layout = next(routes.glob("layout.*"))
-        holder = components / "theme-script.tsx" if ext == "tsx" else layout
+        holder = components / "theme" / "theme-script.tsx" if ext == "tsx" else layout
         text = holder.read_text(encoding="utf-8")
         assert 'localStorage.setItem(KEY, dark ? "dark" : "light")' in text
         assert "html.dark{background:" in text
@@ -53,7 +53,7 @@ class TestClientRouted:
 
     def test_no_jinja_is_left_in_the_component(self, tmp_path, framework, ext):
         _scaffold(tmp_path, framework, True)
-        component = tmp_path / "src" / "components" / f"theme-toggle.{ext}"
+        component = tmp_path / "src" / "shared" / "components" / "theme" / f"theme-toggle.{ext}"
         assert "{%" not in component.read_text(encoding="utf-8")
 
 
@@ -61,13 +61,13 @@ class TestClientRouted:
 class TestServerRendered:
     def test_no_framework_component_is_shipped_for_the_toggle(self, tmp_path, framework):
         _scaffold(tmp_path, framework, False)
-        assert list((tmp_path / "src" / "components").glob("theme-toggle.*")) == []
+        assert list((tmp_path / "src" / "shared" / "components" / "theme").glob("theme-toggle.*")) == []
 
     def test_the_header_component_carries_the_switch_and_marks_the_current_page(
         self, tmp_path, framework
     ):
         _scaffold(tmp_path, framework, False)
-        header = (tmp_path / "src" / "components" / "header.nexy").read_text(encoding="utf-8")
+        header = (tmp_path / "src" / "shared" / "components" / "layout" / "header.nexy").read_text(encoding="utf-8")
         assert 'role="switch"' in header and "data-theme-toggle" in header
         assert "aria-current" in header
 

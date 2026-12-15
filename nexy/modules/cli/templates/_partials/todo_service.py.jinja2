@@ -1,5 +1,8 @@
 """Every read and write of the tasks. The actions of `{{ "src/actions/todos.py" if FBRouter else "src/apps/todos/todo_actions.py" }}` call
 nothing else."""
+
+# The columns of the board, left to right. A task is in exactly one of them.
+STATUSES = ("todo", "doing", "done")
 {% if orm == "None" %}
 
 from dataclasses import dataclass
@@ -9,14 +12,14 @@ from dataclasses import dataclass
 class TodoModel:
     id: int
     title: str
-    done: bool = False
+    status: str = "todo"
 
 
 # No database in this project: the tasks are a list the server keeps while it runs.
 TODOS = [
-    TodoModel(1, "Read {{ "src/actions/todos.py" if FBRouter else "src/apps/todos/todo_actions.py" }}: the page calls them"),
+    TodoModel(1, "Read {{ "src/actions/todos.py" if FBRouter else "src/apps/todos/todo_actions.py" }}: the page calls them", "doing"),
     TodoModel(2, "Add a task with the field above"),
-    TodoModel(3, "Tick a task to mark it done", done=True),
+    TodoModel(3, "Move a task across the board", "done"),
 ]
 
 
@@ -34,9 +37,11 @@ class TodoService:
         TODOS.append(TodoModel(max((todo.id for todo in TODOS), default=0) + 1, title))
 
     @staticmethod
-    def toggle(todo_id: int) -> None:
+    def move(todo_id: int, status: str) -> None:
+        if status not in STATUSES:
+            return
         if todo := _find(todo_id):
-            todo.done = not todo.done
+            todo.status = status
 
     @staticmethod
     def rename(todo_id: int, title: str) -> None:
@@ -49,7 +54,7 @@ class TodoService:
 
     @staticmethod
     def clear_done() -> None:
-        TODOS[:] = [todo for todo in TODOS if not todo.done]
+        TODOS[:] = [todo for todo in TODOS if todo.status != "done"]
 {% elif orm == "Tortoise-ORM" %}
 
 from {{ "src.models" if FBRouter else "src.apps.todos" }}.todo_model import TodoModel
@@ -65,10 +70,12 @@ class TodoService:
         await TodoModel.create(title=title)
 
     @staticmethod
-    async def toggle(todo_id: int) -> None:
+    async def move(todo_id: int, status: str) -> None:
+        if status not in STATUSES:
+            return
         todo = await TodoModel.get_or_none(id=todo_id)
         if todo:
-            todo.done = not todo.done
+            todo.status = status
             await todo.save()
 
     @staticmethod
@@ -81,7 +88,7 @@ class TodoService:
 
     @staticmethod
     async def clear_done() -> None:
-        await TodoModel.filter(done=True).delete()
+        await TodoModel.filter(status="done").delete()
 {% else %}
 
 {% if orm == "SQLModel" %}from sqlmodel import Session, delete, select
@@ -101,15 +108,17 @@ class TodoService:
     @staticmethod
     def add(title: str) -> None:
         with Session(engine) as session:
-            session.add(TodoModel(title=title, done=False))
+            session.add(TodoModel(title=title, status="todo"))
             session.commit()
 
     @staticmethod
-    def toggle(todo_id: int) -> None:
+    def move(todo_id: int, status: str) -> None:
+        if status not in STATUSES:
+            return
         with Session(engine) as session:
             todo = session.get(TodoModel, todo_id)
             if todo:
-                todo.done = not todo.done
+                todo.status = status
                 session.commit()
 
     @staticmethod
@@ -129,6 +138,6 @@ class TodoService:
     @staticmethod
     def clear_done() -> None:
         with Session(engine) as session:
-            session.execute(delete(TodoModel).where(TodoModel.done))
+            session.execute(delete(TodoModel).where(TodoModel.status == "done"))
             session.commit()
 {% endif %}

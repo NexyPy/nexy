@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 from pathlib import Path
 from types import ModuleType
 
@@ -19,7 +20,8 @@ PAGES = {
     "svelte": "todos.svelte",
 }
 STARTERS = [(style, fw) for style in ("tailwind", "vanilla") for fw in PAGES]
-ACTIONS = ["todos", "add_todo", "toggle_todo", "rename_todo", "delete_todo", "clear_done"]
+ACTIONS = ["todos", "add_todo", "move_todo", "rename_todo", "delete_todo", "clear_done"]
+FORM_ACTIONS = ["add_todo", "move_todo", "rename_todo", "delete_todo", "clear_done"]
 
 
 def _scaffold(dest: Path, style: str, framework: str, orm: str = "None", fbr: bool = True) -> Path:
@@ -42,7 +44,7 @@ def _page(tmp_path: Path, style: str, framework: str) -> str:
 
 def _actions(tmp_path: Path, orm: str = "None") -> str:
     _scaffold(tmp_path, "vanilla", "react", orm)
-    return (tmp_path / "src/actions/todos.py").read_text("utf-8")
+    return (tmp_path / "src/shared/actions/todos.py").read_text("utf-8")
 
 
 def _memory_service(tmp_path: Path) -> ModuleType:
@@ -58,27 +60,59 @@ def _memory_service(tmp_path: Path) -> ModuleType:
 @pytest.mark.parametrize(("style", "framework"), STARTERS)
 class TestTheTodosPage:
     def test_the_page_has_a_field_for_a_new_task(self, tmp_path, style, framework):
-        assert 'placeholder="What needs to be done?"' in _page(tmp_path, style, framework)
+        assert 'placeholder="What needs to be done?"' in _sources(tmp_path, style, framework)
 
     def test_a_refused_change_is_announced_to_a_screen_reader(self, tmp_path, style, framework):
         assert 'aria-live="polite"' in _page(tmp_path, style, framework)
 
-    def test_the_filters_say_which_one_is_on(self, tmp_path, style, framework):
-        assert "aria-pressed" in _page(tmp_path, style, framework)
+    def test_a_move_says_which_column_it_reaches(self, tmp_path, style, framework):
+        assert "Move to " in _sources(tmp_path, style, framework)
 
     def test_no_build_time_jinja_is_left(self, tmp_path, style, framework):
-        assert "{%" not in _page(tmp_path, style, framework)
+        page = _page(tmp_path, style, framework)
+        if framework != "none":
+            assert "{%" not in page
+            return
+        # The .nexy page keeps its request-time loops and nothing else from the scaffold.
+        tags = re.findall(r"{%[^%]*%}", page)
+        assert tags
+        assert all(tag.startswith("{% for todo in") or tag == "{% endfor %}" for tag in tags)
+
+    def test_the_page_is_a_board_of_columns(self, tmp_path, style, framework):
+        page = _page(tmp_path, style, framework)
+        marker = 'data-column="todo"' if framework == "none" else "COLUMNS"
+        assert marker in page
+
+
+def _sources(tmp_path: Path, style: str, framework: str) -> str:
+    """Every client source of one starter, so a split page is searched as a whole."""
+    _scaffold(tmp_path, style, framework)
+    root = tmp_path / "src"
+    return "\n".join(
+        path.read_text("utf-8")
+        for path in root.rglob("*")
+        if path.suffix in {".ts", ".tsx", ".nexy", ".vue", ".svelte"}
+    )
 
 
 @pytest.mark.parametrize("framework", [fw for fw in PAGES if fw != "none"])
 def test_a_client_routed_page_calls_the_shared_module(tmp_path, framework):
-    assert 'from "../lib/todos";' in _page(tmp_path, "vanilla", framework)
+    assert "utils/todos" in _sources(tmp_path, "vanilla", framework)
 
 
-def test_the_shared_module_calls_the_typed_actions(tmp_path):
+def test_a_client_page_calls_the_typed_actions(tmp_path):
+    sources = _sources(tmp_path, "vanilla", "react")
+    assert f'import {{ {", ".join(sorted(ACTIONS))} }} from "@nexy/actions";' in sources
+
+
+def test_a_client_page_uses_the_action_hook(tmp_path):
+    assert "useAction" in _sources(tmp_path, "vanilla", "react")
+
+
+def test_the_shared_module_names_the_three_columns(tmp_path):
     _scaffold(tmp_path, "vanilla", "react")
-    text = (tmp_path / "src/lib/todos.ts").read_text("utf-8")
-    assert f'import {{ {", ".join(sorted(ACTIONS))} }} from "@nexy/actions";' in text
+    text = (tmp_path / "src/shared/utils/todos.ts").read_text("utf-8")
+    assert all(f'label: "{name}"' in text for name in ("To do", "Doing", "Done"))
 
 
 def test_a_server_page_has_no_shared_module(tmp_path):
@@ -86,10 +120,13 @@ def test_a_server_page_has_no_shared_module(tmp_path):
     assert not (tmp_path / "src/lib").exists()
 
 
-@pytest.mark.parametrize("action", ACTIONS)
-def test_a_server_page_reaches_each_action(tmp_path, action):
-    attribute = f"data-{action.replace('_', '-')}=\"{{{{ __actions_path['{action}'] }}}}\""
-    assert attribute in _page(tmp_path, "vanilla", "none")
+@pytest.mark.parametrize("action", FORM_ACTIONS)
+def test_a_server_page_posts_each_change_to_its_action(tmp_path, action):
+    assert f"action=\"{{{{ __actions_path['{action}'] }}}}\"" in _page(tmp_path, "vanilla", "none")
+
+
+def test_a_server_page_reads_the_board_from_the_todos_action(tmp_path):
+    assert "items = todos().items" in _page(tmp_path, "vanilla", "none")
 
 
 def test_a_server_page_writes_a_title_as_text(tmp_path):
@@ -157,10 +194,15 @@ class TestTheMemoryService:
         service.add("Write a test")
         assert service.all()[-1].id == 4
 
-    def test_toggle_marks_a_task_done(self, tmp_path):
+    def test_move_changes_the_column(self, tmp_path):
         service = _memory_service(tmp_path).TodoService
-        service.toggle(1)
-        assert service.all()[0].done is True
+        service.move(1, "done")
+        assert service.all()[0].status == "done"
+
+    def test_an_unknown_column_changes_nothing(self, tmp_path):
+        service = _memory_service(tmp_path).TodoService
+        service.move(1, "archive")
+        assert service.all()[0].status == "doing"
 
     def test_rename_changes_the_title(self, tmp_path):
         service = _memory_service(tmp_path).TodoService
@@ -179,5 +221,5 @@ class TestTheMemoryService:
 
     def test_an_unknown_id_changes_nothing(self, tmp_path):
         service = _memory_service(tmp_path).TodoService
-        service.toggle(99)
-        assert [todo.done for todo in service.all()] == [False, False, True]
+        service.move(99, "done")
+        assert [todo.status for todo in service.all()] == ["doing", "todo", "done"]
