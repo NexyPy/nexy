@@ -31,7 +31,10 @@ class JSXSyntaxError(SyntaxError):
     """Raised when a JSX element cannot be parsed."""
 
 
-_TAG_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_-]*(?::[A-Za-z_][A-Za-z0-9_-]*)*")
+_TAG_NAME_RE = re.compile(
+    r"[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z_][A-Za-z0-9_-]*)*"
+    r"(?::[A-Za-z_][A-Za-z0-9_-]*)*"
+)
 
 _EXPRESSION_START = frozenset(
     {
@@ -228,11 +231,53 @@ class _Transformer:
             self._emit(self.source[self.i])
             self._advance()
 
+    def _read_paren_expr(self) -> None:
+        """Lit une expression entre parenthèses jusqu'à la ')' fermante.
+
+        Gère la profondeur des parenthèses imbriquées, les chaînes de
+        caractères et les commentaires.
+        """
+        depth = 0
+        while self.i < len(self.source):
+            ch = self.source[self.i]
+
+            if ch == "#":
+                end = self.source.find("\n", self.i)
+                end = len(self.source) if end == -1 else end
+                self._emit(self.source[self.i : end])
+                self._advance(end - self.i)
+                continue
+
+            if ch in "'\"":
+                self._string()
+                self.last = "str"
+                continue
+
+            if ch == "(":
+                depth += 1
+                self._emit(ch)
+                self._advance()
+                continue
+
+            if ch == ")":
+                if depth == 0:
+                    return
+                depth -= 1
+                self._emit(ch)
+                self._advance()
+                continue
+
+            self._emit(ch)
+            self._advance()
+
     def _is_jsx_start(self) -> bool:
         if self.last not in _EXPRESSION_START:
             return False
         nxt = self._peek(1)
         if nxt == ">":
+            return True
+        if nxt == "(":
+            # Expression dynamique: <(cond ? A : B) />
             return True
         if nxt.isalpha() and nxt.isupper():
             return True
@@ -244,6 +289,11 @@ class _Transformer:
             while self.i + j < len(self.source):
                 ch = self.source[self.i + j]
                 if ch == ":":
+                    next_ch = self._peek(j + 1)
+                    return next_ch.isalpha()
+                if ch == ".":
+                    # Accès membre: <this.View />, <obj.method />,
+                    # <this.props.component />
                     next_ch = self._peek(j + 1)
                     return next_ch.isalpha()
                 if not (ch.isalnum() or ch in "_-"):
@@ -262,6 +312,27 @@ class _Transformer:
             self._children(closing=None)
             self._emit("]")
             self.last = "]"
+            return
+
+        if self._peek() == "(":
+            # Expression dynamique: <(cond ? A : B) />
+            self._advance()
+            self._emit("(")
+            self._read_paren_expr()
+            self._expect(")")
+            self._skip_space()
+            if self._peek() == "/":
+                self._advance()
+                self._expect(">")
+                self._emit(")()")
+                self.last = ")"
+                return
+            self._expect(">")
+            self._emit(")(")
+            self._emit("children=[")
+            self._children(closing=None)
+            self._emit("])")
+            self.last = ")"
             return
 
         name = self._tag_name()
@@ -288,6 +359,9 @@ class _Transformer:
             prefix, _, local = name.partition(":")
             if not local[0].isupper():
                 raise self._error("JSX tag names must be capitalized")
+        elif "." in name:
+            # Accès membre: this.View, obj.method, this.props.component
+            pass
         elif not name[0].isupper():
             raise self._error("JSX tag names must be capitalized")
         self._advance(len(name))

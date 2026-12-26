@@ -27,6 +27,11 @@ SINGLE_LINE_CASES = [
     ("x = <ns:View />", "x = ns_View()"),
     ('x = <ns:View title="hi" />', "x = ns_View(title='hi',)"),
     ('x = <View xlink:href="url" />', "x = View(xlink_href='url',)"),
+    ("x = <this.View />", "x = this.View()"),
+    ('x = <this.View title="hi" />', "x = this.View(title='hi',)"),
+    ("x = <obj.method />", "x = obj.method()"),
+    ("x = <obj.method count={n} />", "x = obj.method(count=(n),)"),
+    ("x = <(Cond) />", "x = (Cond)()"),
     (
         "x = <View>{cond and <Text>hi</Text>}</View>",
         "x = View(children=[(cond and Text(children=['hi',])),])",
@@ -106,6 +111,22 @@ def test_namespace_local_part_must_be_capitalized() -> None:
 def test_namespace_round_trip() -> None:
     source = "x = <ns:View><ns:Text>Hi</ns:Text></ns:View>"
     expected = "x = ns_View(children=[ns_Text(children=['Hi',]),])"
+    result = transform(source)
+    assert result == expected
+    compile(result, "<test>", "exec")
+
+
+def test_dynamic_expression_with_children() -> None:
+    source = "x = <(Cond)>Hello</>"
+    expected = "x = (Cond)(children=['Hello',])"
+    result = transform(source)
+    assert result == expected
+    compile(result, "<test>", "exec")
+
+
+def test_member_access_nested() -> None:
+    source = "x = <this.props.component />"
+    expected = "x = this.props.component()"
     result = transform(source)
     assert result == expected
     compile(result, "<test>", "exec")
