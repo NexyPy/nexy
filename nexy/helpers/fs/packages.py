@@ -20,19 +20,28 @@ def _holds_code(files: list[str]) -> bool:
 
 
 def ensure_packages(base: Path) -> list[Path]:
-    """Create the missing ``__init__.py`` in `base` and in each folder under it with .py/.nexy.
+    """Create the missing ``__init__.py`` in `base` and in each folder above .py/.nexy code.
 
+    A folder with no file of its own still imports as a package when a subfolder holds code
+    (``src/shared/actions/todos.py``): it gets one too, so package discovery can walk down to it.
     Returns the files it created. A missing `base` is not an error.
     """
     if not base.is_dir():
         return []
-    created: list[Path] = []
+    holders: list[Path] = []
     for folder, subfolders, files in os.walk(base):
         subfolders[:] = [d for d in subfolders if d not in _SKIPPED and not d.startswith(".")]
-        path = Path(folder)
-        if "__init__.py" in files or not (path == base or _holds_code(files)):
-            continue
+        if _holds_code(files):
+            holders.append(Path(folder))
+    wanted = {base}
+    for holder in holders:
+        wanted.add(holder)
+        wanted.update(parent for parent in holder.parents if parent == base or base in parent.parents)
+    created: list[Path] = []
+    for path in sorted(wanted):
         init = path / "__init__.py"
+        if init.exists():
+            continue
         init.write_text("", encoding="utf-8")
         created.append(init)
     return created

@@ -4,8 +4,8 @@
   // The root layout writes the whole document; the page arrives as `children`.
   import type { Snippet } from "svelte";
   import Link from "@nexy/Link.svelte";
-  import Sheet from "@/components/sheet.svelte";
-  import ThemeToggle from "@/components/theme-toggle.svelte";
+  import Sheet from "@/shared/components/layout/sheet.svelte";
+  import ThemeToggle from "@/shared/components/theme/theme-toggle.svelte";
 
   let { children }: { children?: Snippet } = $props();
   let open = $state(false);

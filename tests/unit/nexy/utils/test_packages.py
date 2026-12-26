@@ -56,6 +56,12 @@ def test_nested_folders_are_all_covered(tmp_path):
     assert (tmp_path / "src" / "routes" / "a" / "b" / "c" / "__init__.py").is_file()
 
 
+def test_a_folder_above_a_package_is_a_package(tmp_path):
+    _touch(tmp_path, "src/shared/actions/todos.py")
+    ensure_packages(tmp_path / "src")
+    assert (tmp_path / "src" / "shared" / "__init__.py").is_file()
+
+
 def test_caches_and_dependencies_are_skipped(tmp_path):
     _touch(tmp_path, "src/__pycache__/x.py", "src/node_modules/pkg/x.py", "src/.hidden/x.py")
     ensure_packages(tmp_path / "src")

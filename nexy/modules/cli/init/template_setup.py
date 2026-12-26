@@ -145,7 +145,7 @@ def _render_shared_files(template_name: str, dest: Path, context: dict[str, Any]
     shared_dir = TEMPLATES_DIR / "_shared"
     exclude = _excluded_suffixes(context)
     if template_name.startswith("web-"):
-        overlays = [("web-components", "src/components"), ("web", ".")]
+        overlays = [("web-components", "src"), ("web", ".")]
         if context.get("utility_ui"):
             overlays.append(("web-ui", "."))
         for sub_dir, rel_dest in overlays:

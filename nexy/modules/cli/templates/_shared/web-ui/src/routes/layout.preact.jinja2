@@ -1,7 +1,7 @@
 {% if useCSR %}{% raw %}import type { ComponentChildren } from "preact";
-import Header from "@/components/header.tsx";
-import Footer from "@/components/footer.tsx";
-import ThemeScript from "@/components/theme-script.tsx";
+import Header from "@/shared/components/layout/header.tsx";
+import Footer from "@/shared/components/layout/footer.tsx";
+import ThemeScript from "@/shared/components/theme/theme-script.tsx";
 
 export default function RootLayout({ children }: { children: ComponentChildren }) {
   return (

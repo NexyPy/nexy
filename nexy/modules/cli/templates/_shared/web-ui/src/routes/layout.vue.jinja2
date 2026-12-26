@@ -3,8 +3,8 @@
 // props, so the route params are not copied onto <html> as attributes.
 defineOptions({ inheritAttrs: false });
 
-import Footer from "@/components/footer.vue";
-import Header from "@/components/header.vue";
+import Footer from "@/shared/components/layout/footer.vue";
+import Header from "@/shared/components/layout/header.vue";
 
 // Applied before the first paint, so a dark page never flashes white. Set through v-html: Vue
 // escapes the text of a <script> element, which would break `&&`.

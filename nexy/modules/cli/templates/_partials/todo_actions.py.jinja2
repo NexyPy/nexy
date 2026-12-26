@@ -1,7 +1,8 @@
 """The actions the /todos page calls. The tasks live on the Python server{% if orm != "None" %}, in the `todos` table{% endif %}.
 
-Each action is a POST endpoint, typed in `@nexy/actions`, so the page calls them like functions.
-Every one answers with the whole list: the page shows what the server holds, never a guess.
+Each action is a POST endpoint, typed in `@nexy/actions`, so the page calls them like functions,
+and a plain form can post to it. Every one answers with the whole board: the page shows what the
+server holds, never a guess.
 """
 
 from pydantic import BaseModel
@@ -10,7 +11,7 @@ from nexy.decorators import Action
 {%- if orm == "Tortoise-ORM" %}
 from src.configs.db import arun
 {%- endif %}
-from {{ "src.services" if FBRouter else "src.apps.todos" }}.todo_service import TodoService
+from {{ "src.services" if FBRouter else "src.apps.todos" }}.todo_service import STATUSES, TodoService
 
 MAX_TITLE = 200
 
@@ -18,7 +19,7 @@ MAX_TITLE = 200
 class Todo(BaseModel):
     id: int
     title: str
-    done: bool
+    status: str
 
 
 class Board(BaseModel):
@@ -39,7 +40,7 @@ def problem(title: str) -> str:
 
 
 async def board(note: str = "") -> Board:
-    items = [Todo(id=t.id, title=t.title, done=t.done) for t in await arun(TodoService.all())]
+    items = [Todo(id=t.id, title=t.title, status=t.status) for t in await arun(TodoService.all())]
     return Board(items=items, note=note)
 
 
@@ -59,8 +60,11 @@ async def add_todo(title: str) -> Board:
 
 
 @Action
-async def toggle_todo(todo_id: int) -> Board:
-    await arun(TodoService.toggle(todo_id))
+async def move_todo(todo_id: int, status: str) -> Board:
+    """Move a task to another column of the board."""
+    if status not in STATUSES:
+        return await board("Unknown column.")
+    await arun(TodoService.move(todo_id, status))
     return await board()
 
 
@@ -92,7 +96,7 @@ async def clear_done() -> Board:
 
 
 def board(note: str = "") -> Board:
-    items = [Todo(id=t.id, title=t.title, done=t.done) for t in TodoService.all()]
+    items = [Todo(id=t.id, title=t.title, status=t.status) for t in TodoService.all()]
     return Board(items=items, note=note)
 
 
@@ -112,8 +116,11 @@ def add_todo(title: str) -> Board:
 
 
 @Action
-def toggle_todo(todo_id: int) -> Board:
-    TodoService.toggle(todo_id)
+def move_todo(todo_id: int, status: str) -> Board:
+    """Move a task to another column of the board."""
+    if status not in STATUSES:
+        return board("Unknown column.")
+    TodoService.move(todo_id, status)
     return board()
 
 

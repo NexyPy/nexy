@@ -75,31 +75,30 @@ def _add(page: Page, title: str) -> None:
 
 
 def _tasks(page: Page):
-    return page.get_by_role("list", name="Tasks").get_by_role("listitem")
+    lists = page.get_by_role("list", name=re.compile(r"^(To do|Doing|Done) tasks$"))
+    return lists.get_by_role("listitem")
+
+
+def _column(page: Page, name: str):
+    return page.get_by_role("list", name=f"{name} tasks")
 
 
 def _task(page: Page, title: str):
-    """The row of one task: a click on it waits until the server has sent it."""
+    """The card of one task: a click on it waits until the server has sent it."""
     return _tasks(page).filter(has_text=title)
 
 
 @pytest.mark.e2e
 def test_the_page_lists_the_tasks_the_server_keeps(starter, page: Page):
     _open(page, starter)
-    expect(_tasks(page).filter(has_text="Tick a task to mark it done")).to_have_count(1)
-
-
-@pytest.mark.e2e
-def test_the_page_says_how_long_the_server_took(starter, page: Page):
-    _open(page, starter)
-    expect(page.get_by_text(re.compile(r"^\d+ ms$"))).to_be_visible()
+    expect(_column(page, "To do").get_by_text("Add a task with the field above")).to_be_visible()
 
 
 @pytest.mark.e2e
 def test_a_new_task_comes_back_from_the_server(starter, page: Page):
     _open(page, starter)
     _add(page, "Water the plants")
-    expect(_tasks(page).last).to_contain_text("Water the plants")
+    expect(_column(page, "To do").get_by_text("Water the plants")).to_be_visible()
 
 
 @pytest.mark.e2e
@@ -117,11 +116,24 @@ def test_the_server_refuses_an_empty_task(starter, page: Page):
 
 
 @pytest.mark.e2e
-def test_a_ticked_task_is_done(starter, page: Page):
+def test_a_moved_task_lands_in_the_next_column(starter, page: Page):
     _open(page, starter)
     _add(page, "Feed the cat")
-    page.get_by_label("Done: Feed the cat").click()
-    expect(page.get_by_label("Done: Feed the cat")).to_be_checked()
+    _task(page, "Feed the cat").get_by_role("button", name="Move to Doing").click()
+    expect(_column(page, "Doing").get_by_text("Feed the cat")).to_be_visible()
+
+
+@pytest.mark.e2e
+def test_a_dragged_task_lands_in_the_target_column(starter, page: Page):
+    _open(page, starter)
+    _add(page, "Drag me")
+    _task(page, "Drag me").drag_to(_column(page, "Doing"))
+    expect(_column(page, "Doing").get_by_text("Drag me")).to_be_visible()
+
+
+def _rename(page: Page):
+    """The one rename field on screen: a card can hold a closed one in its details."""
+    return page.locator('input[aria-label="Rename the task"]:visible')
 
 
 @pytest.mark.e2e
@@ -129,8 +141,8 @@ def test_enter_saves_a_new_title(starter, page: Page):
     _open(page, starter)
     _add(page, "Buy bread")
     page.get_by_text("Buy bread").dblclick()
-    page.get_by_label("Rename the task").fill("Buy rye bread")
-    page.get_by_label("Rename the task").press("Enter")
+    _rename(page).fill("Buy rye bread")
+    _rename(page).press("Enter")
     expect(page.get_by_text("Buy rye bread")).to_be_visible()
 
 
@@ -138,20 +150,19 @@ def test_enter_saves_a_new_title(starter, page: Page):
 def test_escape_keeps_the_old_title(starter, page: Page):
     _open(page, starter)
     _add(page, "Read a book")
-    _task(page, "Read a book").get_by_role("button", name="Rename").click()
-    page.get_by_label("Rename the task").fill("Something else")
-    page.get_by_label("Rename the task").press("Escape")
-    # The answer to a later change is the whole list: a title saved by mistake would be in it.
+    page.get_by_text("Read a book").dblclick()
+    _rename(page).fill("Something else")
+    _rename(page).press("Escape")
+    # The answer to a later change is the whole board: a title saved by mistake would be in it.
     _add(page, "Close the window")
     _task(page, "Close the window").wait_for()
     expect(_task(page, "Read a book")).to_be_visible()
 
 
 @pytest.mark.e2e
-def test_the_done_filter_shows_only_done_tasks(starter, page: Page):
+def test_a_done_task_sits_in_the_done_column(starter, page: Page):
     _open(page, starter)
-    page.get_by_role("button", name=re.compile("^Done")).click()
-    expect(page.get_by_text("Add a task with the field above")).to_have_count(0)
+    expect(_column(page, "Done").get_by_text("Move a task across the board")).to_be_visible()
 
 
 @pytest.mark.e2e
