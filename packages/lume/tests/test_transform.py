@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from lume import JSXSyntaxError, transform
+from lume import TransformError, transform
 
 SINGLE_LINE_CASES = [
     ("x = <View />", "x = View()"),
@@ -103,12 +103,12 @@ def test_lowercase_tag_is_not_transformed() -> None:
     ],
 )
 def test_errors(source: str) -> None:
-    with pytest.raises(JSXSyntaxError):
+    with pytest.raises(TransformError):
         transform(source, "example.py")
 
 
 def test_namespace_local_part_must_be_capitalized() -> None:
-    with pytest.raises(JSXSyntaxError, match=r"example\.py:1:\d+"):
+    with pytest.raises(TransformError, match=r"example\.py:1:\d+"):
         transform("x = <ns:view />", "example.py")
 
 
@@ -137,5 +137,5 @@ def test_member_access_nested() -> None:
 
 
 def test_error_reports_location() -> None:
-    with pytest.raises(JSXSyntaxError, match=r"example\.py:1:\d+"):
+    with pytest.raises(TransformError, match=r"example\.py:1:\d+"):
         transform("x = <View>", "example.py")

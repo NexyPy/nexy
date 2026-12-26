@@ -24,10 +24,10 @@ from __future__ import annotations
 import html
 import re
 
-__all__ = ["JSXSyntaxError", "transform"]
+__all__ = ["TransformError", "transform"]
 
 
-class JSXSyntaxError(SyntaxError):
+class TransformError(SyntaxError):
     """Raised when a JSX element cannot be parsed."""
 
 
@@ -133,10 +133,10 @@ class _Transformer:
     def _advance(self, count: int = 1) -> None:
         self.i += count
 
-    def _error(self, message: str) -> JSXSyntaxError:
+    def _error(self, message: str) -> TransformError:
         line = self.source.count("\n", 0, self.i) + 1
         column = self.i - self.source.rfind("\n", 0, self.i)
-        return JSXSyntaxError(f"{self.filename}:{line}:{column}: {message}")
+        return TransformError(f"{self.filename}:{line}:{column}: {message}")
 
     def _skip_space(self) -> None:
         while self.i < len(self.source) and self.source[self.i] in " \t\r\n":

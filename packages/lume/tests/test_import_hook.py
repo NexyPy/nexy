@@ -1,4 +1,4 @@
-"""Tests for the JSX import hook."""
+"""Tests for the import hook."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import importlib
 import sys
 from pathlib import Path
 
-from lume import JsxFinder, install, uninstall
+from lume import Finder, install, uninstall
 
 MODULE_SOURCE = """\
 name = "World"
@@ -40,7 +40,7 @@ def test_install_is_idempotent(tmp_path: Path) -> None:
     finder = install([tmp_path])
     try:
         assert install([tmp_path]) is finder
-        assert [item for item in sys.meta_path if isinstance(item, JsxFinder)] == [finder]
+        assert [item for item in sys.meta_path if isinstance(item, Finder)] == [finder]
     finally:
         uninstall(finder)
 

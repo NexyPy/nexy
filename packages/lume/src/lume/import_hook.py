@@ -16,10 +16,10 @@ from lume.transform import transform
 if TYPE_CHECKING:
     from importlib.machinery import ModuleSpec
 
-__all__ = ["JsxFinder", "JsxLoader", "install", "uninstall"]
+__all__ = ["Finder", "Loader", "install", "uninstall"]
 
 
-class JsxLoader(importlib.abc.Loader):
+class Loader(importlib.abc.Loader):
     """Loader that rewrites JSX in a Python source file before executing it."""
 
     def __init__(self, path: str) -> None:
@@ -34,8 +34,8 @@ class JsxLoader(importlib.abc.Loader):
         exec(code, module.__dict__)
 
 
-class JsxFinder(importlib.abc.MetaPathFinder):
-    """Meta path finder that installs :class:`JsxLoader` under given roots."""
+class Finder(importlib.abc.MetaPathFinder):
+    """Meta path finder that installs :class:`Loader` under given roots."""
 
     def __init__(self, roots: Sequence[Path]) -> None:
         self.roots = tuple(root.resolve() for root in roots)
@@ -52,7 +52,7 @@ class JsxFinder(importlib.abc.MetaPathFinder):
         origin = spec.origin
         if origin is None or not self._is_under_roots(origin):
             return spec
-        spec.loader = JsxLoader(origin)
+        spec.loader = Loader(origin)
         return spec
 
     def _is_under_roots(self, origin: str) -> bool:
@@ -60,8 +60,8 @@ class JsxFinder(importlib.abc.MetaPathFinder):
         return any(path.is_relative_to(root) for root in self.roots)
 
 
-def install(roots: Sequence[str | Path] | None = None) -> JsxFinder:
-    """Install the JSX import hook for modules under *roots* (default: cwd).
+def install(roots: Sequence[str | Path] | None = None) -> Finder:
+    """Install the import hook for modules under *roots* (default: cwd).
 
     Idempotent for a given set of roots, so the CLI can call it freely.
     """
@@ -69,13 +69,13 @@ def install(roots: Sequence[str | Path] | None = None) -> JsxFinder:
         roots = (Path.cwd(),)
     resolved = tuple(Path(root).resolve() for root in roots)
     for finder in sys.meta_path:
-        if isinstance(finder, JsxFinder) and finder.roots == resolved:
+        if isinstance(finder, Finder) and finder.roots == resolved:
             return finder
-    finder = JsxFinder(resolved)
+    finder = Finder(resolved)
     sys.meta_path.insert(0, finder)
     return finder
 
 
-def uninstall(finder: JsxFinder) -> None:
+def uninstall(finder: Finder) -> None:
     """Remove a finder returned by :func:`install`."""
     sys.meta_path.remove(finder)
