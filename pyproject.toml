@@ -225,4 +225,4 @@ markers = [
 ]
 
 [tool.uv.workspace]
-members = ["packages/nexy-jsx"]
+members = ["packages/lume"]

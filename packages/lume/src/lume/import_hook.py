@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from nexy_jsx.transform import transform
+from lume.transform import transform
 
 if TYPE_CHECKING:
     from importlib.machinery import ModuleSpec

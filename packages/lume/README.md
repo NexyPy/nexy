@@ -1,4 +1,4 @@
-# nexy-jsx
+# lume
 
 JSX support for Nexy: source transform and import hook for Python files that
 contain JSX.

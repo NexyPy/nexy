@@ -6,7 +6,7 @@ import importlib
 import sys
 from pathlib import Path
 
-from nexy_jsx import JsxFinder, install, uninstall
+from lume import JsxFinder, install, uninstall
 
 MODULE_SOURCE = """\
 name = "World"

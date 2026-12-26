@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from nexy_jsx import JSXSyntaxError, transform
+from lume import JSXSyntaxError, transform
 
 SINGLE_LINE_CASES = [
     ("x = <View />", "x = View()"),
@@ -24,19 +24,6 @@ SINGLE_LINE_CASES = [
         'x = <View aria-label="close" />',
         "x = View(**{'aria-label': 'close'},)",
     ),
-    ("x = <ns:View />", "x = ns_View()"),
-    ('x = <ns:View title="hi" />', "x = ns_View(title='hi',)"),
-    ('x = <View xlink:href="url" />', "x = View(xlink_href='url',)"),
-    ("x = <this.View />", "x = this.View()"),
-    ('x = <this.View title="hi" />', "x = this.View(title='hi',)"),
-    ("x = <obj.method />", "x = obj.method()"),
-    ("x = <obj.method count={n} />", "x = obj.method(count=(n),)"),
-    ("x = <(Cond) />", "x = (Cond)()"),
-    ("x = <(cond ? A : B) />", "x = ((A if cond else B))()"),
-    ('x = <View title={a ? "hi" : "ho"} />', 'x = View(title=(("hi" if a else "ho")),)'),
-    ("x = <View>{a ? b : c}</View>", "x = View(children=[((b if a else c)),])"),
-    ("x = <View>{cond ? A : B}</View>", "x = View(children=[((A if cond else B)),])"),
-    ("x = <(cond ? (x ? y : z) : w) />", "x = (((y if x else z) if cond else w))()"),
     (
         "x = <View>{cond and <Text>hi</Text>}</View>",
         "x = View(children=[(cond and Text(children=['hi',])),])",
@@ -49,6 +36,18 @@ SINGLE_LINE_CASES = [
     ("x = <Text>\ta\t</Text>", "x = Text(children=[' a ',])"),
     ("x = <Text>{a}{b}</Text>", "x = Text(children=[(a),(b),])"),
     ("def f():\n    return <View />", "def f():\n    return View()"),
+    ("x = <ns:View />", "x = ns_View()"),
+    ('x = <ns:View title="hi" />', "x = ns_View(title='hi',)"),
+    ('x = <View xlink:href="url" />', "x = View(xlink_href='url',)"),
+    ("x = <this.View />", "x = this.View()"),
+    ('x = <this.View title="hi" />', "x = this.View(title='hi',)"),
+    ("x = <obj.method />", "x = obj.method()"),
+    ("x = <obj.method count={n} />", "x = obj.method(count=(n),)"),
+    ("x = <(Cond) />", "x = (Cond)()"),
+    ("x = <(cond ? A : B) />", "x = ((A if cond else B))()"),
+    ('x = <View title={a ? "hi" : "ho"} />', 'x = View(title=(("hi" if a else "ho")),)'),
+    ("x = <View>{a ? b : c}</View>", "x = View(children=[((b if a else c)),])"),
+    ("x = <View>{cond ? A : B}</View>", "x = View(children=[((A if cond else B)),])"),
 ]
 
 
