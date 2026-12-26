@@ -380,6 +380,20 @@ class _Transformer:
 
         return expr
 
+    def _read_brace_expr(self) -> None:
+        """Lit le contenu d'une expression entre { } et émet son équivalent Python.
+
+        Les éléments JSX imbriqués sont transformés car _python est utilisé.
+        Les ternaires C-style sont convertis en Python (cond ? A : B -> A if cond else B).
+        Le curseur est avancé jusqu'après la '}' fermante.
+        """
+        start = len(self.out)
+        self._python(stop_at_brace=True)
+        self._expect("}")
+        expr = "".join(self.out[start:])
+        del self.out[start:]
+        self._emit(self._convert_ternary(expr))
+
     def _is_jsx_start(self) -> bool:
         if self.last not in _EXPRESSION_START:
             return False
@@ -499,8 +513,7 @@ class _Transformer:
                 if self._startswith("**"):
                     self._advance(2)
                 self._emit("**(")
-                self._python(stop_at_brace=True)
-                self._expect("}")
+                self._read_brace_expr()
                 self._emit("),")
                 continue
 
@@ -521,8 +534,7 @@ class _Transformer:
             elif value_start == "{":
                 self._advance()
                 self._emit(f"{name}=(")
-                self._python(stop_at_brace=True)
-                self._expect("}")
+                self._read_brace_expr()
                 self._emit("),")
             else:
                 raise self._error(f"invalid value for attribute {name!r}")
@@ -572,8 +584,7 @@ class _Transformer:
             if ch == "{":
                 self._advance()
                 self._emit("(")
-                self._python(stop_at_brace=True)
-                self._expect("}")
+                self._read_brace_expr()
                 self._emit("),")
                 continue
 
