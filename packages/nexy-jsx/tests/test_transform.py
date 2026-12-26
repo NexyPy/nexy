@@ -32,6 +32,8 @@ SINGLE_LINE_CASES = [
     ("x = <obj.method />", "x = obj.method()"),
     ("x = <obj.method count={n} />", "x = obj.method(count=(n),)"),
     ("x = <(Cond) />", "x = (Cond)()"),
+    ("x = <(cond ? A : B) />", "x = ((A if cond else B))()"),
+    ("x = <(cond ? (x ? y : z) : w) />", "x = (((y if x else z) if cond else w))()"),
     (
         "x = <View>{cond and <Text>hi</Text>}</View>",
         "x = View(children=[(cond and Text(children=['hi',])),])",

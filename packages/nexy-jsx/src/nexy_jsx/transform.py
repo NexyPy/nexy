@@ -231,12 +231,13 @@ class _Transformer:
             self._emit(self.source[self.i])
             self._advance()
 
-    def _read_paren_expr(self) -> None:
-        """Lit une expression entre parenthèses jusqu'à la ')' fermante.
+    def _read_paren_expr(self) -> str:
+        """Lit une expression entre parenthèses et la retourne en chaîne.
 
         Gère la profondeur des parenthèses imbriquées, les chaînes de
         caractères et les commentaires.
         """
+        buf: list[str] = []
         depth = 0
         while self.i < len(self.source):
             ch = self.source[self.i]
@@ -244,31 +245,140 @@ class _Transformer:
             if ch == "#":
                 end = self.source.find("\n", self.i)
                 end = len(self.source) if end == -1 else end
-                self._emit(self.source[self.i : end])
+                buf.append(self.source[self.i : end])
                 self._advance(end - self.i)
                 continue
 
             if ch in "'\"":
-                self._string()
-                self.last = "str"
+                quote = ch
+                buf.append(ch)
+                self._advance()
+                while self.i < len(self.source):
+                    c2 = self.source[self.i]
+                    buf.append(c2)
+                    self._advance()
+                    if c2 == "\\":
+                        if self.i < len(self.source):
+                            buf.append(self.source[self.i])
+                            self._advance()
+                        continue
+                    if c2 == quote:
+                        break
                 continue
 
             if ch == "(":
                 depth += 1
-                self._emit(ch)
+                buf.append(ch)
                 self._advance()
                 continue
 
             if ch == ")":
                 if depth == 0:
-                    return
+                    return "".join(buf)
                 depth -= 1
-                self._emit(ch)
+                buf.append(ch)
                 self._advance()
                 continue
 
-            self._emit(ch)
+            buf.append(ch)
             self._advance()
+
+        return "".join(buf)
+
+    def _convert_ternary(self, expr: str) -> str:
+        """Convertit un ternaire C-style ``cond ? A : B`` en Python ``A if cond else B``.
+
+        Gère les ternaires imbriqués et respecte les parenthèses, crochets,
+        accolades et chaînes de caractères.
+        """
+        expr = expr.strip()
+        # Enlever les parenthèses qui entourent toute l'expression
+        while True:
+            if not (expr.startswith("(") and expr.endswith(")")):
+                break
+            depth = 0
+            ok = True
+            for j, c in enumerate(expr):
+                if c == "(":
+                    depth += 1
+                elif c == ")":
+                    depth -= 1
+                    if depth == 0 and j != len(expr) - 1:
+                        ok = False
+                        break
+            if ok and depth == 0:
+                expr = expr[1:-1].strip()
+            else:
+                break
+
+        depth = 0
+        i = 0
+        while i < len(expr):
+            ch = expr[i]
+
+            # Sauter les chaînes de caractères
+            if ch in "'\"":
+                j = i + 1
+                while j < len(expr):
+                    if expr[j] == "\\":
+                        j += 2
+                        continue
+                    if expr[j] == ch:
+                        break
+                    j += 1
+                i = j + 1
+                continue
+
+            if ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                depth -= 1
+            elif ch == "?" and depth == 0:
+                # Trouver le ':' correspondant à ce '?'
+                q_depth = 1
+                colon_depth = 0
+                j = i + 1
+                colon_pos = -1
+                while j < len(expr):
+                    c2 = expr[j]
+                    if c2 in "'\"":
+                        k = j + 1
+                        while k < len(expr):
+                            if expr[k] == "\\":
+                                k += 2
+                                continue
+                            if expr[k] == c2:
+                                break
+                            k += 1
+                        j = k + 1
+                        continue
+                    if c2 in "([{":
+                        colon_depth += 1
+                    elif c2 in ")]}":
+                        colon_depth -= 1
+                    elif c2 == "?" and colon_depth == 0:
+                        q_depth += 1
+                    elif c2 == ":" and colon_depth == 0:
+                        q_depth -= 1
+                        if q_depth == 0:
+                            colon_pos = j
+                            break
+                    j += 1
+
+                if colon_pos == -1:
+                    return expr
+
+                cond = expr[:i]
+                true_branch = expr[i + 1 : colon_pos]
+                false_branch = expr[colon_pos + 1 :]
+                return (
+                    f"({self._convert_ternary(true_branch)}"
+                    f" if {self._convert_ternary(cond)}"
+                    f" else {self._convert_ternary(false_branch)})"
+                )
+            i += 1
+
+        return expr
 
     def _is_jsx_start(self) -> bool:
         if self.last not in _EXPRESSION_START:
@@ -317,8 +427,10 @@ class _Transformer:
         if self._peek() == "(":
             # Expression dynamique: <(cond ? A : B) />
             self._advance()
+            raw_expr = self._read_paren_expr()
+            expr = self._convert_ternary(raw_expr)
             self._emit("(")
-            self._read_paren_expr()
+            self._emit(expr)
             self._expect(")")
             self._skip_space()
             if self._peek() == "/":
