@@ -225,4 +225,4 @@ markers = [
 ]
 
 [tool.uv.workspace]
-members = ["packages/lume"]
+members = ["packages/kuma"]
