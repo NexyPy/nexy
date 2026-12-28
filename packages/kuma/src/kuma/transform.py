@@ -59,6 +59,23 @@ _EXPRESSION_START = frozenset(
         "raise",
         "for",
         "->",
+        "?",
+    }
+)
+
+# Mots-clés qui commencent une instruction Python (bloc avec indentation)
+_STATEMENT_KEYWORDS = frozenset(
+    {
+        "if",
+        "for",
+        "while",
+        "try",
+        "with",
+        "match",
+        "class",
+        "def",
+        "elif",
+        "else",
     }
 )
 
@@ -111,6 +128,8 @@ class _Transformer:
         self.i = 0
         self.out: list[str] = []
         self.last = ""
+        self._child_list_name: str | None = None
+        self._attributes_was_self_closing: bool = False
 
     # -- entry point ------------------------------------------------------
 
@@ -380,6 +399,71 @@ class _Transformer:
 
         return expr
 
+    def _scan_for_statements(self) -> bool:
+        """Scanne le contenu à partir de la position actuelle pour détecter
+        une instruction Python (if, for, elif, else, ...) dans des accolades {}.
+        Ne modifie pas durablement le curseur.
+        """
+        saved_i = self.i
+        depth = 0
+        while self.i < len(self.source):
+            ch = self.source[self.i]
+
+            if ch == "#":
+                end = self.source.find("\n", self.i)
+                end = len(self.source) if end == -1 else end
+                self._advance(end - self.i)
+                continue
+
+            if ch in "'\"":
+                quote = ch
+                self._advance()
+                while self.i < len(self.source):
+                    c2 = self.source[self.i]
+                    self._advance()
+                    if c2 == "\\":
+                        if self.i < len(self.source):
+                            self._advance()
+                        continue
+                    if c2 == quote:
+                        break
+                continue
+
+            if ch == "{":
+                depth += 1
+                if depth == 1:
+                    # Lire le contenu de cette accolade pour vérifier le mot-clé
+                    brace_start = self.i + 1
+                    brace_depth = 1
+                    j = self.i + 1
+                    while j < len(self.source):
+                        c2 = self.source[j]
+                        if c2 == "{":
+                            brace_depth += 1
+                        elif c2 == "}":
+                            brace_depth -= 1
+                            if brace_depth == 0:
+                                break
+                        j += 1
+                    brace_content = self.source[brace_start:j]
+                    first_word = (
+                        brace_content.strip().split()[0] if brace_content.strip().split() else ""
+                    )
+                    self.i = saved_i
+                    return first_word in _STATEMENT_KEYWORDS
+                self._advance()
+                continue
+
+            if ch == "}":
+                depth -= 1
+                self._advance()
+                continue
+
+            self._advance()
+
+        self.i = saved_i
+        return False
+
     def _read_brace_expr(self) -> None:
         """Lit le contenu d'une expression entre { } et émet son équivalent Python.
 
@@ -392,6 +476,9 @@ class _Transformer:
         self._expect("}")
         expr = "".join(self.out[start:])
         del self.out[start:]
+        # _python émet l'accolade ouvrante '{'; l'enlever pour le ternaire
+        if expr.startswith("{"):
+            expr = expr[1:]
         self._emit(self._convert_ternary(expr))
 
     def _is_jsx_start(self) -> bool:
@@ -427,14 +514,89 @@ class _Transformer:
 
     # -- JSX parsing --------------------------------------------------------
 
+    def _emit_children_content(self, *, closing: str | None, wrapper: str = "element") -> None:
+        """Émet le contenu des enfants (sans wrapper de fermeture).
+
+        Gère le texte, les expressions {expr}, les éléments JSX <.../>
+        et les instructions Python {if ...} / {for ...}.
+        Quand self._child_list_name est défini, les enfants sont ajoutés
+        avec .append() à cette liste.
+        """
+        if wrapper == "element":
+            if self._child_list_name is not None:
+                self._emit(f"children={self._child_list_name}")
+            else:
+                self._emit("children=[")
+        elif wrapper == "list":
+            self._emit("[")
+
+        while True:
+            if self.i >= len(self.source):
+                raise self._error("unterminated JSX element")
+            ch = self.source[self.i]
+
+            if ch == "<" and self._peek(1) == "/":
+                self._closing_tag(closing)
+                break
+            if ch == "<":
+                self._element()
+                if self._child_list_name is not None:
+                    # L'élément a déjà été émis avec .append() par _element
+                    pass
+                else:
+                    self._emit(",")
+                continue
+            if ch == "{":
+                self._advance()  # skip {
+                start = len(self.out)
+                self._read_brace_expr()
+                expr = "".join(self.out[start:])
+                del self.out[start:]
+
+                stripped = expr.strip()
+                first_word = stripped.split()[0] if stripped.split() else ""
+
+                if first_word in _STATEMENT_KEYWORDS:
+                    # Instruction Python
+                    self._emit(expr)
+                    self._emit("\n")
+                else:
+                    # Expression simple
+                    if self._child_list_name is not None:
+                        self._emit(f"{self._child_list_name}.append({expr})")
+                        self._emit("\n")
+                    else:
+                        self._emit(f"({expr}),")
+                continue
+
+            start = self.i
+            while self.i < len(self.source) and self.source[self.i] not in "<{":
+                self._advance()
+            raw = self.source[start : self.i]
+            if raw.strip():
+                cleaned = _clean_text(html.unescape(raw))
+                if cleaned:
+                    if self._child_list_name is not None:
+                        self._emit(f"{self._child_list_name}.append({cleaned!r})")
+                        self._emit("\n")
+                    else:
+                        self._emit(f"{cleaned!r},")
+                        self._emit("\n" * raw.count("\n"))
+                else:
+                    self._emit(raw)
+            else:
+                self._emit(raw)
+
+        # Fermer le wrapper
+        if (wrapper == "element" and self._child_list_name is None) or wrapper == "list":
+            self._emit("]")
+
     def _element(self) -> None:
         self._expect("<")
 
         if self._peek() == ">":
             self._advance()
-            self._emit("[")
-            self._children(closing=None)
-            self._emit("]")
+            self._emit_children_content(closing=None, wrapper="list")
             self.last = "]"
             return
 
@@ -455,26 +617,57 @@ class _Transformer:
                 return
             self._expect(">")
             self._emit(")(")
-            self._emit("children=[")
-            self._children(closing=None)
-            self._emit("])")
-            self.last = ")"
-            return
-
-        name = self._tag_name()
-        self._emit(name)
-        self._emit("(")
-        self.last = "("
-
-        if self._attributes():
+            self._emit_children_content(closing=None, wrapper="element")
             self._emit(")")
             self.last = ")"
             return
 
-        self._emit("children=[")
-        self._children(closing=name)
-        self._emit("])")
+        name = self._tag_name()
+
+        # Lire et capturer les attributs (ils sont avant >, donc avant les enfants)
+        attrs_start = len(self.out)
+        self._attributes()
+        attrs_emitted = "".join(self.out[attrs_start:])
+        del self.out[attrs_start:]
+
+        # Pré-scan pour détecter les instructions Python dans les enfants
+        saved_child_list_name = self._child_list_name
+        saved_attrs_was_self_closing = self._attributes_was_self_closing
+        if self._child_list_name is None and self._scan_for_statements():
+            self._child_list_name = "_kuma_children"
+            # Émettre l'initialisation de la liste avant le composant
+            self._emit(f"{self._child_list_name} = []\n")
+            # Émettre le contenu des enfants (instructions) avant le composant
+            self._emit_children_content(closing=name)
+
+        if self._child_list_name is not None:
+            self._emit(f"{self._child_list_name}.append(")
+
+        self._emit(name)
+        self._emit("(")
+        self.last = "("
+
+        self._emit(attrs_emitted)
+
+        if self._attributes_was_self_closing:
+            self._emit(")")
+            self.last = ")"
+            if self._child_list_name is not None:
+                self._emit(")")
+            self._child_list_name = saved_child_list_name
+            return
+
+        # Pas d'auto-fermeture: _emit_children_content émet le wrapper complet
+        self._emit_children_content(closing=name, wrapper="element")
+        self._emit(")")
+
+        if self._child_list_name is not None:
+            self._emit(")")
         self.last = ")"
+
+        # Restaurer _child_list_name et _attributes_was_self_closing pour l'appel parent
+        self._child_list_name = saved_child_list_name
+        self._attributes_was_self_closing = saved_attrs_was_self_closing
 
     def _tag_name(self) -> str:
         match = _TAG_NAME_RE.match(self.source, self.i)
@@ -493,8 +686,9 @@ class _Transformer:
         self._advance(len(name))
         return name.replace(":", "_")
 
-    def _attributes(self) -> bool:
-        """Parse attributes; return True when the tag is self-closing."""
+    def _attributes(self) -> None:
+        """Parse attributes. Sets self._attributes_was_self_closing."""
+        self._attributes_was_self_closing = False
         while True:
             self._skip_space()
             ch = self._peek()
@@ -503,10 +697,12 @@ class _Transformer:
                 raise self._error("unterminated JSX tag")
             if ch == "/" and self._peek(1) == ">":
                 self._advance(2)
-                return True
+                self._attributes_was_self_closing = True
+                return
             if ch == ">":
                 self._advance()
-                return False
+                self._attributes_was_self_closing = False
+                return
 
             if ch == "{":
                 self._advance()
@@ -567,38 +763,6 @@ class _Transformer:
         value = self.source[start : self.i]
         self._advance()
         return value
-
-    def _children(self, *, closing: str | None) -> None:
-        while True:
-            if self.i >= len(self.source):
-                raise self._error("unterminated JSX element")
-            ch = self.source[self.i]
-
-            if ch == "<" and self._peek(1) == "/":
-                self._closing_tag(closing)
-                return
-            if ch == "<":
-                self._element()
-                self._emit(",")
-                continue
-            if ch == "{":
-                self._advance()
-                self._emit("(")
-                self._read_brace_expr()
-                self._emit("),")
-                continue
-
-            start = self.i
-            while self.i < len(self.source) and self.source[self.i] not in "<{":
-                self._advance()
-            raw = self.source[start : self.i]
-            if raw.strip():
-                cleaned = _clean_text(html.unescape(raw))
-                if cleaned:
-                    self._emit(f"{cleaned!r},")
-                self._emit("\n" * raw.count("\n"))
-            else:
-                self._emit(raw)
 
     def _closing_tag(self, expected: str | None) -> None:
         self._expect("<")
