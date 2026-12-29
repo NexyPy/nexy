@@ -36,9 +36,6 @@ SINGLE_LINE_CASES = [
     ("x = <Text>\ta\t</Text>", "x = Text(children=[' a ',])"),
     ("x = <Text>{a}{b}</Text>", "x = Text(children=[(a),(b),])"),
     ("def f():\n    return <View />", "def f():\n    return View()"),
-    ("x = <ns:View />", "x = ns_View()"),
-    ('x = <ns:View title="hi" />', "x = ns_View(title='hi',)"),
-    ('x = <View xlink:href="url" />', "x = View(xlink_href='url',)"),
     ("x = <this.View />", "x = this.View()"),
     ('x = <this.View title="hi" />', "x = this.View(title='hi',)"),
     ("x = <obj.method />", "x = obj.method()"),
@@ -88,8 +85,14 @@ def test_multiline_text_is_cleaned() -> None:
     compile(result, "<test>", "exec")
 
 
-def test_lowercase_tag_is_not_transformed() -> None:
-    assert transform("x = <view />") == "x = <view />"
+def test_lowercase_identifier_tag_is_transformed() -> None:
+    # Component names follow Python identifier rules.
+    assert transform("x = <view />") == "x = view()"
+    assert transform("x = <button />") == "x = button()"
+
+
+def test_invalid_python_tag_names_are_not_transformed() -> None:
+    assert transform("x = <my-component />") == "x = <my-component />"
 
 
 @pytest.mark.parametrize(
@@ -107,17 +110,11 @@ def test_errors(source: str) -> None:
         transform(source, "example.py")
 
 
-def test_namespace_local_part_must_be_capitalized() -> None:
-    with pytest.raises(TransformError, match=r"example\.py:1:\d+"):
-        transform("x = <ns:view />", "example.py")
-
-
-def test_namespace_round_trip() -> None:
-    source = "x = <ns:View><ns:Text>Hi</ns:Text></ns:View>"
-    expected = "x = ns_View(children=[ns_Text(children=['Hi',]),])"
-    result = transform(source)
-    assert result == expected
-    compile(result, "<test>", "exec")
+def test_non_python_names_are_not_supported() -> None:
+    # Noms non-Python (namespace/hyphen) ne sont pas transformés.
+    assert transform("x = <ns:View />") == "x = <ns:View />"
+    # Les attributs non-identifiants Python restent supportés via **{...}
+    assert transform('x = <View aria-label="close" />') == "x = View(**{'aria-label': 'close'},)"
 
 
 def test_dynamic_expression_with_children() -> None:

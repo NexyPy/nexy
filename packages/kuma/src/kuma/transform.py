@@ -129,7 +129,9 @@ class _Transformer:
         self.out: list[str] = []
         self.last = ""
         self._child_list_name: str | None = None
+        self._child_list_counter: int = 0
         self._attributes_was_self_closing: bool = False
+        self._stmt_indent: str = ""
 
     # -- entry point ------------------------------------------------------
 
@@ -482,45 +484,82 @@ class _Transformer:
         self._emit(self._convert_ternary(expr))
 
     def _is_jsx_start(self) -> bool:
-        if self.last not in _EXPRESSION_START:
-            return False
         nxt = self._peek(1)
-        if nxt == ">":
-            return True
-        if nxt == "(":
-            # Expression dynamique: <(cond ? A : B) />
-            return True
-        if nxt.isalpha() and nxt.isupper():
-            return True
-        # Espace de noms XML: <ns:View> où le préfixe peut être minuscule.
-        # On accepte si un ":" suivi d'une lettre apparaît plus loin;
-        # _tag_name vérifiera que la partie locale est capitalisée.
-        if nxt.isalpha():
-            j = 2
-            while self.i + j < len(self.source):
-                ch = self.source[self.i + j]
-                if ch == ":":
-                    next_ch = self._peek(j + 1)
-                    return next_ch.isalpha()
-                if ch == ".":
-                    # Accès membre: <this.View />, <obj.method />,
-                    # <this.props.component />
-                    next_ch = self._peek(j + 1)
-                    return next_ch.isalpha()
-                if not (ch.isalnum() or ch in "_-"):
-                    break
+        is_tag = False
+        end = None
+
+        if nxt in {">", "("}:
+            is_tag = True
+            end = self.i + 2
+        elif nxt.isalpha() or nxt == "_":
+            j = 1
+            while self.i + j < len(self.source) and (
+                self.source[self.i + j].isalnum() or self.source[self.i + j] in "_"
+            ):
                 j += 1
+            # member access: this.View / obj.method
+            k = j
+            while self.i + k < len(self.source) and self.source[self.i + k] == ".":
+                k += 1
+                if self.i + k >= len(self.source) or not (
+                    self.source[self.i + k].isalpha() or self.source[self.i + k] == "_"
+                ):
+                    k = j
+                    break
+                while self.i + k < len(self.source) and (
+                    self.source[self.i + k].isalnum() or self.source[self.i + k] in "_"
+                ):
+                    k += 1
+                j = k
+            end = self.i + j
+            # Doit ressembler à une balise: <name ...> / <name/> / <name>
+            if end < len(self.source) and self.source[end] in " \t\r\n/>":
+                name = self.source[self.i + 1 : end]
+                # Noms Python uniquement: identifiant ou accès membre (a.b.c)
+                if "." in name:
+                    is_tag = all(p.isidentifier() for p in name.split("."))
+                else:
+                    is_tag = name.isidentifier()
+            else:
+                is_tag = False
+
+        if not is_tag:
+            return False
+
+        if self.last in _EXPRESSION_START:
+            return True
+
+        # En position d'instruction (début de ligne indentée), autoriser
+        # un élément JSX même après ')', ']', '}', nom, etc.
+        line_start = self.source.rfind("\n", 0, self.i) + 1
+        prefix = self.source[line_start : self.i]
+        if prefix.strip() == "":
+            return (
+                self.last in {")", "]", "}", '"', "'", ":", "\n", ""}
+                or self.last.isalnum()
+                or self.last == "_"
+            )
         return False
 
     # -- JSX parsing --------------------------------------------------------
 
+    def _line_indent(self) -> str:
+        joined = "".join(self.out)
+        line_start = joined.rfind("\n") + 1
+        prefix = joined[line_start:]
+        return prefix[: len(prefix) - len(prefix.lstrip(" \t"))]
+
     def _emit_children_content(self, *, closing: str | None, wrapper: str = "element") -> None:
-        """Émet le contenu des enfants (sans wrapper de fermeture).
+        """Émet le contenu des enfants.
 
         Gère le texte, les expressions {expr}, les éléments JSX <.../>
         et les instructions Python {if ...} / {for ...}.
         Quand self._child_list_name est défini, les enfants sont ajoutés
         avec .append() à cette liste.
+        wrapper:
+          - "element": émet children=[...] (ou children=_kuma_children)
+          - "list": émet [...]
+          - "statements": n'émet pas de wrapper (mode hoist)
         """
         if wrapper == "element":
             if self._child_list_name is not None:
@@ -548,25 +587,27 @@ class _Transformer:
                 continue
             if ch == "{":
                 self._advance()  # skip {
+                # Détecter une instruction Python (if/for/elif/else/while/...)
+                save = self.i
+                self._skip_space()
+                word_match = re.match(r"[A-Za-z_][A-Za-z0-9_]*", self.source[self.i :])
+                keyword = word_match.group(0) if word_match else ""
+                self.i = save
+
+                if keyword in _STATEMENT_KEYWORDS:
+                    self._emit_statement_block()
+                    continue
+
                 start = len(self.out)
                 self._read_brace_expr()
                 expr = "".join(self.out[start:])
                 del self.out[start:]
 
-                stripped = expr.strip()
-                first_word = stripped.split()[0] if stripped.split() else ""
-
-                if first_word in _STATEMENT_KEYWORDS:
-                    # Instruction Python
-                    self._emit(expr)
+                if self._child_list_name is not None:
+                    self._emit(f"{self._child_list_name}.append({expr})")
                     self._emit("\n")
                 else:
-                    # Expression simple
-                    if self._child_list_name is not None:
-                        self._emit(f"{self._child_list_name}.append({expr})")
-                        self._emit("\n")
-                    else:
-                        self._emit(f"({expr}),")
+                    self._emit(f"({expr}),")
                 continue
 
             start = self.i
@@ -582,14 +623,225 @@ class _Transformer:
                     else:
                         self._emit(f"{cleaned!r},")
                         self._emit("\n" * raw.count("\n"))
-                else:
+                elif self._child_list_name is None:
                     self._emit(raw)
-            else:
+            elif self._child_list_name is None:
                 self._emit(raw)
 
         # Fermer le wrapper
         if (wrapper == "element" and self._child_list_name is None) or wrapper == "list":
             self._emit("]")
+
+    def _emit_statement_block(self) -> None:
+        """Émet un bloc d'instruction Python contenu dans { ... }.
+
+        Supporte les formes Python réelles:
+            {if cond:
+                <A />
+            elif other:
+                <B />
+            else:
+                <C />
+            }
+            {for x in xs:
+                <Item />
+            }
+
+        Le corps peut contenir des éléments JSX, des expressions {expr}
+        et des instructions imbriquées.
+        """
+        base_indent = self._stmt_indent or self._line_indent()
+        clause_continuations = {"elif", "else", "except", "finally", "case"}
+
+        joined = "".join(self.out)
+        if joined and not joined.endswith("\n"):
+            self._emit("\n")
+
+        def _emit_header() -> None:
+            # Lit "if cond:" / "for x in xs:" / "elif ...:" / "else:" / etc.
+            while self.i < len(self.source) and self.source[self.i] != ":":
+                if self.source[self.i] == "}":
+                    raise self._error("expected ':' in Python statement block")
+                self._emit(self.source[self.i])
+                self._advance()
+            if self.i >= len(self.source):
+                raise self._error("unterminated Python statement block")
+            self._emit(":")
+            self._advance()
+            self._emit("\n")
+            # Consommer espaces/newline juste après ':'
+            while self.i < len(self.source) and self.source[self.i] in " \t":
+                self._advance()
+            if self.i < len(self.source) and self.source[self.i] == "\r":
+                self._advance()
+            if self.i < len(self.source) and self.source[self.i] == "\n":
+                self._advance()
+
+        self._emit(base_indent)
+        _emit_header()
+
+        clause_has_body = False
+        at_line_start = True
+        saved_stmt_indent = self._stmt_indent
+        self._stmt_indent = base_indent
+        source_base_indent: str | None = None
+
+        while True:
+            if self.i >= len(self.source):
+                raise self._error("unterminated Python statement block")
+            ch = self.source[self.i]
+
+            if ch == "}":
+                self._advance()
+                break
+
+            if ch == "\r":
+                self._advance()
+                continue
+            if ch == "\n":
+                self._emit("\n")
+                self._advance()
+                at_line_start = True
+                continue
+
+            if at_line_start and ch in " \t":
+                j = self.i
+                while j < len(self.source) and self.source[j] in " \t":
+                    j += 1
+                if j < len(self.source) and self.source[j] in "\n\r":
+                    self.i = j
+                    continue
+                if j < len(self.source) and self.source[j] == "}":
+                    self.i = j + 1
+                    break
+
+                src_indent = self.source[self.i : j]
+                word_match = re.match(r"[A-Za-z_][A-Za-z0-9_]*", self.source[j:])
+                keyword = word_match.group(0) if word_match else ""
+
+                # Continuation de clause du bloc courant (elif/else/...).
+                # Elle est au niveau du header (moins indentée que le corps),
+                # pas au niveau d'un if/for imbriqué dans le corps.
+                is_clause = keyword in clause_continuations and (
+                    source_base_indent is None or len(src_indent) < len(source_base_indent)
+                )
+                if is_clause:
+                    if not clause_has_body:
+                        self._emit(f"{base_indent}    pass\n")
+                    self._emit(base_indent)
+                    self.i = j
+                    _emit_header()
+                    clause_has_body = False
+                    at_line_start = True
+                    source_base_indent = None
+                    continue
+
+                if source_base_indent is None:
+                    source_base_indent = src_indent
+                rel = (
+                    src_indent[len(source_base_indent) :]
+                    if src_indent.startswith(source_base_indent)
+                    else ""
+                )
+                self._emit(base_indent + "    " + rel)
+                self.i = j
+                at_line_start = False
+                ch = self.source[self.i] if self.i < len(self.source) else ""
+            elif at_line_start:
+                if ch == "}":
+                    self._advance()
+                    break
+                word_match = re.match(r"[A-Za-z_][A-Za-z0-9_]*", self.source[self.i :])
+                keyword = word_match.group(0) if word_match else ""
+                # Continuation sans indentation (ex: "elif" au même niveau que "if")
+                if keyword in clause_continuations and (
+                    source_base_indent is None or len(source_base_indent) > 0
+                ):
+                    if not clause_has_body:
+                        self._emit(f"{base_indent}    pass\n")
+                    self._emit(base_indent)
+                    _emit_header()
+                    clause_has_body = False
+                    at_line_start = True
+                    source_base_indent = None
+                    continue
+                # Corps inline (pas de retour à la ligne après ':')
+                self._emit(base_indent + "    ")
+                at_line_start = False
+
+            if ch == "":
+                break
+
+            if ch == "<" and self._is_jsx_start():
+                self._element()
+                clause_has_body = True
+                while self.i < len(self.source) and self.source[self.i] in " \t":
+                    self._advance()
+                if self.i < len(self.source) and self.source[self.i] == "\r":
+                    self._advance()
+                if self.i < len(self.source) and self.source[self.i] == "\n":
+                    self._emit("\n")
+                    self._advance()
+                    at_line_start = True
+                else:
+                    self._emit("\n")
+                    at_line_start = True
+                continue
+
+            if ch == "{":
+                self._advance()
+                save = self.i
+                self._skip_space()
+                word_match = re.match(r"[A-Za-z_][A-Za-z0-9_]*", self.source[self.i :])
+                keyword = word_match.group(0) if word_match else ""
+                self.i = save
+                if keyword in _STATEMENT_KEYWORDS:
+                    self._emit_statement_block()
+                    clause_has_body = True
+                    at_line_start = True
+                    continue
+                start = len(self.out)
+                self._read_brace_expr()
+                expr = "".join(self.out[start:])
+                del self.out[start:]
+                if self._child_list_name is not None:
+                    self._emit(f"{self._child_list_name}.append({expr})")
+                else:
+                    self._emit(f"({expr})")
+                clause_has_body = True
+                while self.i < len(self.source) and self.source[self.i] in " \t":
+                    self._advance()
+                if self.i < len(self.source) and self.source[self.i] == "\r":
+                    self._advance()
+                if self.i < len(self.source) and self.source[self.i] == "\n":
+                    self._emit("\n")
+                    self._advance()
+                    at_line_start = True
+                else:
+                    self._emit("\n")
+                    at_line_start = True
+                continue
+
+            # Code python brut jusqu'à fin de ligne ou { < }
+            while self.i < len(self.source) and self.source[self.i] not in "\n\r{}<":
+                self._emit(self.source[self.i])
+                self._advance()
+            clause_has_body = True
+            if self.i < len(self.source) and self.source[self.i] == "\r":
+                self._advance()
+            if self.i < len(self.source) and self.source[self.i] == "\n":
+                self._emit("\n")
+                self._advance()
+                at_line_start = True
+            elif self.i < len(self.source) and self.source[self.i] in "{<":
+                at_line_start = False
+            else:
+                self._emit("\n")
+                at_line_start = True
+
+        self._stmt_indent = saved_stmt_indent
+        if not clause_has_body:
+            self._emit(f"{base_indent}    pass\n")
 
     def _element(self) -> None:
         self._expect("<")
@@ -633,12 +885,79 @@ class _Transformer:
         # Pré-scan pour détecter les instructions Python dans les enfants
         saved_child_list_name = self._child_list_name
         saved_attrs_was_self_closing = self._attributes_was_self_closing
-        if self._child_list_name is None and self._scan_for_statements():
-            self._child_list_name = "_kuma_children"
-            # Émettre l'initialisation de la liste avant le composant
-            self._emit(f"{self._child_list_name} = []\n")
-            # Émettre le contenu des enfants (instructions) avant le composant
-            self._emit_children_content(closing=name)
+        needs_hoist = self._scan_for_statements()
+        if needs_hoist:
+            child_list_name = f"_kuma_children_{self._child_list_counter}"
+            self._child_list_counter += 1
+            outer_list_name = saved_child_list_name
+
+            joined = "".join(self.out)
+            line_start = joined.rfind("\n") + 1
+            line_prefix = joined[line_start:]
+            indent = line_prefix[: len(line_prefix) - len(line_prefix.lstrip(" \t"))]
+            expr_prefix = line_prefix[len(indent) :]
+
+            # Imbriqué: déjà en mode collecte d'enfants (statements).
+            # On hoiste sur place, sans déplacer le préfixe d'expression.
+            nested_in_statement = outer_list_name is not None
+
+            def _emit_indented(text: str, base_indent: str) -> None:
+                for line in text.splitlines(keepends=True):
+                    if not line.strip():
+                        self._emit(line)
+                        continue
+                    if line.startswith(base_indent):
+                        self._emit(line)
+                    else:
+                        self._emit(base_indent + line.lstrip(" \t"))
+
+            if nested_in_statement:
+                base_indent = self._stmt_indent or indent
+                # Si une indentation de ligne a déjà été émise, repartir proprement.
+                if expr_prefix == "" or expr_prefix.strip() == "":
+                    self.out[:] = [joined[:line_start]]
+                else:
+                    self._emit("\n")
+            else:
+                base_indent = indent
+                self.out[:] = [joined[:line_start]]
+
+            self._child_list_name = child_list_name
+            saved_stmt_indent = self._stmt_indent
+            self._stmt_indent = base_indent
+            _emit_indented(f"{child_list_name} = []\n", base_indent)
+            before = len(self.out)
+            self._emit_children_content(closing=name, wrapper="statements")
+            block = "".join(self.out[before:])
+            del self.out[before:]
+            _emit_indented(block, base_indent)
+            self._stmt_indent = saved_stmt_indent
+
+            if not nested_in_statement:
+                self._emit(line_prefix)
+
+            # Construire l'expression du composant
+            self._child_list_name = outer_list_name
+            if nested_in_statement and outer_list_name is not None:
+                self._emit(f"{base_indent}{outer_list_name}.append(")
+
+            self._emit(name)
+            self._emit("(")
+            self.last = "("
+            self._emit(attrs_emitted)
+            if saved_attrs_was_self_closing:
+                self._emit(")")
+            else:
+                self._emit(f"children={child_list_name})")
+            if nested_in_statement and outer_list_name is not None:
+                self._emit(")")
+            if nested_in_statement:
+                self._emit("\n")
+            self.last = ")"
+
+            self._child_list_name = saved_child_list_name
+            self._attributes_was_self_closing = saved_attrs_was_self_closing
+            return
 
         if self._child_list_name is not None:
             self._emit(f"{self._child_list_name}.append(")
@@ -655,9 +974,10 @@ class _Transformer:
             if self._child_list_name is not None:
                 self._emit(")")
             self._child_list_name = saved_child_list_name
+            self._attributes_was_self_closing = saved_attrs_was_self_closing
             return
 
-        # Pas d'auto-fermeture: _emit_children_content émet le wrapper complet
+        # Pas d'auto-fermeture
         self._emit_children_content(closing=name, wrapper="element")
         self._emit(")")
 
@@ -665,7 +985,7 @@ class _Transformer:
             self._emit(")")
         self.last = ")"
 
-        # Restaurer _child_list_name et _attributes_was_self_closing pour l'appel parent
+        # Restaurer l'état
         self._child_list_name = saved_child_list_name
         self._attributes_was_self_closing = saved_attrs_was_self_closing
 
@@ -675,14 +995,18 @@ class _Transformer:
             raise self._error("expected a JSX tag name")
         name = match.group(0)
         if ":" in name:
-            prefix, _, local = name.partition(":")
-            if not local[0].isupper():
-                raise self._error("JSX tag names must be capitalized")
+            parts = name.split(":")
+            if len(parts) != 2:
+                raise self._error("invalid JSX tag name")
+            prefix, local = parts
+            if not prefix.isidentifier() or not local.isidentifier():
+                raise self._error("JSX tag names must be valid Python identifiers")
         elif "." in name:
-            # Accès membre: this.View, obj.method, this.props.component
-            pass
-        elif not name[0].isupper():
-            raise self._error("JSX tag names must be capitalized")
+            parts = name.split(".")
+            if not all(part.isidentifier() for part in parts):
+                raise self._error("JSX tag names must be valid Python identifiers")
+        elif not name.isidentifier():
+            raise self._error("JSX tag names must be valid Python identifiers")
         self._advance(len(name))
         return name.replace(":", "_")
 
