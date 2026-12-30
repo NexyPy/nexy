@@ -22,7 +22,11 @@ untouched.
 from __future__ import annotations
 
 import html
+import keyword
 import re
+from pathlib import Path
+
+from kuma.imports import rewrite_import_statement
 
 __all__ = ["TransformError", "transform"]
 
@@ -80,9 +84,16 @@ _STATEMENT_KEYWORDS = frozenset(
 )
 
 
-def transform(source: str, filename: str = "<unknown>") -> str:
-    """Rewrite every JSX element in *source* as Python calls."""
-    return _Transformer(source, filename).run()
+def transform(
+    source: str,
+    filename: str = "<unknown>",
+    *,
+    root: str | Path | None = None,
+    aliases: dict[str, str] | None = None,
+) -> str:
+    """Rewrite every JSX element and string-path import in *source*."""
+    resolved_root = Path(root or Path.cwd()).resolve()
+    return _Transformer(source, filename, resolved_root, aliases or {}).run()
 
 
 def _clean_text(text: str) -> str:
@@ -122,9 +133,11 @@ def _clean_text(text: str) -> str:
 class _Transformer:
     """Character-level scanner that rewrites JSX in place."""
 
-    def __init__(self, source: str, filename: str) -> None:
+    def __init__(self, source: str, filename: str, root: Path, aliases: dict[str, str]) -> None:
         self.source = source
         self.filename = filename
+        self.root = root
+        self.aliases = aliases
         self.i = 0
         self.out: list[str] = []
         self.last = ""
@@ -132,6 +145,7 @@ class _Transformer:
         self._child_list_counter: int = 0
         self._attributes_was_self_closing: bool = False
         self._stmt_indent: str = ""
+        self._import_helper_emitted = False
 
     # -- entry point ------------------------------------------------------
 
@@ -170,6 +184,27 @@ class _Transformer:
 
     # -- Python scanning ---------------------------------------------------
 
+    def _try_import(self) -> bool:
+        line_start = self.source.rfind("\n", 0, self.i) + 1
+        if self.source[line_start : self.i].strip():
+            return False
+        try:
+            rewritten = rewrite_import_statement(
+                self.source[self.i :], self.filename, self.root, self.aliases
+            )
+        except ValueError as exc:
+            raise self._error(str(exc)) from exc
+        if rewritten is None:
+            return False
+        replacement, length = rewritten
+        if "_kuma_import(" in replacement and not self._import_helper_emitted:
+            replacement = "from kuma.assets import import_asset as _kuma_import; " + replacement
+            self._import_helper_emitted = True
+        self._emit(replacement)
+        self._advance(length)
+        self.last = "\n" if replacement.endswith("\n") else ";"
+        return True
+
     def _python(self, *, stop_at_brace: bool) -> None:
         depth = 0
         while self.i < len(self.source):
@@ -177,6 +212,9 @@ class _Transformer:
 
             if stop_at_brace and ch == "}" and depth == 0:
                 return
+
+            if ch.isalpha() and self._try_import():
+                continue
 
             if ch == "#":
                 end = self.source.find("\n", self.i)
@@ -401,14 +439,18 @@ class _Transformer:
 
         return expr
 
-    def _scan_for_statements(self) -> bool:
-        """Scanne le contenu à partir de la position actuelle pour détecter
-        une instruction Python (if, for, elif, else, ...) dans des accolades {}.
-        Ne modifie pas durablement le curseur.
-        """
+    def _scan_for_statements(self, closing: str | None) -> bool:
+        """Scan children for a Python statement block inside { ... }."""
         saved_i = self.i
-        depth = 0
         while self.i < len(self.source):
+            if self._startswith("</"):
+                if closing is None:
+                    if self._startswith("</>"):
+                        break
+                elif self._startswith(f"</{closing}") and self._peek(len(closing) + 2) in (
+                    " \t\r\n>"
+                ):
+                    break
             ch = self.source[self.i]
 
             if ch == "#":
@@ -432,33 +474,25 @@ class _Transformer:
                 continue
 
             if ch == "{":
-                depth += 1
-                if depth == 1:
-                    # Lire le contenu de cette accolade pour vérifier le mot-clé
-                    brace_start = self.i + 1
-                    brace_depth = 1
-                    j = self.i + 1
-                    while j < len(self.source):
-                        c2 = self.source[j]
-                        if c2 == "{":
-                            brace_depth += 1
-                        elif c2 == "}":
-                            brace_depth -= 1
-                            if brace_depth == 0:
-                                break
-                        j += 1
-                    brace_content = self.source[brace_start:j]
-                    first_word = (
-                        brace_content.strip().split()[0] if brace_content.strip().split() else ""
-                    )
+                brace_start = self.i + 1
+                brace_depth = 1
+                j = self.i + 1
+                while j < len(self.source):
+                    c2 = self.source[j]
+                    if c2 == "{":
+                        brace_depth += 1
+                    elif c2 == "}":
+                        brace_depth -= 1
+                        if brace_depth == 0:
+                            break
+                    j += 1
+                brace_content = self.source[brace_start:j]
+                words = brace_content.strip().split()
+                first_word = words[0] if words else ""
+                if first_word in _STATEMENT_KEYWORDS:
                     self.i = saved_i
-                    return first_word in _STATEMENT_KEYWORDS
-                self._advance()
-                continue
-
-            if ch == "}":
-                depth -= 1
-                self._advance()
+                    return True
+                self.i = j + 1
                 continue
 
             self._advance()
@@ -848,7 +882,10 @@ class _Transformer:
 
         if self._peek() == ">":
             self._advance()
+            saved = self._child_list_name
+            self._child_list_name = None
             self._emit_children_content(closing=None, wrapper="list")
+            self._child_list_name = saved
             self.last = "]"
             return
 
@@ -869,7 +906,10 @@ class _Transformer:
                 return
             self._expect(">")
             self._emit(")(")
+            saved = self._child_list_name
+            self._child_list_name = None
             self._emit_children_content(closing=None, wrapper="element")
+            self._child_list_name = saved
             self._emit(")")
             self.last = ")"
             return
@@ -885,7 +925,7 @@ class _Transformer:
         # Pré-scan pour détecter les instructions Python dans les enfants
         saved_child_list_name = self._child_list_name
         saved_attrs_was_self_closing = self._attributes_was_self_closing
-        needs_hoist = self._scan_for_statements()
+        needs_hoist = not self._attributes_was_self_closing and self._scan_for_statements(name)
         if needs_hoist:
             child_list_name = f"_kuma_children_{self._child_list_counter}"
             self._child_list_counter += 1
@@ -895,7 +935,6 @@ class _Transformer:
             line_start = joined.rfind("\n") + 1
             line_prefix = joined[line_start:]
             indent = line_prefix[: len(line_prefix) - len(line_prefix.lstrip(" \t"))]
-            expr_prefix = line_prefix[len(indent) :]
 
             # Imbriqué: déjà en mode collecte d'enfants (statements).
             # On hoiste sur place, sans déplacer le préfixe d'expression.
@@ -911,16 +950,8 @@ class _Transformer:
                     else:
                         self._emit(base_indent + line.lstrip(" \t"))
 
-            if nested_in_statement:
-                base_indent = self._stmt_indent or indent
-                # Si une indentation de ligne a déjà été émise, repartir proprement.
-                if expr_prefix == "" or expr_prefix.strip() == "":
-                    self.out[:] = [joined[:line_start]]
-                else:
-                    self._emit("\n")
-            else:
-                base_indent = indent
-                self.out[:] = [joined[:line_start]]
+            base_indent = indent
+            self.out[:] = [joined[:line_start]]
 
             self._child_list_name = child_list_name
             saved_stmt_indent = self._stmt_indent
@@ -978,10 +1009,11 @@ class _Transformer:
             return
 
         # Pas d'auto-fermeture
+        self._child_list_name = None
         self._emit_children_content(closing=name, wrapper="element")
         self._emit(")")
 
-        if self._child_list_name is not None:
+        if saved_child_list_name is not None:
             self._emit(")")
         self.last = ")"
 
@@ -1041,7 +1073,7 @@ class _Transformer:
             self._skip_space()
 
             if self._peek() != "=":
-                self._emit(f"{name}=True,")
+                self._emit_property(name, "True")
                 continue
 
             self._advance()
@@ -1053,9 +1085,11 @@ class _Transformer:
                 self._emit_property(name, repr(html.unescape(value)))
             elif value_start == "{":
                 self._advance()
-                self._emit(f"{name}=(")
+                start = len(self.out)
                 self._read_brace_expr()
-                self._emit("),")
+                expr = "".join(self.out[start:])
+                del self.out[start:]
+                self._emit_property(name, f"({expr})")
             else:
                 raise self._error(f"invalid value for attribute {name!r}")
 
@@ -1071,7 +1105,7 @@ class _Transformer:
         return self.source[start : self.i].replace(":", "_")
 
     def _emit_property(self, name: str, code: str) -> None:
-        if name.isidentifier():
+        if name.isidentifier() and not keyword.iskeyword(name):
             self._emit(f"{name}={code},")
         else:
             self._emit(f"**{{{name!r}: {code}}},")
