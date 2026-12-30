@@ -183,6 +183,41 @@ def test_statement_block_child_with_own_text_children() -> None:
     compile(result, "<test>", "exec")
 
 
+def test_try_except_statement_block_hoists() -> None:
+    source = "x = <View>{try:\n    <A />\nexcept ValueError:\n    <B />\n}</View>"
+    namespace: dict[str, object] = {
+        "View": lambda **p: ("View", p),
+        "A": lambda **_p: "a",
+        "B": lambda **_p: "b",
+    }
+    exec(transform(source), namespace)
+    assert namespace["x"] == ("View", {"children": ["a"]})
+
+
+def test_hoisted_children_keep_indentation_with_nested_hoist() -> None:
+    source = (
+        "def App(cond, items):\n"
+        "    return <View>\n"
+        "        <Header />\n"
+        "        {if cond:\n"
+        "            <View>{for item in items:\n"
+        "                <Cell v={item} />\n"
+        "            }</View>\n"
+        "        }\n"
+        "    </View>\n"
+    )
+    namespace: dict[str, object] = {
+        "View": lambda **props: ("View", props),
+        "Header": lambda **_props: "header",
+        "Cell": lambda **props: ("Cell", props),
+    }
+    exec(transform(source), namespace)
+    assert namespace["App"](True, [1]) == (
+        "View",
+        {"children": ["header", ("View", {"children": [("Cell", {"v": 1})]})]},
+    )
+
+
 def test_nested_hoisted_element_inside_statement_block() -> None:
     source = (
         "def App(cond, items):\n"

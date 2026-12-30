@@ -14,9 +14,10 @@ becomes::
         Text(children=["Hello ", name]),
     ])
 
-Tags are rewritten in place, so line numbers are preserved and tracebacks
-point at the original file. Text inside f-strings and string literals is left
-untouched.
+Simple tags are rewritten in place, so their line numbers are preserved.
+Hoisting a Python statement block inserts and merges lines, so tracebacks
+after such a block can be offset from the original file. Text inside
+f-strings and string literals is left untouched.
 """
 
 from __future__ import annotations
@@ -164,6 +165,15 @@ class _Transformer:
 
     def _emit(self, text: str) -> None:
         self.out.append(text)
+
+    def _out_position(self) -> int:
+        return len("".join(self.out))
+
+    def _take_out_since(self, position: int) -> str:
+        """Return emitted text after *position* and reset the buffer to its prefix."""
+        joined = "".join(self.out)
+        self.out[:] = [joined[:position]]
+        return joined[position:]
 
     def _advance(self, count: int = 1) -> None:
         self.i += count
@@ -486,10 +496,9 @@ class _Transformer:
                         if brace_depth == 0:
                             break
                     j += 1
-                brace_content = self.source[brace_start:j]
-                words = brace_content.strip().split()
-                first_word = words[0] if words else ""
-                if first_word in _STATEMENT_KEYWORDS:
+                brace_content = self.source[brace_start:j].lstrip()
+                match = re.match(r"[A-Za-z_][A-Za-z0-9_]*", brace_content)
+                if match is not None and match.group(0) in _STATEMENT_KEYWORDS:
                     self.i = saved_i
                     return True
                 self.i = j + 1
@@ -507,11 +516,10 @@ class _Transformer:
         Les ternaires C-style sont convertis en Python (cond ? A : B -> A if cond else B).
         Le curseur est avancé jusqu'après la '}' fermante.
         """
-        start = len(self.out)
+        start = self._out_position()
         self._python(stop_at_brace=True)
         self._expect("}")
-        expr = "".join(self.out[start:])
-        del self.out[start:]
+        expr = self._take_out_since(start)
         # _python émet l'accolade ouvrante '{'; l'enlever pour le ternaire
         if expr.startswith("{"):
             expr = expr[1:]
@@ -632,10 +640,9 @@ class _Transformer:
                     self._emit_statement_block()
                     continue
 
-                start = len(self.out)
+                start = self._out_position()
                 self._read_brace_expr()
-                expr = "".join(self.out[start:])
-                del self.out[start:]
+                expr = self._take_out_since(start)
 
                 if self._child_list_name is not None:
                     self._emit(f"{self._child_list_name}.append({expr})")
@@ -834,10 +841,9 @@ class _Transformer:
                     clause_has_body = True
                     at_line_start = True
                     continue
-                start = len(self.out)
+                start = self._out_position()
                 self._read_brace_expr()
-                expr = "".join(self.out[start:])
-                del self.out[start:]
+                expr = self._take_out_since(start)
                 if self._child_list_name is not None:
                     self._emit(f"{self._child_list_name}.append({expr})")
                 else:
@@ -917,10 +923,9 @@ class _Transformer:
         name = self._tag_name()
 
         # Lire et capturer les attributs (ils sont avant >, donc avant les enfants)
-        attrs_start = len(self.out)
+        attrs_start = self._out_position()
         self._attributes()
-        attrs_emitted = "".join(self.out[attrs_start:])
-        del self.out[attrs_start:]
+        attrs_emitted = self._take_out_since(attrs_start)
 
         # Pré-scan pour détecter les instructions Python dans les enfants
         saved_child_list_name = self._child_list_name
@@ -957,10 +962,9 @@ class _Transformer:
             saved_stmt_indent = self._stmt_indent
             self._stmt_indent = base_indent
             _emit_indented(f"{child_list_name} = []\n", base_indent)
-            before = len(self.out)
+            before = self._out_position()
             self._emit_children_content(closing=name, wrapper="statements")
-            block = "".join(self.out[before:])
-            del self.out[before:]
+            block = self._take_out_since(before)
             _emit_indented(block, base_indent)
             self._stmt_indent = saved_stmt_indent
 
@@ -1085,10 +1089,9 @@ class _Transformer:
                 self._emit_property(name, repr(html.unescape(value)))
             elif value_start == "{":
                 self._advance()
-                start = len(self.out)
+                start = self._out_position()
                 self._read_brace_expr()
-                expr = "".join(self.out[start:])
-                del self.out[start:]
+                expr = self._take_out_since(start)
                 self._emit_property(name, f"({expr})")
             else:
                 raise self._error(f"invalid value for attribute {name!r}")
