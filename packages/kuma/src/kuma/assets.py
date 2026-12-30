@@ -44,11 +44,19 @@ class ClientComponent:
         return "<ncc " + " ".join(attributes) + "></ncc>"
 
 
+def _safe_path(path: str, root: str) -> Path:
+    base = Path(root).resolve()
+    target = (base / path.lstrip("/")).resolve()
+    if not target.is_relative_to(base):
+        raise ValueError(f"asset path resolves outside the project root: {path}")
+    return target
+
+
 def import_asset(path: str, symbol: str, root: str) -> Any:
     """Load an imported asset relative to the project *root*."""
     suffix = Path(path).suffix.lower()
     if suffix == _JSON:
-        data = json.loads((Path(root) / path.lstrip("/")).read_text(encoding="utf-8"))
+        data = json.loads(_safe_path(path, root).read_text(encoding="utf-8"))
         if symbol in {"default", "*"}:
             return data
         return data[symbol]

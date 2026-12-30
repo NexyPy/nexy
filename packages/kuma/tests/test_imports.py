@@ -144,6 +144,22 @@ def test_multiline_from_import_preserves_line_count() -> None:
     assert 'data-nexy-symbol="Card"' in namespace["Card"]()
 
 
+def test_import_asset_refuses_parent_traversal(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="outside the project root"):
+        import_asset("/../secret.json", "default", str(tmp_path))
+
+
+def test_import_asset_refuses_symlink_escape(tmp_path: Path) -> None:
+    outside = tmp_path.parent / "kuma_asset_secret.json"
+    outside.write_text('{"secret": true}', encoding="utf-8")
+    (tmp_path / "link.json").symlink_to(outside)
+    try:
+        with pytest.raises(ValueError, match="outside the project root"):
+            import_asset("/link.json", "default", str(tmp_path))
+    finally:
+        outside.unlink(missing_ok=True)
+
+
 def test_unsupported_extension_is_refused() -> None:
     with pytest.raises(ValueError, match="unsupported asset extension"):
         import_asset("/src/readme.md", "default", "/project")
