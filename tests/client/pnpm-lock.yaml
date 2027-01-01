@@ -16,7 +16,7 @@ importers:
         version: 7.29.7(@babel/core@7.29.7)
       babel-preset-solid:
         specifier: ^1.9.19
-        version: 1.9.19(@babel/core@7.29.7)(solid-js@1.9.19)
+        version: 1.9.19(@babel/core@7.29.7)(solid-js@1.9.21)
       jsdom:
         specifier: ^26.1.0
         version: 26.1.0
@@ -33,8 +33,8 @@ importers:
         specifier: ^19.1.0
         version: 19.3.1(react@19.3.1)
       solid-js:
-        specifier: ^1.9.19
-        version: 1.9.19
+        specifier: ^1.9.21
+        version: 1.9.21
       svelte:
         specifier: ^5.59.2
         version: 5.59.2
@@ -327,9 +327,6 @@ packages:
     resolution: {integrity: sha512-2z+rWdzbbSZv6/rhtvzvqeZQHrBaqgogqt85sqFNbabZOuFbCVFb8kPeEtZjiKkbrm395irpNKiYeFeLiQnFPg==}
     engines: {node: '>=18'}
 
-  csstype@3.2.3:
-    resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
-
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
@@ -523,8 +520,8 @@ packages:
     resolution: {integrity: sha512-CqbIVfk/7GL3ITwZI55lcPbpQbjHZ2DD5cUj4iH7E9YsCfHNJV1mx7yNp86Z84w5IpmkZZS/2s5vPOWmVWSdQg==}
     engines: {node: '>=10'}
 
-  solid-js@1.9.19:
-    resolution: {integrity: sha512-NIrV/6o1FtmrA9iuAAYvnQJZaHrGcaH3LKSVj4kCiZfwqjCtJNDgIgR9XcqYl6KR/Lb3oRx1HrlyswPWR8SRvw==}
+  solid-js@1.9.21:
+    resolution: {integrity: sha512-KN9H1aPHJHJG3si1y1PUJVohSellzJ2U2ls7HyfaRgYhBuVcXt7djyrLrEShDERfF1V0KfRvNa/QoMowawQbVQ==}
 
   source-map-js@1.2.4:
     resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
@@ -939,12 +936,12 @@ snapshots:
       html-entities: 2.3.3
       parse5: 7.3.0
 
-  babel-preset-solid@1.9.19(@babel/core@7.29.7)(solid-js@1.9.19):
+  babel-preset-solid@1.9.19(@babel/core@7.29.7)(solid-js@1.9.21):
     dependencies:
       '@babel/core': 7.29.7
       babel-plugin-jsx-dom-expressions: 0.40.14(@babel/core@7.29.7)
     optionalDependencies:
-      solid-js: 1.9.19
+      solid-js: 1.9.21
 
   baseline-browser-mapping@2.11.32: {}
 
@@ -966,8 +963,6 @@ snapshots:
     dependencies:
       '@asamuzakjp/css-color': 3.2.0
       rrweb-cssom: 0.8.0
-
-  csstype@3.2.3: {}
 
   csstype@3.2.4: {}
 
@@ -1132,9 +1127,9 @@ snapshots:
 
   seroval@1.6.12: {}
 
-  solid-js@1.9.19:
+  solid-js@1.9.21:
     dependencies:
-      csstype: 3.2.3
+      csstype: 3.2.4
       seroval: 1.6.12
       seroval-plugins: 1.6.12(seroval@1.6.12)
 
