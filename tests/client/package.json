@@ -10,7 +10,7 @@
     "@babel/core": "^7.29.7",
     "@babel/preset-typescript": "^7.29.7",
     "babel-preset-solid": "^1.9.19",
-    "jsdom": "^26.1.0",
+    "jsdom": "^31.3.0",
     "preact": "^10.26.0",
     "preact-render-to-string": "^6.8.3",
     "react": "^19.1.0",
